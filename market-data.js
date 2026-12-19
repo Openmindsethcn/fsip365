@@ -1,6 +1,6 @@
 // Tự động cập nhật bởi GitHub Actions
 window.MARKET_DATA = {
-  "updated_at": "16:56 ngày 19/12/2026",
+  "updated_at": "17:04 ngày 19/12/2026",
   "sbvRate": 25725,
   "brentUsd": 87.8,
   "brentChangePct": -2.07,
