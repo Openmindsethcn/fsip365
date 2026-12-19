@@ -1159,6 +1159,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="funds-data.js"></script>
+<script src="market-data.js"></script>
 <script>
   /* ================= 1. SIP CALCULATOR & CHART ================= */
   let sipChartInstance = null;
@@ -1638,6 +1639,9 @@
       }
     ]
   };
+if (window.MARKET_DATA) {
+    Object.assign(marketState, window.MARKET_DATA);
+  }
 
   function fmtVi(num, decimals = 2) {
     return Number(num).toLocaleString('vi-VN', {
