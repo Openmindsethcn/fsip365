@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FSIP365 — Dữ liệu Quỹ mở & Công cụ Tích sản Minh bạch | Open Mindset</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --gold: #d97706;
+      --gold-light: #fef3c7;
+      --border: #e2e8f0;
+      --green: #059669;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 68px;
+    }
+    .logo { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.5px; }
+    .logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 24px; font-size: 0.95rem; font-weight: 500; color: var(--slate); }
+    .nav-links a:hover { color: var(--gold); }
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: #1e293b; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-gold:hover { background: #b45309; }
+
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--gold-light);
+      color: #92400e;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: 2.3rem;
+      line-height: 1.25;
+      max-width: 780px;
+      margin: 0 auto 16px;
+    }
+    .hero p {
+      color: var(--slate);
+      max-width: 660px;
+      margin: 0 auto 28px;
+      font-size: 1.05rem;
+    }
+    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    section { padding: 48px 0; }
+    .section-title { font-size: 1.6rem; margin-bottom: 8px; }
+    .section-sub { color: var(--muted); margin-bottom: 24px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--slate);
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    .result-box {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .result-item { margin-bottom: 16px; }
+    .result-label { font-size: 0.88rem; color: var(--muted); }
+    .result-value { font-size: 1.5rem; font-weight: 700; color: var(--navy); }
+    .result-value.highlight { color: var(--green); font-size: 1.85rem; }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 500;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .filter-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .search-sort { display: flex; gap: 10px; flex-wrap: wrap; }
+    .search-sort input, .search-sort select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .table-wrap { overflow-x: auto; max-height: 620px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 13px 12px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    tr:hover td { background: #f8fafc; }
+    .fund-name { display: block; font-size: 0.8rem; color: var(--muted); max-width: 260px; }
+    .tag {
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      white-space: nowrap;
+    }
+    .tag-stock { background: #fef3c7; color: #92400e; }
+    .tag-bond { background: #dbeafe; color: #1e40af; }
+    .tag-balanced { background: #d1fae5; color: #065f46; }
+    .pos { color: var(--green); font-weight: 600; }
+    .neg { color: var(--red); font-weight: 600; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .topic-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .topic-card p { font-size: 0.9rem; color: var(--muted); }
+
+    .course-box {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 16px;
+      padding: 40px;
+    }
+    .course-box h2 { font-size: 1.75rem; margin-bottom: 12px; }
+    .course-box p { color: #cbd5e1; margin-bottom: 20px; max-width: 760px; }
+    .commitments {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .commit-item {
+      background: rgba(255,255,255,0.06);
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    @media (max-width: 768px) {
+      .calc-grid, .grid-3, .commitments { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero h1 { font-size: 1.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="#" class="logo">FSIP<span>365</span>.com</a>
+    <nav class="nav-links">
+      <a href="#cong-cu">Công cụ SIP</a>
+      <a href="#bang-quy">Dữ liệu Quỹ mở</a>
+      <a href="#kien-thuc">Thư viện Kiến thức</a>
+      <a href="#dong-hanh-199">Lớp Đồng Hành 199</a>
+    </nav>
+    <a href="#dong-hanh-199" class="btn btn-primary">Tham gia lớp 199</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="container">
+    <div class="badge">Open Mindset (Hiểu Chính Nó) • Dữ liệu Quỹ mở Minh bạch</div>
+    <h1>Hiểu đúng bản chất Chứng chỉ quỹ — Xây lộ trình tích sản an toàn từ con số 0</h1>
+    <p>Nền tảng tra cứu dữ liệu NAV quỹ mở, mô phỏng tích sản định kỳ (SIP/DCA) và hệ thống hóa kiến thức quản trị rủi ro chuẩn pháp lý tại Việt Nam.</p>
+    <div class="hero-actions">
+      <a href="#cong-cu" class="btn btn-gold">Tính thử tích sản SIP →</a>
+      <a href="#bang-quy" class="btn btn-primary">Xem dữ liệu Quỹ mở</a>
+    </div>
+  </div>
+</div>
+
+<section id="cong-cu">
+  <div class="container">
+    <h2 class="section-title">1. Công cụ Giả lập Tích sản Định kỳ (SIP) & Lãi kép</h2>
+    <p class="section-sub">Ước tính giá trị tích lũy dài hạn và sức mua thực tế sau khi trừ trượt giá lạm phát.</p>
+    <div class="card calc-grid">
+      <div>
+        <div class="form-group">
+          <label>Số vốn ban đầu (VNĐ)</label>
+          <input type="number" id="initial" value="10000000" step="1000000" oninput="calcSIP()">
+        </div>
+        <div class="form-group">
+          <label>Số tiền góp đều mỗi tháng (VNĐ)</label>
+          <input type="number" id="monthly" value="3000000" step="500000" oninput="calcSIP()">
+        </div>
+        <div class="form-group">
+          <label>Thời gian tích sản (Số năm)</label>
+          <input type="number" id="years" value="10" min="1" max="40" oninput="calcSIP()">
+        </div>
+        <div class="form-group">
+          <label>Tỷ suất sinh lời kỳ vọng (%/năm)</label>
+          <select id="rate" onchange="calcSIP()">
+            <option value="7">7%/năm — Tham chiếu nhóm Quỹ Trái phiếu</option>
+            <option value="10">10%/năm — Tham chiếu nhóm Quỹ Cân bằng</option>
+            <option value="13" selected>13%/năm — Tham chiếu nhóm Quỹ Cổ phiếu dài hạn</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tỷ lệ lạm phát giả định (%/năm)</label>
+          <input type="number" id="inflation" value="3.5" step="0.5" oninput="calcSIP()">
+        </div>
+      </div>
+      <div class="result-box">
+        <div class="result-item">
+          <div class="result-label">Tổng giá trị danh mục ước tính</div>
+          <div class="result-value highlight" id="res-total">0 đ</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Tổng tiền vốn bạn tự bỏ ra</div>
+          <div class="result-value" id="res-principal">0 đ</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Lợi nhuận sinh ra từ Lãi kép</div>
+          <div class="result-value" id="res-profit">0 đ</div>
+        </div>
+        <div class="result-item" style="margin-bottom:0;">
+          <div class="result-label">Giá trị quy đổi theo sức mua hiện tại (đã trừ lạm phát)</div>
+          <div class="result-value" id="res-real" style="font-size:1.2rem; color:#475569;">0 đ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="bang-quy">
+  <div class="container">
+    <h2 class="section-title">2. Bảng Theo dõi Dữ liệu Quỹ mở Toàn thị trường</h2>
+    <p class="section-sub" id="data-status">Đang tải dữ liệu quỹ mở...</p>
+    <div class="card">
+      <div class="controls-row">
+        <div class="filter-bar" id="filter-bar">
+          <button class="filter-btn active" data-type="ALL" onclick="setType('ALL', this)">Tất cả</button>
+          <button class="filter-btn" data-type="Cổ phiếu" onclick="setType('Cổ phiếu', this)">Quỹ Cổ phiếu</button>
+          <button class="filter-btn" data-type="Cân bằng" onclick="setType('Cân bằng', this)">Quỹ Cân bằng</button>
+          <button class="filter-btn" data-type="Trái phiếu" onclick="setType('Trái phiếu', this)">Quỹ Trái phiếu</button>
+        </div>
+        <div class="search-sort">
+          <input type="text" id="search-input" placeholder="Tìm mã quỹ, công ty..." oninput="renderFunds()">
+          <select id="sort-select" onchange="renderFunds()">
+            <option value="y1">Sắp xếp: Lợi nhuận 1 năm</option>
+            <option value="y3">Sắp xếp: Lợi nhuận 3 năm</option>
+            <option value="m6">Sắp xếp: Lợi nhuận 6 tháng</option>
+            <option value="nav">Sắp xếp: Giá NAV cao nhất</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã quỹ</th>
+              <th>Công ty QLQ</th>
+              <th>Loại quỹ</th>
+              <th>Giá NAV</th>
+              <th>6 tháng</th>
+              <th>1 năm</th>
+              <th>3 năm</th>
+            </tr>
+          </thead>
+          <tbody id="fund-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="kien-thuc">
+  <div class="container">
+    <h2 class="section-title">3. Thư viện Kiến thức Thực chiến (250+ Bài viết)</h2>
+    <p class="section-sub">Hệ thống hóa từ nền tảng pháp lý đến kỷ luật vận hành danh mục thực tế.</p>
+    <div class="grid-3">
+      <div class="card topic-card">
+        <h3>🛡️ Pháp lý & Cơ chế "Kiềng 3 chân"</h3>
+        <p>Tiền của nhà đầu tư đi đâu? Cách phân biệt quỹ mở UBCKNN cấp phép với các app Fintech vùng xám.</p>
+      </div>
+      <div class="card topic-card">
+        <h3>📊 Bản chất NAV & Biểu phí</h3>
+        <p>Vì sao quỹ giá NAV 100.000đ không hề đắt hơn quỹ 10.000đ và cách soi biểu phí bán qua từng mốc thời gian.</p>
+      </div>
+      <div class="card topic-card">
+        <h3>⚙️ 3 Phương pháp Tích sản</h3>
+        <p>So sánh ưu nhược điểm thực tế của DCA định kỳ hàng tháng, All-in và phương pháp duy trì tỷ trọng.</p>
+      </div>
+      <div class="card topic-card">
+        <h3>🎯 Nguyên tắc Rút vốn & Khóa lãi</h3>
+        <p>4 tín hiệu rút vốn chuẩn mực và cách thoát bẫy tâm lý "chờ quỹ hồi xanh mới cơ cấu".</p>
+      </div>
+      <div class="card topic-card">
+        <h3>🧠 Tâm lý qua các cú sập</h3>
+        <p>Dữ liệu lịch sử thị trường chứng khoán Việt Nam và cách quản trị dòng tiền nhàn rỗi khi chiết khấu sâu.</p>
+      </div>
+      <div class="card topic-card">
+        <h3>📘 Cẩm nang Nhập môn 20 chuyên đề</h3>
+        <p>Lộ trình từ con số 0 kèm bộ file Excel phân tích hơn 60 quỹ mở dành riêng cho học viên Đồng Hành 199.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="dong-hanh-199">
+  <div class="container">
+    <div class="course-box">
+      <div class="badge">Khóa học thực chiến cùng Thạc sĩ Tài chính Nguyễn Quốc Khang (12+ năm kinh nghiệm)</div>
+      <h2>LỚP ĐỒNG HÀNH 199 — HIỂU ĐÚNG CHỨNG CHỈ QUỸ</h2>
+      <p>Với 199.000đ, bạn chọn gì: 4 ly trà sữa, 1 bữa buffet — hay một tấm vé đồng hành trọn đời giúp đồng tiền tự sinh lời an toàn?</p>
+      <div class="commitments">
+        <div class="commit-item"><strong>1. KHÔNG bán khóa học chéo</strong><br>Dừng lại trọn vẹn ở 199.000đ, không phễu chèo kéo khóa chục triệu phía sau.</div>
+        <div class="commit-item"><strong>2. KHÔNG kênh vùng xám</strong><br>Chỉ tập trung Chứng chỉ quỹ mở được UBCKNN cấp phép, nói không với Forex/BO.</div>
+        <div class="commit-item"><strong>3. KHÔNG vẽ bánh lợi nhuận ảo</strong><br>Dựa trên dữ liệu lịch sử thực chứng, học lại không giới hạn các khóa sau.</div>
+      </div>
+      <p><strong>2 hình thức tham gia:</strong> Đóng phí trách nhiệm <strong>199.000đ</strong> HOẶC <strong>MIỄN PHÍ 100%</strong> khi mở tài khoản Fmarket qua link giới thiệu / gắn mã chia sẻ danh mục <strong>KHANGNQ</strong>.</p>
+      <a href="https://zalo.me/0921990001" target="_blank" class="btn btn-gold">Liên hệ Zalo 092.199.000.1 để đăng ký →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p><strong>FSIP365.com</strong> — Dự án Giáo dục Tài chính Cá nhân <strong>Open Mindset (Hiểu Chính Nó)</strong> | Founder: Nguyễn Quốc Khang.</p>
+    <p style="margin-top:6px;">Tuyên bố miễn trừ trách nhiệm: Mọi số liệu và công cụ giả lập trên website chỉ mang tính chất tham khảo giáo dục, không phải khuyến nghị đầu tư hay cam kết lợi nhuận.</p>
+  </div>
+</footer>
+
+<script src="funds-data.js"></script>
+<script>
+  function fmt(n) {
+    return Math.round(n).toLocaleString('vi-VN') + ' đ';
+  }
+  function calcSIP() {
+    const P = parseFloat(document.getElementById('initial').value) || 0;
+    const PMT = parseFloat(document.getElementById('monthly').value) || 0;
+    const years = parseFloat(document.getElementById('years').value) || 1;
+    const annualRate = (parseFloat(document.getElementById('rate').value) || 0) / 100;
+    const inf = (parseFloat(document.getElementById('inflation').value) || 0) / 100;
+
+    const months = years * 12;
+    const r = Math.pow(1 + annualRate, 1/12) - 1;
+    let total = P * Math.pow(1 + r, months);
+    if (r > 0) {
+      total += PMT * ((Math.pow(1 + r, months) - 1) / r);
+    } else {
+      total += PMT * months;
+    }
+    const principal = P + PMT * months;
+    const profit = total - principal;
+    const realValue = total / Math.pow(1 + inf, years);
+
+    document.getElementById('res-total').innerText = fmt(total);
+    document.getElementById('res-principal').innerText = fmt(principal);
+    document.getElementById('res-profit').innerText = '+' + fmt(profit);
+    document.getElementById('res-real').innerText = fmt(realValue);
+  }
+
+  const fallbackFunds = [
+    { code: 'VESAF', name: 'Quỹ Đầu tư Cổ phiếu Tiếp cận Thị trường VinaCapital', company: 'VinaCapital', type: 'Cổ phiếu', nav: 31450, m6: 9.2, y1: 18.4, y3: 52.1 },
+    { code: 'DCDS', name: 'Quỹ Đầu tư Chứng khoán Năng động DC', company: 'Dragon Capital', type: 'Cổ phiếu', nav: 84200, m6: 10.5, y1: 21.2, y3: 48.6 }
+  ];
+
+  const liveData = (window.FMARKET_DATA && Array.isArray(window.FMARKET_DATA.funds))
+    ? window.FMARKET_DATA
+    : { updated_at: 'Dữ liệu mẫu', total: fallbackFunds.length, funds: fallbackFunds };
+
+  let currentType = 'ALL';
+
+  function updateFilterCounts() {
+    const btns = document.querySelectorAll('.filter-btn');
+    btns.forEach(btn => {
+      const t = btn.getAttribute('data-type');
+      const count = t === 'ALL'
+        ? liveData.funds.length
+        : liveData.funds.filter(f => f.type === t).length;
+      const label = t === 'ALL' ? 'Tất cả' : 'Quỹ ' + t;
+      btn.innerText = `${label} (${count})`;
+    });
+    document.getElementById('data-status').innerText =
+      `Nguồn dữ liệu: Fmarket • Tổng cộng ${liveData.funds.length} quỹ mở • Cập nhật lúc: ${liveData.updated_at}`;
+  }
+
+  function setType(type, btn) {
+    currentType = type;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderFunds();
+  }
+
+  function fmtPct(val) {
+    if (val === null || val === undefined || isNaN(val)) return '<span style="color:#94a3b8;">—</span>';
+    const num = Number(val);
+    const sign = num > 0 ? '+' : '';
+    const cls = num >= 0 ? 'pos' : 'neg';
+    return `<span class="${cls}">${sign}${num.toFixed(2).replace('.', ',')}%</span>`;
+  }
+
+  function fmtNav(val) {
+    if (!val) return '—';
+    return Number(val).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' đ';
+  }
+
+  function getTagClass(type) {
+    if (type === 'Cổ phiếu') return 'tag tag-stock';
+    if (type === 'Trái phiếu') return 'tag tag-bond';
+    if (type === 'Cân bằng') return 'tag tag-balanced';
+    return 'tag';
+  }
+
+  function renderFunds() {
+    const keyword = (document.getElementById('search-input').value || '').trim().toLowerCase();
+    const sortBy = document.getElementById('sort-select').value;
+
+    let list = liveData.funds.filter(f => {
+      const matchType = currentType === 'ALL' || f.type === currentType;
+      const matchKey = !keyword ||
+        (f.code && f.code.toLowerCase().includes(keyword)) ||
+        (f.name && f.name.toLowerCase().includes(keyword)) ||
+        (f.company && f.company.toLowerCase().includes(keyword));
+      return matchType && matchKey;
+    });
+
+    list.sort((a, b) => (Number(b[sortBy]) || -9999) - (Number(a[sortBy]) || -9999));
+
+    const tbody = document.getElementById('fund-tbody');
+    tbody.innerHTML = list.map(f => `
+      <tr>
+        <td>
+          <strong>${f.code}</strong>
+          <span class="fund-name">${f.name || ''}</span>
+        </td>
+        <td>${f.company || '—'}</td>
+        <td><span class="${getTagClass(f.type)}">${f.type}</span></td>
+        <td><strong>${fmtNav(f.nav)}</strong><span class="fund-name">${f.navDate || ''}</span></td>
+        <td>${fmtPct(f.m6)}</td>
+        <td>${fmtPct(f.y1)}</td>
+        <td>${fmtPct(f.y3)}</td>
+      </tr>
+    `).join('');
+  }
+
+  calcSIP();
+  updateFilterCounts();
+  renderFunds();
+</script>
+</body>
+</html>
