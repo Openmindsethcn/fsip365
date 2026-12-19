@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FSIP365 — Dữ liệu Quỹ mở & Công cụ Tích sản Minh bạch | Open Mindset</title>
+  <title>FSIP365 — Dữ liệu Quỹ mở &amp; Công cụ Tích sản Minh bạch | Open Mindset</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -227,7 +227,7 @@
       border-radius: 10px;
       border: 1px solid #fde68a;
     }
-    .compare-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    .compare-table { width: 100%; border-collapse: collapse; min-width: 520px; }
     .compare-table th, .compare-table td {
       padding: 12px 14px;
       border-bottom: 1px solid var(--border);
@@ -313,7 +313,7 @@
     tr:hover td { background: #f8fafc; }
     tr.selected-row td { background: #fffbeb; }
     .chk-cell { width: 68px; text-align: center; }
-    .fund-chk { width: 17px; height: 17px; cursor: pointer; accent-color: var(--gold); }
+    .fund-chk { width: 18px; height: 18px; cursor: pointer; accent-color: var(--gold); }
     .fund-chk:disabled { cursor: not-allowed; opacity: 0.4; }
     .fund-name { display: block; font-size: 0.8rem; color: var(--muted); max-width: 260px; }
     .tag {
@@ -329,6 +329,25 @@
     .tag-balanced { background: #d1fae5; color: #065f46; }
     .pos { color: var(--green); font-weight: 600; }
     .neg { color: var(--red); font-weight: 600; }
+
+    .mobile-more-wrap {
+      display: none;
+      margin-top: 14px;
+      text-align: center;
+    }
+    .btn-more-funds {
+      width: 100%;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-more-funds:hover { background: #e2e8f0; }
 
     /* Market & Gold Section */
     .market-header {
@@ -630,6 +649,86 @@
       .chart-container { height: 260px; }
       .course-box { padding: 24px 18px; }
       .media-actions, .media-actions .btn { width: 100%; }
+      .card { padding: 18px; }
+
+      /* Search & Sort full width trên Mobile */
+      .search-sort { width: 100%; }
+      .search-sort input, .search-sort select { flex: 1 1 100%; width: 100%; }
+      .compare-panel { padding: 14px; }
+      .compare-table td.metric-label { width: 125px; }
+
+      /* Mobile Card 3 tầng cho Bảng Quỹ mở (không cuộn ngang) */
+      .funds-table-wrap { overflow-x: visible; max-height: none; }
+      .funds-table { min-width: 0; width: 100%; }
+      .funds-table thead { display: none; }
+      .funds-table tbody {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .funds-table tr {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 8px 6px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        align-items: center;
+      }
+      .funds-table tr.selected-row {
+        background: #fffbeb;
+        border-color: #fcd34d;
+      }
+      .funds-table td {
+        border: none;
+        padding: 0;
+        background: transparent !important;
+      }
+      /* Tầng 1: Checkbox + Mã quỹ + Loại quỹ */
+      .funds-table td:nth-child(1) { grid-column: 1 / 2; text-align: left; width: auto; align-self: start; padding-top: 2px; }
+      .funds-table td:nth-child(2) { grid-column: 2 / 9; }
+      .funds-table td:nth-child(2) .fund-name { max-width: none; }
+      .funds-table td:nth-child(4) { grid-column: 9 / 13; justify-self: end; align-self: start; }
+      /* Tầng 2: Công ty QLQ + Giá NAV */
+      .funds-table td:nth-child(3) {
+        grid-column: 1 / 7;
+        font-size: 0.82rem;
+        color: var(--muted);
+        padding-top: 6px;
+        border-top: 1px dashed var(--border);
+      }
+      .funds-table td:nth-child(5) {
+        grid-column: 7 / 13;
+        text-align: right;
+        padding-top: 6px;
+        border-top: 1px dashed var(--border);
+      }
+      /* Tầng 3: 3 ô lợi nhuận 6T - 1N - 3N */
+      .funds-table td:nth-child(6),
+      .funds-table td:nth-child(7),
+      .funds-table td:nth-child(8) {
+        background: #ffffff !important;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 4px;
+        text-align: center;
+        font-size: 0.85rem;
+      }
+      .funds-table td:nth-child(6) { grid-column: 1 / 5; }
+      .funds-table td:nth-child(7) { grid-column: 5 / 9; }
+      .funds-table td:nth-child(8) { grid-column: 9 / 13; }
+      .funds-table td:nth-child(6)::before,
+      .funds-table td:nth-child(7)::before,
+      .funds-table td:nth-child(8)::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.72rem;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .mobile-more-wrap.has-more { display: block; }
 
       /* Mobile Card Stack cho Bảng Giá Vàng (không cuộn ngang) */
       .gold-table-wrap { overflow-x: visible; max-height: none; }
@@ -698,9 +797,9 @@
     <nav class="nav-links">
       <a href="#cong-cu">Công cụ SIP</a>
       <a href="#bang-quy">Dữ liệu Quỹ mở</a>
-      <a href="#thi-truong">Thị trường & Vàng</a>
+      <a href="#thi-truong">Thị trường &amp; Vàng</a>
       <a href="#kien-thuc">Thư viện Kiến thức</a>
-      <a href="#dong-hanh">Đồng hành & Seminar</a>
+      <a href="#dong-hanh">Đồng hành &amp; Seminar</a>
     </nav>
     <a href="#dong-hanh" class="btn btn-primary">Đồng hành cùng Admin</a>
   </div>
@@ -721,7 +820,7 @@
 <!-- MỤC 1: CÔNG CỤ SIP -->
 <section id="cong-cu">
   <div class="container">
-    <h2 class="section-title">1. Công cụ Giả lập Tích sản Định kỳ (SIP) & Lãi kép</h2>
+    <h2 class="section-title">1. Công cụ Giả lập Tích sản Định kỳ (SIP) &amp; Lãi kép</h2>
     <p class="section-sub">Ước tính giá trị tích lũy dài hạn và sức mua thực tế sau khi trừ trượt giá lạm phát.</p>
     <div class="card">
       <div class="calc-grid">
@@ -773,7 +872,7 @@
 
       <div class="chart-section">
         <div class="chart-header">
-          <h3>Biểu đồ tăng trưởng tài sản & sức mạnh Lãi kép qua từng năm</h3>
+          <h3>Biểu đồ tăng trưởng tài sản &amp; sức mạnh Lãi kép qua từng năm</h3>
           <span class="chart-hint">Di chuột hoặc chạm vào từng mốc năm để xem chi tiết</span>
         </div>
         <div class="chart-container">
@@ -787,7 +886,7 @@
 <!-- MỤC 2: DỮ LIỆU QUỸ MỞ -->
 <section id="bang-quy">
   <div class="container">
-    <h2 class="section-title">2. Bảng Theo dõi & So sánh Quỹ mở Toàn thị trường</h2>
+    <h2 class="section-title">2. Bảng Theo dõi &amp; So sánh Quỹ mở Toàn thị trường</h2>
     <p class="section-sub" id="data-status">Đang tải dữ liệu quỹ mở...</p>
 
     <div id="compare-panel" class="compare-panel"></div>
@@ -811,8 +910,8 @@
           </select>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
+      <div class="table-wrap funds-table-wrap">
+        <table class="funds-table">
           <thead>
             <tr>
               <th class="chk-cell">So sánh</th>
@@ -828,6 +927,9 @@
           <tbody id="fund-tbody"></tbody>
         </table>
       </div>
+      <div class="mobile-more-wrap" id="mobile-more-wrap">
+        <button class="btn-more-funds" id="btn-more-funds" onclick="toggleMobileFunds()"></button>
+      </div>
     </div>
   </div>
 </section>
@@ -837,7 +939,7 @@
   <div class="container">
     <div class="market-header">
       <div>
-        <h2 class="section-title">3. Bảng Theo dõi Thị trường & Chỉ số Vĩ mô</h2>
+        <h2 class="section-title">3. Bảng Theo dõi Thị trường &amp; Chỉ số Vĩ mô</h2>
         <p class="section-sub" style="margin-bottom:0;">Đối chiếu Giá vàng (Thế giới, SJC, DOJI, PNJ, Ngọc Thẩm), VN-Index, Tỷ giá USD, Bitcoin và Dầu thô.</p>
       </div>
       <div class="live-controls">
@@ -849,7 +951,7 @@
     <!-- Bảng Giá Vàng -->
     <div class="card" style="margin-bottom: 0;">
       <div class="gold-card-top">
-        <h3>🥇 Bảng Giá Vàng Thế giới & Trong nước</h3>
+        <h3>🥇 Bảng Giá Vàng Thế giới &amp; Trong nước</h3>
         <div class="unit-switch">
           <button class="unit-btn active" id="btn-luong" onclick="setGoldUnit('luong')">Đơn vị: Triệu đ/Lượng</button>
           <button class="unit-btn" id="btn-chi" onclick="setGoldUnit('chi')">Đơn vị: Triệu đ/Chỉ</button>
@@ -934,15 +1036,15 @@
 <!-- MỤC 4: THƯ VIỆN KIẾN THỨC & KÊNH VIDEO -->
 <section id="kien-thuc">
   <div class="container">
-    <h2 class="section-title">4. Thư viện Kiến thức & Video Thực chiến (250+ Bài viết)</h2>
+    <h2 class="section-title">4. Thư viện Kiến thức &amp; Video Thực chiến (250+ Bài viết)</h2>
     <p class="section-sub">Hệ thống hóa từ nền tảng pháp lý đến kỷ luật vận hành danh mục thực tế qua bài viết và video chia sẻ thường xuyên.</p>
     <div class="grid-3">
       <div class="card topic-card">
-        <h3>🛡️ Pháp lý & Cơ chế "Kiềng 3 chân"</h3>
+        <h3>🛡️ Pháp lý &amp; Cơ chế "Kiềng 3 chân"</h3>
         <p>Tiền của nhà đầu tư đi đâu? Cách phân biệt quỹ mở UBCKNN cấp phép với các app Fintech vùng xám.</p>
       </div>
       <div class="card topic-card">
-        <h3>📊 Bản chất NAV & Biểu phí</h3>
+        <h3>📊 Bản chất NAV &amp; Biểu phí</h3>
         <p>Vì sao quỹ giá NAV 100.000đ không hề đắt hơn quỹ 10.000đ và cách soi biểu phí bán qua từng mốc thời gian.</p>
       </div>
       <div class="card topic-card">
@@ -950,7 +1052,7 @@
         <p>So sánh ưu nhược điểm thực tế của DCA định kỳ hàng tháng, All-in và phương pháp duy trì tỷ trọng.</p>
       </div>
       <div class="card topic-card">
-        <h3>🎯 Nguyên tắc Rút vốn & Khóa lãi</h3>
+        <h3>🎯 Nguyên tắc Rút vốn &amp; Khóa lãi</h3>
         <p>4 tín hiệu rút vốn chuẩn mực và cách thoát bẫy tâm lý "chờ quỹ hồi xanh mới cơ cấu".</p>
       </div>
       <div class="card topic-card">
@@ -965,7 +1067,7 @@
 
     <div class="media-banner">
       <div class="media-info">
-        <span class="media-badge">🎬 Video Short & Video Dài cập nhật thường xuyên</span>
+        <span class="media-badge">🎬 Video Short &amp; Video Dài cập nhật thường xuyên</span>
         <h3>Theo dõi Kênh Video Chia sẻ Kiến thức Tài chính Thực chiến</h3>
         <p>Bên cạnh kho bài viết, hệ thống <strong>video ngắn (Shorts/Reels)</strong> cô đọng dễ hiểu và các <strong>video dài phân tích chuyên sâu</strong> về chứng chỉ quỹ, quản trị rủi ro, tư duy tích sản được cập nhật thường xuyên trên 2 kênh chính thức. Mời mọi người bấm theo dõi để cùng đồng hành!</p>
       </div>
@@ -998,7 +1100,7 @@
               <li><strong>Dành cho ai:</strong> Người mới bắt đầu từ con số 0 hoặc người đi làm bận rộn muốn tự xây lộ trình tích sản bài bản, hiểu rõ bản chất sản phẩm để đầu tư ngủ ngon giấc.</li>
               <li><strong>Nội dung trọng tâm:</strong> Pháp lý <em>"Kiềng 3 chân"</em> phân biệt quỹ mở UBCKNN với app Fintech vùng xám; đọc vị giá NAV, danh mục và biểu phí; thực hành 3 phương pháp tích sản (DCA, All-in, duy trì tỷ trọng) cùng 4 nguyên tắc khóa lãi, rút vốn.</li>
               <li><strong>Quyền lợi trọn đời:</strong> Tham gia không giới hạn các đợt <strong>Đồng hành 199</strong> và các buổi chuyên đề về chứng chỉ quỹ của Admin về sau.</li>
-              <li><strong>Trọn bộ công cụ & tài liệu:</strong> Cẩm nang biên soạn hệ thống <strong>20 chuyên đề</strong> từ cơ bản đến nâng cao; <strong>12 Nguyên tắc Tích sản chuẩn</strong>; <strong>250+ bài viết phân tích chuyên sâu</strong>; <strong>File Excel phân tích hơn 60 quỹ mở</strong>; <strong>Hệ thống video giải thích</strong> và <strong>Nhóm Zalo đồng hành riêng</strong> để trao đổi, giải đáp thắc mắc trực tiếp cùng Admin.</li>
+              <li><strong>Trọn bộ công cụ &amp; tài liệu:</strong> Cẩm nang biên soạn hệ thống <strong>20 chuyên đề</strong> từ cơ bản đến nâng cao; <strong>12 Nguyên tắc Tích sản chuẩn</strong>; <strong>250+ bài viết phân tích chuyên sâu</strong>; <strong>File Excel phân tích hơn 60 quỹ mở</strong>; <strong>Hệ thống video giải thích</strong> và <strong>Nhóm Zalo đồng hành riêng</strong> để trao đổi, giải đáp thắc mắc trực tiếp cùng Admin.</li>
             </ul>
           </div>
           <div>
@@ -1012,12 +1114,12 @@
         <!-- Con đường 2 -->
         <div class="path-card">
           <div>
-            <span class="path-tag green">Con đường 2 • Cà phê & Chuyện Tài chính</span>
+            <span class="path-tag green">Con đường 2 • Cà phê &amp; Chuyện Tài chính</span>
             <h3>SEMINAR TÙY TÂM</h3>
             <p class="path-quote">"Không bục giảng, không phí tổ chức — ngồi xuống uống ly cà phê, trò chuyện thẳng thắn về tiền bạc, đầu tư và cuộc sống."</p>
             <ul class="path-list">
               <li><strong>Hình thức tổ chức:</strong> Gặp gỡ trực tiếp tại <strong>quán cafe</strong> (khi đủ nhóm đăng ký) hoặc trao đổi <strong>Online</strong> tùy tình hình thực tế. Hoàn toàn <strong>không thu phí tổ chức</strong>.</li>
-              <li><strong>Nội dung & Không khí buổi gặp:</strong> <strong>Mỗi buổi 1 chủ đề</strong> trọng tâm (tài chính cá nhân, góc nhìn vĩ mô, chứng chỉ quỹ, quản trị rủi ro...), <strong>sau đó là freetalk</strong> trao đổi cởi mở xoay quanh chủ đề, chuyện đời, chuyện người...</li>
+              <li><strong>Nội dung &amp; Không khí buổi gặp:</strong> <strong>Mỗi buổi 1 chủ đề</strong> trọng tâm (tài chính cá nhân, góc nhìn vĩ mô, chứng chỉ quỹ, quản trị rủi ro...), <strong>sau đó là freetalk</strong> trao đổi cởi mở xoay quanh chủ đề, chuyện đời, chuyện người...</li>
               <li><strong>Nguyên tắc "Tùy Tâm" sòng phẳng:</strong> Nếu gặp tại quán cafe, <strong>ai đến tự gọi món và tự thanh toán tiền nước của mình</strong>.</li>
               <li><strong>Trân trọng giá trị thật:</strong> Kết thúc buổi chia sẻ, nếu thấy buổi trò chuyện hữu ích và mang lại giá trị cho bạn, hãy <strong>mời tôi 1 ly cafe qua chuyển khoản</strong>; nếu thấy không hay hoặc chưa phù hợp thì vui vẻ ra về, <strong>hoàn toàn không tốn đồng nào</strong>.</li>
             </ul>
@@ -1225,6 +1327,8 @@
 
   let currentType = 'ALL';
   let selectedCodes = [];
+  let showAllMobileFunds = false;
+  const MOBILE_INITIAL_LIMIT = 10;
 
   function updateFilterCounts() {
     const btns = document.querySelectorAll('.filter-btn');
@@ -1242,9 +1346,18 @@
 
   function setType(type, btn) {
     currentType = type;
+    showAllMobileFunds = false;
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     renderFunds();
+  }
+
+  function toggleMobileFunds() {
+    showAllMobileFunds = !showAllMobileFunds;
+    renderFunds();
+    if (!showAllMobileFunds) {
+      document.getElementById('bang-quy').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   function fmtPct(val, isBest = false) {
@@ -1337,7 +1450,7 @@
           <div class="compare-actions">
             <span class="compare-title">Đã chọn 1/3 quỹ:</span>
             ${chipsHtml}
-            <span class="compare-note">— Hãy tick chọn thêm <strong>1 đến 2 quỹ nữa</strong> trên bảng bên dưới để mở bảng đối chiếu trực tiếp.</span>
+            <span class="compare-note">— Hãy tick chọn thêm <strong>1 đến 2 quỹ nữa</strong> trên danh sách bên dưới để mở bảng đối chiếu trực tiếp.</span>
           </div>
           <button class="btn-clear" onclick="clearCompare()">Bỏ chọn</button>
         </div>
@@ -1429,9 +1542,26 @@
 
     list.sort((a, b) => (Number(b[sortBy]) || -9999) - (Number(a[sortBy]) || -9999));
 
+    const isMobile = window.innerWidth <= 768;
+    const moreWrap = document.getElementById('mobile-more-wrap');
+    const moreBtn = document.getElementById('btn-more-funds');
+    let visibleList = list;
+
+    if (isMobile && !keyword && list.length > MOBILE_INITIAL_LIMIT) {
+      moreWrap.classList.add('has-more');
+      if (!showAllMobileFunds) {
+        visibleList = list.slice(0, MOBILE_INITIAL_LIMIT);
+        moreBtn.innerText = `Xem thêm ${list.length - MOBILE_INITIAL_LIMIT} quỹ mở khác ↓`;
+      } else {
+        moreBtn.innerText = `Thu gọn danh sách (về ${MOBILE_INITIAL_LIMIT} quỹ đầu) ↑`;
+      }
+    } else {
+      moreWrap.classList.remove('has-more');
+    }
+
     const maxReached = selectedCodes.length >= 3;
     const tbody = document.getElementById('fund-tbody');
-    tbody.innerHTML = list.map(f => {
+    tbody.innerHTML = visibleList.map(f => {
       const isChecked = selectedCodes.includes(f.code);
       const disabledAttr = (!isChecked && maxReached) ? 'disabled' : '';
       return `
@@ -1453,9 +1583,9 @@
           <td>${f.company || '—'}</td>
           <td><span class="${getTagClass(f.type)}">${f.type}</span></td>
           <td><strong>${fmtNav(f.nav)}</strong><span class="fund-name">${f.navDate || ''}</span></td>
-          <td>${fmtPct(f.m6)}</td>
-          <td>${fmtPct(f.y1)}</td>
-          <td>${fmtPct(f.y3)}</td>
+          <td data-label="6 tháng">${fmtPct(f.m6)}</td>
+          <td data-label="1 năm">${fmtPct(f.y1)}</td>
+          <td data-label="3 năm">${fmtPct(f.y3)}</td>
         </tr>
       `;
     }).join('');
@@ -1642,6 +1772,15 @@
     const timeStr = now.toLocaleTimeString('vi-VN') + ' ngày ' + now.toLocaleDateString('vi-VN');
     document.getElementById('last-sync').innerText = 'Đồng bộ trực tuyến lúc: ' + timeStr;
   }
+
+  let lastWasMobile = window.innerWidth <= 768;
+  window.addEventListener('resize', () => {
+    const nowMobile = window.innerWidth <= 768;
+    if (nowMobile !== lastWasMobile) {
+      lastWasMobile = nowMobile;
+      renderFunds();
+    }
+  });
 
   calcSIP();
   updateFilterCounts();
