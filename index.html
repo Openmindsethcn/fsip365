@@ -330,7 +330,7 @@
     .pos { color: var(--green); font-weight: 600; }
     .neg { color: var(--red); font-weight: 600; }
 
-    /* Market & Gold Section (Option 1) */
+    /* Market & Gold Section */
     .market-header {
       display: flex;
       justify-content: space-between;
@@ -404,6 +404,7 @@
       font-family: inherit;
     }
     .unit-btn.active { background: var(--navy); color: #fff; }
+    .gold-table { min-width: 600px; }
     .brand-badge {
       display: inline-block;
       padding: 3px 9px;
@@ -629,6 +630,60 @@
       .chart-container { height: 260px; }
       .course-box { padding: 24px 18px; }
       .media-actions, .media-actions .btn { width: 100%; }
+
+      /* Mobile Card Stack cho Bảng Giá Vàng (không cuộn ngang) */
+      .gold-table-wrap { overflow-x: visible; max-height: none; }
+      .gold-table { min-width: 0 !important; width: 100%; }
+      .gold-table thead { display: none; }
+      .gold-table tbody {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .gold-table tr {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px 8px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+      }
+      .gold-table td {
+        border: none;
+        padding: 0;
+        background: transparent !important;
+      }
+      .gold-table td:nth-child(1) { grid-column: 1 / -2; }
+      .gold-table td:nth-child(2) { grid-column: -2 / -1; justify-self: end; align-self: start; }
+      .gold-table tr#row-xau td[colspan="2"] { grid-column: 1 / -2; }
+      .gold-table td:nth-child(3)::before,
+      .gold-table td:nth-child(4)::before,
+      .gold-table td:nth-child(5)::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.74rem;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .gold-table tr#row-xau td[colspan="2"]::before { content: none; }
+    }
+    @media (max-width: 420px) {
+      .gold-table tr {
+        grid-template-columns: 1fr 1fr;
+      }
+      .gold-table td:nth-child(5) {
+        grid-column: 1 / -1;
+        padding-top: 6px;
+        border-top: 1px dashed var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .gold-table td:nth-child(5)::before {
+        margin-bottom: 0;
+      }
     }
     @media (max-width: 560px) {
       .macro-grid { grid-template-columns: 1fr; }
@@ -777,7 +832,7 @@
   </div>
 </section>
 
-<!-- MỤC 3: THỊ TRƯỜNG & GIÁ VÀNG (PHƯƠNG ÁN 1) -->
+<!-- MỤC 3: THỊ TRƯỜNG & GIÁ VÀNG -->
 <section id="thi-truong">
   <div class="container">
     <div class="market-header">
@@ -800,8 +855,8 @@
           <button class="unit-btn" id="btn-chi" onclick="setGoldUnit('chi')">Đơn vị: Triệu đ/Chỉ</button>
         </div>
       </div>
-      <div class="table-wrap">
-        <table style="min-width: 600px;">
+      <div class="table-wrap gold-table-wrap">
+        <table class="gold-table">
           <thead>
             <tr>
               <th>Loại vàng / Thương hiệu</th>
@@ -1485,12 +1540,12 @@
           <span class="sub-note">Giao ngay quốc tế • Quy đổi chưa gồm thuế, phí</span>
         </td>
         <td><span class="brand-badge b-world">Quốc tế (LIVE)</span></td>
-        <td colspan="2">
+        <td colspan="2" data-label="Giá quốc tế">
           <span class="price-strong">$${fmtVi(marketState.xauUsd, 2)} /oz</span>
           <span class="${xauCls}" style="margin-left:8px; font-size:0.85rem;">(${xauSign}${fmtVi(marketState.xauChangePct, 2)}%)</span>
           <span class="sub-note">Quy đổi tham khảo: ≈ <strong>${fmtVi(worldVndDisplay, 2)} ${unitLabel}</strong></span>
         </td>
-        <td><span class="spread-tag">Theo thị trường</span></td>
+        <td data-label="Chênh lệch"><span class="spread-tag">Theo thị trường</span></td>
       </tr>
     `;
 
@@ -1502,9 +1557,9 @@
         <tr>
           <td><strong>${item.brand}</strong></td>
           <td><span class="brand-badge ${item.badgeClass}">${item.tag}</span></td>
-          <td><span class="price-strong">${fmtVi(buy, 2)}</span> <span style="font-size:0.82rem; color:#64748b;">${unitLabel}</span></td>
-          <td><span class="price-strong" style="color:#d97706;">${fmtVi(sell, 2)}</span> <span style="font-size:0.82rem; color:#64748b;">${unitLabel}</span></td>
-          <td><span class="spread-tag">${fmtVi(spread, 2)} ${unitLabel}</span></td>
+          <td data-label="Mua vào"><span class="price-strong">${fmtVi(buy, 2)}</span> <span style="font-size:0.82rem; color:#64748b;">${unitLabel}</span></td>
+          <td data-label="Bán ra"><span class="price-strong" style="color:#d97706;">${fmtVi(sell, 2)}</span> <span style="font-size:0.82rem; color:#64748b;">${unitLabel}</span></td>
+          <td data-label="Chênh lệch"><span class="spread-tag">${fmtVi(spread, 2)} ${unitLabel}</span></td>
         </tr>
       `;
     }).join('');
