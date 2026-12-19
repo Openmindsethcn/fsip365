@@ -4,17 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FSIP365 — Dữ liệu Quỹ mở &amp; Công cụ Tích sản Minh bạch | Open Mindset</title>
-  <meta name="description" content="Tra cứu dữ liệu NAV hơn 60 quỹ mở, công cụ giả lập tích sản SIP/DCA, bảng giá vàng & chỉ số thị trường minh bạch từ Open Mindset." />
+  <meta name="description" content="Tra cứu dữ liệu NAV hơn 60 quỹ mở, bộ 4 công cụ giả lập tích sản SIP/DCA, tính ngược mục tiêu, so sánh tiết kiệm và bảng giá vàng minh bạch từ Open Mindset." />
   <link rel="canonical" href="https://fsip365.com/" />
-<link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
+
   <!-- Open Graph / Zalo & Facebook Link Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="vi_VN" />
   <meta property="og:site_name" content="FSIP365.com — Open Mindset" />
   <meta property="og:url" content="https://fsip365.com/" />
   <meta property="og:title" content="FSIP365.com — Dữ liệu Quỹ mở & Công cụ Tích sản Minh bạch" />
-  <meta property="og:description" content="Tra cứu dữ liệu NAV quỹ mở, so sánh hiệu suất trực tiếp, giả lập tích sản SIP/DCA và theo dõi giá vàng, VN-Index minh bạch." />
+  <meta property="og:description" content="Tra cứu dữ liệu NAV quỹ mở, so sánh hiệu suất trực tiếp, bộ 4 công cụ giả lập tích sản SIP/DCA và theo dõi giá vàng, VN-Index minh bạch." />
   <meta property="og:image" content="https://fsip365.com/og-preview.png" />
   <meta property="og:image:secure_url" content="https://fsip365.com/og-preview.png" />
   <meta property="og:image:type" content="image/png" />
@@ -43,6 +44,7 @@
       --green: #059669;
       --green-light: #d1fae5;
       --red: #dc2626;
+      --blue: #2563eb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -140,6 +142,48 @@
       padding: 28px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     }
+
+    /* Tool Tabs Bar */
+    .tool-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+      background: #f1f5f9;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .tool-tab-btn {
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--slate);
+      cursor: pointer;
+      transition: 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .tool-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--navy);
+    }
+    .tool-tab-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+    }
+    .tool-pane { display: none; }
+    .tool-pane.active { display: block; }
+
     .calc-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -160,6 +204,29 @@
       border-radius: 8px;
       font-size: 1rem;
       font-family: inherit;
+      background: #fff;
+    }
+    .quick-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .quick-pill {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .quick-pill:hover {
+      background: var(--gold-light);
+      border-color: #fcd34d;
+      color: #92400e;
     }
     .result-box {
       background: #f1f5f9;
@@ -173,6 +240,16 @@
     .result-label { font-size: 0.88rem; color: var(--muted); }
     .result-value { font-size: 1.5rem; font-weight: 700; color: var(--navy); }
     .result-value.highlight { color: var(--green); font-size: 1.85rem; }
+    .result-value.gold-hi { color: #b45309; font-size: 1.85rem; }
+    .result-note {
+      background: #fff;
+      border-left: 3.5px solid var(--gold);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.86rem;
+      color: var(--slate);
+      margin-top: 6px;
+    }
 
     .chart-section {
       margin-top: 28px;
@@ -691,13 +768,26 @@
       .media-actions, .media-actions .btn { width: 100%; }
       .card { padding: 18px; }
 
+      /* Mobile 2x2 grid cho 4 Tab Công cụ */
+      .tool-tabs {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+      .tool-tab-btn {
+        font-size: 0.82rem;
+        padding: 10px 8px;
+      }
+      .result-box { padding: 18px; }
+      .result-value { font-size: 1.3rem; }
+      .result-value.highlight, .result-value.gold-hi { font-size: 1.55rem; }
+
       /* Search & Sort full width trên Mobile */
       .search-sort { width: 100%; }
       .search-sort input, .search-sort select { flex: 1 1 100%; width: 100%; }
       .compare-panel { padding: 14px; }
       .compare-table td.metric-label { width: 125px; }
 
-      /* Mobile Card 3 tầng cho Bảng Quỹ mở (không cuộn ngang) */
+      /* Mobile Card 3 tầng cho Bảng Quỹ mở */
       .funds-table-wrap { overflow-x: visible; max-height: none; }
       .funds-table { min-width: 0; width: 100%; }
       .funds-table thead { display: none; }
@@ -725,12 +815,10 @@
         padding: 0;
         background: transparent !important;
       }
-      /* Tầng 1: Checkbox + Mã quỹ + Loại quỹ */
       .funds-table td:nth-child(1) { grid-column: 1 / 2; text-align: left; width: auto; align-self: start; padding-top: 2px; }
       .funds-table td:nth-child(2) { grid-column: 2 / 9; }
       .funds-table td:nth-child(2) .fund-name { max-width: none; }
       .funds-table td:nth-child(4) { grid-column: 9 / 13; justify-self: end; align-self: start; }
-      /* Tầng 2: Công ty QLQ + Giá NAV */
       .funds-table td:nth-child(3) {
         grid-column: 1 / 7;
         font-size: 0.82rem;
@@ -744,7 +832,6 @@
         padding-top: 6px;
         border-top: 1px dashed var(--border);
       }
-      /* Tầng 3: 3 ô lợi nhuận 6T - 1N - 3N */
       .funds-table td:nth-child(6),
       .funds-table td:nth-child(7),
       .funds-table td:nth-child(8) {
@@ -770,7 +857,7 @@
       }
       .mobile-more-wrap.has-more { display: block; }
 
-      /* Mobile Card Stack cho Bảng Giá Vàng (không cuộn ngang) */
+      /* Mobile Card Stack cho Bảng Giá Vàng */
       .gold-table-wrap { overflow-x: visible; max-height: none; }
       .gold-table { min-width: 0 !important; width: 100%; }
       .gold-table thead { display: none; }
@@ -835,7 +922,7 @@
   <div class="container nav">
     <a href="#" class="logo">FSIP<span>365</span>.com</a>
     <nav class="nav-links">
-      <a href="#cong-cu">Công cụ SIP</a>
+      <a href="#cong-cu">Bộ 4 Công cụ</a>
       <a href="#bang-quy">Dữ liệu Quỹ mở</a>
       <a href="#thi-truong">Thị trường &amp; Vàng</a>
       <a href="#kien-thuc">Thư viện Kiến thức</a>
@@ -849,74 +936,240 @@
   <div class="container">
     <div class="badge">Open Mindset (Hiểu Chính Nó) • Dữ liệu Quỹ mở Minh bạch</div>
     <h1>Hiểu đúng bản chất Chứng chỉ quỹ — Xây lộ trình tích sản an toàn từ con số 0</h1>
-    <p>Nền tảng tra cứu dữ liệu NAV quỹ mở, mô phỏng tích sản định kỳ (SIP/DCA) và hệ thống hóa kiến thức quản trị rủi ro chuẩn pháp lý tại Việt Nam.</p>
+    <p>Nền tảng tra cứu dữ liệu NAV quỹ mở, bộ 4 công cụ mô phỏng tích sản định kỳ (SIP/DCA) và hệ thống hóa kiến thức quản trị rủi ro chuẩn pháp lý tại Việt Nam.</p>
     <div class="hero-actions">
-      <a href="#cong-cu" class="btn btn-gold">Tính thử tích sản SIP →</a>
+      <a href="#cong-cu" class="btn btn-gold">Mở Bộ 4 Công cụ Tính toán →</a>
       <a href="#bang-quy" class="btn btn-primary">Xem dữ liệu Quỹ mở</a>
     </div>
   </div>
 </div>
 
-<!-- MỤC 1: CÔNG CỤ SIP -->
+<!-- MỤC 1: BỘ 4 CÔNG CỤ TÀI CHÍNH THỰC CHIẾN -->
 <section id="cong-cu">
   <div class="container">
-    <h2 class="section-title">1. Công cụ Giả lập Tích sản Định kỳ (SIP) &amp; Lãi kép</h2>
-    <p class="section-sub">Ước tính giá trị tích lũy dài hạn và sức mua thực tế sau khi trừ trượt giá lạm phát.</p>
+    <h2 class="section-title">1. Bộ Công cụ Giả lập Tích sản &amp; Quản trị Danh mục</h2>
+    <p class="section-sub">Chuyển đổi linh hoạt giữa 4 công cụ thực chiến để tự tính toán trên số liệu thực tế của chính bạn.</p>
+
     <div class="card">
-      <div class="calc-grid">
-        <div>
-          <div class="form-group">
-            <label>Số vốn ban đầu (VNĐ)</label>
-            <input type="number" id="initial" value="10000000" step="1000000" oninput="calcSIP()">
+      <!-- Thanh 4 Tab -->
+      <div class="tool-tabs" role="tablist">
+        <button class="tool-tab-btn active" onclick="switchToolTab('sip', this)">📈 1. Giả lập Tích sản SIP</button>
+        <button class="tool-tab-btn" onclick="switchToolTab('goal', this)">🎯 2. Tính ngược Mục tiêu</button>
+        <button class="tool-tab-btn" onclick="switchToolTab('compare', this)">⚖️ 3. Quỹ mở vs Tiết kiệm</button>
+        <button class="tool-tab-btn" onclick="switchToolTab('dip', this)">🛡️ 4. Trung bình giá (DCA)</button>
+      </div>
+
+      <!-- TAB 1: GIẢ LẬP SIP & LÃI KÉP -->
+      <div id="pane-sip" class="tool-pane active">
+        <div class="calc-grid">
+          <div>
+            <div class="form-group">
+              <label>Số vốn ban đầu (VNĐ)</label>
+              <input type="number" id="initial" value="10000000" step="1000000" oninput="calcSIP()">
+            </div>
+            <div class="form-group">
+              <label>Số tiền góp đều mỗi tháng (VNĐ)</label>
+              <input type="number" id="monthly" value="3000000" step="500000" oninput="calcSIP()">
+            </div>
+            <div class="form-group">
+              <label>Thời gian tích sản (Số năm)</label>
+              <input type="number" id="years" value="10" min="1" max="40" oninput="calcSIP()">
+            </div>
+            <div class="form-group">
+              <label>Tỷ suất sinh lời kỳ vọng (%/năm)</label>
+              <select id="rate" onchange="calcSIP()">
+                <option value="7">7%/năm — Tham chiếu nhóm Quỹ Trái phiếu</option>
+                <option value="10">10%/năm — Tham chiếu nhóm Quỹ Cân bằng</option>
+                <option value="13" selected>13%/năm — Tham chiếu nhóm Quỹ Cổ phiếu dài hạn</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tỷ lệ lạm phát giả định (%/năm)</label>
+              <input type="number" id="inflation" value="3.5" step="0.5" oninput="calcSIP()">
+            </div>
           </div>
-          <div class="form-group">
-            <label>Số tiền góp đều mỗi tháng (VNĐ)</label>
-            <input type="number" id="monthly" value="3000000" step="500000" oninput="calcSIP()">
-          </div>
-          <div class="form-group">
-            <label>Thời gian tích sản (Số năm)</label>
-            <input type="number" id="years" value="10" min="1" max="40" oninput="calcSIP()">
-          </div>
-          <div class="form-group">
-            <label>Tỷ suất sinh lời kỳ vọng (%/năm)</label>
-            <select id="rate" onchange="calcSIP()">
-              <option value="7">7%/năm — Tham chiếu nhóm Quỹ Trái phiếu</option>
-              <option value="10">10%/năm — Tham chiếu nhóm Quỹ Cân bằng</option>
-              <option value="13" selected>13%/năm — Tham chiếu nhóm Quỹ Cổ phiếu dài hạn</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Tỷ lệ lạm phát giả định (%/năm)</label>
-            <input type="number" id="inflation" value="3.5" step="0.5" oninput="calcSIP()">
+          <div class="result-box">
+            <div class="result-item">
+              <div class="result-label">Tổng giá trị danh mục ước tính</div>
+              <div class="result-value highlight" id="res-total">0 đ</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Tổng tiền vốn bạn tự bỏ ra</div>
+              <div class="result-value" id="res-principal">0 đ</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Lợi nhuận sinh ra từ Lãi kép</div>
+              <div class="result-value" id="res-profit">0 đ</div>
+            </div>
+            <div class="result-item" style="margin-bottom:0;">
+              <div class="result-label">Giá trị quy đổi theo sức mua hiện tại (đã trừ lạm phát)</div>
+              <div class="result-value" id="res-real" style="font-size:1.2rem; color:#475569;">0 đ</div>
+            </div>
           </div>
         </div>
-        <div class="result-box">
-          <div class="result-item">
-            <div class="result-label">Tổng giá trị danh mục ước tính</div>
-            <div class="result-value highlight" id="res-total">0 đ</div>
+
+        <div class="chart-section">
+          <div class="chart-header">
+            <h3>Biểu đồ tăng trưởng tài sản &amp; sức mạnh Lãi kép qua từng năm</h3>
+            <span class="chart-hint">Di chuột hoặc chạm vào từng mốc năm để xem chi tiết</span>
           </div>
-          <div class="result-item">
-            <div class="result-label">Tổng tiền vốn bạn tự bỏ ra</div>
-            <div class="result-value" id="res-principal">0 đ</div>
-          </div>
-          <div class="result-item">
-            <div class="result-label">Lợi nhuận sinh ra từ Lãi kép</div>
-            <div class="result-value" id="res-profit">0 đ</div>
-          </div>
-          <div class="result-item" style="margin-bottom:0;">
-            <div class="result-label">Giá trị quy đổi theo sức mua hiện tại (đã trừ lạm phát)</div>
-            <div class="result-value" id="res-real" style="font-size:1.2rem; color:#475569;">0 đ</div>
+          <div class="chart-container">
+            <canvas id="sipChart"></canvas>
           </div>
         </div>
       </div>
 
-      <div class="chart-section">
-        <div class="chart-header">
-          <h3>Biểu đồ tăng trưởng tài sản &amp; sức mạnh Lãi kép qua từng năm</h3>
-          <span class="chart-hint">Di chuột hoặc chạm vào từng mốc năm để xem chi tiết</span>
+      <!-- TAB 2: TÍNH NGƯỢC MỤC TIÊU TỰ DO TÀI CHÍNH -->
+      <div id="pane-goal" class="tool-pane">
+        <div class="calc-grid">
+          <div>
+            <div class="form-group">
+              <label>Số tiền mục tiêu bạn muốn đạt được (VNĐ)</label>
+              <input type="number" id="goal-target" value="3000000000" step="100000000" oninput="calcGoal()">
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" onclick="setVal('goal-target', 1000000000, calcGoal)">1 Tỷ</button>
+                <button type="button" class="quick-pill" onclick="setVal('goal-target', 3000000000, calcGoal)">3 Tỷ</button>
+                <button type="button" class="quick-pill" onclick="setVal('goal-target', 5000000000, calcGoal)">5 Tỷ</button>
+                <button type="button" class="quick-pill" onclick="setVal('goal-target', 10000000000, calcGoal)">10 Tỷ</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Số vốn tích lũy sẵn có ban đầu (VNĐ)</label>
+              <input type="number" id="goal-initial" value="50000000" step="5000000" oninput="calcGoal()">
+            </div>
+            <div class="form-group">
+              <label>Thời gian dự kiến hoàn thành (Số năm)</label>
+              <input type="number" id="goal-years" value="15" min="1" max="40" oninput="calcGoal()">
+            </div>
+            <div class="form-group">
+              <label>Tỷ suất sinh lời kỳ vọng (%/năm)</label>
+              <select id="goal-rate" onchange="calcGoal()">
+                <option value="7">7%/năm — Nhóm Quỹ Trái phiếu</option>
+                <option value="10">10%/năm — Nhóm Quỹ Cân bằng</option>
+                <option value="13" selected>13%/năm — Nhóm Quỹ Cổ phiếu dài hạn</option>
+              </select>
+            </div>
+          </div>
+          <div class="result-box">
+            <div class="result-item">
+              <div class="result-label">Số tiền bạn cần góp đều mỗi tháng</div>
+              <div class="result-value gold-hi" id="goal-res-monthly">0 đ / tháng</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Tổng vốn tự bỏ ra trong suốt hành trình</div>
+              <div class="result-value" id="goal-res-principal">0 đ</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Phần lợi nhuận Lãi kép gánh giúp bạn</div>
+              <div class="result-value" style="color:var(--green);" id="goal-res-profit">0 đ</div>
+            </div>
+            <div class="result-note" id="goal-res-note">
+              Lãi kép giúp bạn giảm bớt áp lực tiết kiệm từ thu nhập chủ động.
+            </div>
+          </div>
         </div>
-        <div class="chart-container">
-          <canvas id="sipChart"></canvas>
+      </div>
+
+      <!-- TAB 3: SO SÁNH QUỸ MỞ VS TIẾT KIỆM NGÂN HÀNG -->
+      <div id="pane-compare" class="tool-pane">
+        <div class="calc-grid">
+          <div>
+            <div class="form-group">
+              <label>Số tiền góp đều mỗi tháng (VNĐ)</label>
+              <input type="number" id="cmp-monthly" value="5000000" step="500000" oninput="calcCompareChannels()">
+            </div>
+            <div class="form-group">
+              <label>Thời gian tích lũy (Số năm)</label>
+              <input type="number" id="cmp-years" value="10" min="1" max="35" oninput="calcCompareChannels()">
+            </div>
+            <div class="form-group">
+              <label>Lãi suất Tiết kiệm Ngân hàng giả định (%/năm)</label>
+              <input type="number" id="cmp-bank-rate" value="5.5" step="0.5" oninput="calcCompareChannels()">
+            </div>
+            <div class="form-group">
+              <label>Tỷ suất sinh lời Quỹ mở kỳ vọng (%/năm)</label>
+              <select id="cmp-fund-rate" onchange="calcCompareChannels()">
+                <option value="7">7%/năm — Quỹ Trái phiếu</option>
+                <option value="10">10%/năm — Quỹ Cân bằng</option>
+                <option value="13" selected>13%/năm — Quỹ Cổ phiếu dài hạn</option>
+              </select>
+            </div>
+          </div>
+          <div class="result-box">
+            <div class="result-item">
+              <div class="result-label">Giá trị tích sản tại Quỹ mở</div>
+              <div class="result-value highlight" id="cmp-res-fund">0 đ</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Giá trị tích lũy tại Sổ Tiết kiệm Ngân hàng</div>
+              <div class="result-value" id="cmp-res-bank" style="color:#475569;">0 đ</div>
+            </div>
+            <div class="result-item" style="margin-bottom:8px;">
+              <div class="result-label">Chênh lệch tài sản (Chi phí cơ hội dài hạn)</div>
+              <div class="result-value gold-hi" id="cmp-res-diff">+0 đ</div>
+            </div>
+            <div class="result-note" id="cmp-res-note">
+              Cùng một số tiền tiết kiệm mỗi tháng, sự khác biệt nằm ở hiệu suất sinh lời kép qua thời gian.
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <div class="chart-header">
+            <h3>Biểu đồ đối chiếu Quỹ mở vs. Gửi Tiết kiệm Ngân hàng</h3>
+            <span class="chart-hint">Trực quan hóa khoảng cách lãi kép theo từng năm</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="compareChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: TRUNG BÌNH GIÁ & VỀ BỜ KHI THỊ TRƯỜNG GIẢM (BUY THE DIP) -->
+      <div id="pane-dip" class="tool-pane">
+        <div class="calc-grid">
+          <div>
+            <div class="form-group">
+              <label>Tổng vốn bạn đã đầu tư trước đó (VNĐ)</label>
+              <input type="number" id="dip-invested" value="100000000" step="5000000" oninput="calcDip()">
+            </div>
+            <div class="form-group">
+              <label>Mức tạm lỗ hiện tại của danh mục (%)</label>
+              <input type="number" id="dip-loss" value="15" min="1" max="80" step="1" oninput="calcDip()">
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" onclick="setVal('dip-loss', 10, calcDip)">-10%</button>
+                <button type="button" class="quick-pill" onclick="setVal('dip-loss', 15, calcDip)">-15%</button>
+                <button type="button" class="quick-pill" onclick="setVal('dip-loss', 20, calcDip)">-20%</button>
+                <button type="button" class="quick-pill" onclick="setVal('dip-loss', 30, calcDip)">-30%</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Số tiền nhàn rỗi dự định nạp thêm để mua chiết khấu (VNĐ)</label>
+              <input type="number" id="dip-add" value="50000000" step="5000000" oninput="calcDip()">
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" onclick="setVal('dip-add', 20000000, calcDip)">+20 Tr</button>
+                <button type="button" class="quick-pill" onclick="setVal('dip-add', 50000000, calcDip)">+50 Tr</button>
+                <button type="button" class="quick-pill" onclick="setVal('dip-add', 100000000, calcDip)">+100 Tr</button>
+              </div>
+            </div>
+          </div>
+          <div class="result-box">
+            <div class="result-item">
+              <div class="result-label">Tỷ lệ tạm lỗ mới sau khi trung bình giá</div>
+              <div class="result-value" style="color:var(--gold);" id="dip-res-newloss">-10,00%</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Quỹ chỉ cần tăng hồi phục bao nhiêu % là bạn VỀ BỜ?</div>
+              <div class="result-value highlight" id="dip-res-breakeven">+11,11%</div>
+            </div>
+            <div class="result-item" style="margin-bottom:8px;">
+              <div class="result-label">Lợi nhuận thu về nếu thị trường hồi lại đúng đỉnh cũ</div>
+              <div class="result-value" style="color:var(--green);" id="dip-res-profit">+8.823.529 đ</div>
+            </div>
+            <div class="result-note" id="dip-res-note">
+              Nếu đứng im không mua thêm, quỹ cần tăng <strong>+17,65%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc chiết khấu, điểm hòa vốn rút ngắn đáng kể!
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1104,7 +1357,7 @@
       </div>
       <div class="card topic-card">
         <h3>📘 Cẩm nang Nhập môn 20 chuyên đề</h3>
-        <p>Lộ trình từ con số 0 kèm bộ file Excel phân tích hơn 60 quỹ mở dành riêng cho thành viên Đồng hành 199.</p>
+        <p>Lộ trình từ con số 0 kèm bộ file Excel hệ thống hơn 60 quỹ mở dành riêng cho thành viên DONGHANH199.</p>
       </div>
     </div>
 
@@ -1142,13 +1395,13 @@
             <ul class="path-list">
               <li><strong>Dành cho ai:</strong> Người mới bắt đầu từ con số 0 hoặc người đi làm bận rộn muốn tự xây lộ trình tích sản bài bản, hiểu rõ bản chất sản phẩm để đầu tư ngủ ngon giấc.</li>
               <li><strong>Nội dung trọng tâm:</strong> Pháp lý <em>"Kiềng 3 chân"</em> phân biệt quỹ mở UBCKNN với app Fintech vùng xám; đọc vị giá NAV, danh mục và biểu phí; thực hành 3 phương pháp tích sản (DCA, All-in, duy trì tỷ trọng) cùng 4 nguyên tắc khóa lãi, rút vốn.</li>
-              <li><strong>Quyền lợi trọn đời:</strong> Tham gia không giới hạn các đợt <strong>Đồng hành 199</strong> và các buổi chuyên đề về chứng chỉ quỹ của Admin về sau.</li>
-              <li><strong>Trọn bộ công cụ &amp; tài liệu:</strong> Cẩm nang biên soạn hệ thống <strong>20 chuyên đề</strong> từ cơ bản đến nâng cao; <strong>12 Nguyên tắc Tích sản chuẩn</strong>; <strong>250+ bài viết phân tích chuyên sâu</strong>; <strong>File Excel phân tích hơn 60 quỹ mở</strong>; <strong>Hệ thống video giải thích</strong> và <strong>Nhóm Zalo đồng hành riêng</strong> để trao đổi, giải đáp thắc mắc trực tiếp cùng Admin.</li>
+              <li><strong>Quyền lợi trọn đời:</strong> Tham gia không giới hạn các đợt <strong>Đồng hành 199</strong>.</li>
+              <li><strong>Quyền truy cập tài liệu dành riêng cho DONGHANH199 update thường xuyên:</strong> Cẩm nang biên soạn hệ thống <strong>20 chuyên đề</strong> từ cơ bản đến nâng cao; <strong>12 Nguyên tắc Tích sản chuẩn</strong>; <strong>250+ bài viết phân tích chuyên sâu</strong>; <strong>File Excel hệ thống hơn 60 quỹ mở</strong>; <strong>Video giải thích</strong> và <strong>Nhóm Zalo riêng</strong> để trao đổi, giải đáp thắc mắc trực tiếp cùng Admin.</li>
             </ul>
           </div>
           <div>
             <div class="path-fee-box">
-              <strong>Cách thức tham gia:</strong> Đóng phí trách nhiệm <strong>199.000đ</strong> (trọn đời), <strong>HOẶC MIỄN PHÍ 100%</strong> khi mở tài khoản Fmarket qua link giới thiệu / gắn mã chia sẻ danh mục <strong>KHANGNQ</strong>.
+              <strong>Hai cách đồng hành:</strong> (1) <strong>199.000đ trọn đời</strong>; (2) <strong>Miễn phí 100%</strong> khi mở tài khoản Fmarket qua link giới thiệu / gắn mã chia sẻ danh mục.
             </div>
             <a href="https://zalo.me/0921990001" target="_blank" class="btn btn-gold" style="width:100%;">Nhắn Zalo 0921.990.001 tham gia Đồng hành 199 →</a>
           </div>
@@ -1204,8 +1457,9 @@
 <script src="funds-data.js"></script>
 <script src="market-data.js"></script>
 <script>
-  /* ================= 1. SIP CALCULATOR & CHART ================= */
+  /* ================= 1. SUITE OF 4 FINANCIAL TOOLS ================= */
   let sipChartInstance = null;
+  let compareChartInstance = null;
 
   function fmt(n) {
     return Math.round(n).toLocaleString('vi-VN') + ' đ';
@@ -1217,9 +1471,33 @@
     return Math.round(val).toLocaleString('vi-VN');
   }
 
+  function setVal(id, val, fn) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.value = val;
+      if (typeof fn === 'function') fn();
+    }
+  }
+
+  function switchToolTab(tabName, btn) {
+    document.querySelectorAll('.tool-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tool-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const targetPane = document.getElementById('pane-' + tabName);
+    if (targetPane) targetPane.classList.add('active');
+
+    if (tabName === 'sip') calcSIP();
+    if (tabName === 'goal') calcGoal();
+    if (tabName === 'compare') calcCompareChannels();
+    if (tabName === 'dip') calcDip();
+  }
+
+  /* --- Tool 1: SIP & Compounding --- */
   function renderSipChart(labels, totalSeries, principalSeries, realSeries) {
     if (typeof Chart === 'undefined') return;
-    const ctx = document.getElementById('sipChart').getContext('2d');
+    const canvas = document.getElementById('sipChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
 
     if (sipChartInstance) {
       sipChartInstance.data.labels = labels;
@@ -1281,7 +1559,7 @@
             labels: {
               font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
               usePointStyle: true,
-              padding: 16
+              padding: 14
             }
           },
           tooltip: {
@@ -1356,6 +1634,202 @@
     document.getElementById('res-real').innerText = fmt(finalReal);
 
     renderSipChart(labels, totalSeries, principalSeries, realSeries);
+  }
+
+  /* --- Tool 2: Goal-based Reverse SIP --- */
+  function calcGoal() {
+    const target = parseFloat(document.getElementById('goal-target').value) || 0;
+    const P = parseFloat(document.getElementById('goal-initial').value) || 0;
+    const years = Math.min(Math.max(parseInt(document.getElementById('goal-years').value, 10) || 1, 1), 40);
+    const annualRate = (parseFloat(document.getElementById('goal-rate').value) || 0) / 100;
+
+    const m = years * 12;
+    const r = Math.pow(1 + annualRate, 1/12) - 1;
+    const fvInitial = P * Math.pow(1 + r, m);
+
+    let requiredMonthly = 0;
+    if (target > fvInitial) {
+      if (r > 0) {
+        requiredMonthly = (target - fvInitial) / ((Math.pow(1 + r, m) - 1) / r);
+      } else {
+        requiredMonthly = (target - fvInitial) / m;
+      }
+    }
+
+    const totalPrincipal = P + requiredMonthly * m;
+    const profitHelp = Math.max(0, target - totalPrincipal);
+    const profitSharePct = target > 0 ? ((profitHelp / target) * 100).toFixed(1).replace('.', ',') : '0';
+
+    document.getElementById('goal-res-monthly').innerText = fmt(requiredMonthly) + ' / tháng';
+    document.getElementById('goal-res-principal').innerText = fmt(totalPrincipal);
+    document.getElementById('goal-res-profit').innerText = '+' + fmt(profitHelp);
+    document.getElementById('goal-res-note').innerHTML =
+      requiredMonthly === 0
+        ? `Vốn ban đầu <strong>${fmt(P)}</strong> tự sinh lời kép đã đủ chạm mục tiêu <strong>${fmt(target)}</strong> sau ${years} năm!`
+        : `Lãi kép đóng góp tới <strong>${profitSharePct}%</strong> tổng tài sản mục tiêu, giúp bạn chỉ cần tự bỏ ra <strong>${fmt(totalPrincipal)}</strong>.`;
+  }
+
+  /* --- Tool 3: Fund vs Bank Savings Comparison --- */
+  function renderCompareChart(labels, fundSeries, bankSeries, principalSeries) {
+    if (typeof Chart === 'undefined') return;
+    const canvas = document.getElementById('compareChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    if (compareChartInstance) {
+      compareChartInstance.data.labels = labels;
+      compareChartInstance.data.datasets[0].data = fundSeries;
+      compareChartInstance.data.datasets[1].data = bankSeries;
+      compareChartInstance.data.datasets[2].data = principalSeries;
+      compareChartInstance.update();
+      return;
+    }
+
+    compareChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Tích sản Quỹ mở',
+            data: fundSeries,
+            borderColor: '#059669',
+            backgroundColor: 'rgba(5, 150, 105, 0.12)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.25,
+            pointRadius: 3
+          },
+          {
+            label: 'Tiết kiệm Ngân hàng',
+            data: bankSeries,
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.08)',
+            borderWidth: 2.2,
+            fill: true,
+            tension: 0.25,
+            pointRadius: 2.5
+          },
+          {
+            label: 'Vốn gốc góp vào',
+            data: principalSeries,
+            borderColor: '#64748b',
+            backgroundColor: 'transparent',
+            borderWidth: 1.8,
+            borderDash: [5, 4],
+            fill: false,
+            tension: 0.1,
+            pointRadius: 2
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+              usePointStyle: true,
+              padding: 14
+            }
+          },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            titleFont: { family: "'Be Vietnam Pro', sans-serif", size: 13 },
+            bodyFont: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+            padding: 12,
+            callbacks: {
+              label: function(context) {
+                return ' ' + context.dataset.label + ': ' + fmt(context.parsed.y);
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { family: "'Be Vietnam Pro', sans-serif", size: 11 } }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: '#f1f5f9' },
+            ticks: {
+              font: { family: "'Be Vietnam Pro', sans-serif", size: 11 },
+              callback: function(value) { return fmtShort(value); }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function calcCompareChannels() {
+    const PMT = parseFloat(document.getElementById('cmp-monthly').value) || 0;
+    const years = Math.min(Math.max(parseInt(document.getElementById('cmp-years').value, 10) || 1, 1), 35);
+    const bankAnnual = (parseFloat(document.getElementById('cmp-bank-rate').value) || 0) / 100;
+    const fundAnnual = (parseFloat(document.getElementById('cmp-fund-rate').value) || 0) / 100;
+
+    const rBank = Math.pow(1 + bankAnnual, 1/12) - 1;
+    const rFund = Math.pow(1 + fundAnnual, 1/12) - 1;
+
+    const labels = ['Bắt đầu'];
+    const fundSeries = [0];
+    const bankSeries = [0];
+    const principalSeries = [0];
+
+    for (let y = 1; y <= years; y++) {
+      const m = y * 12;
+      const vFund = rFund > 0 ? PMT * ((Math.pow(1 + rFund, m) - 1) / rFund) : PMT * m;
+      const vBank = rBank > 0 ? PMT * ((Math.pow(1 + rBank, m) - 1) / rBank) : PMT * m;
+      const prin = PMT * m;
+
+      labels.push('Năm ' + y);
+      fundSeries.push(Math.round(vFund));
+      bankSeries.push(Math.round(vBank));
+      principalSeries.push(Math.round(prin));
+    }
+
+    const finalFund = fundSeries[fundSeries.length - 1];
+    const finalBank = bankSeries[bankSeries.length - 1];
+    const diff = finalFund - finalBank;
+
+    document.getElementById('cmp-res-fund').innerText = fmt(finalFund);
+    document.getElementById('cmp-res-bank').innerText = fmt(finalBank);
+    document.getElementById('cmp-res-diff').innerText = (diff >= 0 ? '+' : '') + fmt(diff);
+    document.getElementById('cmp-res-note').innerHTML =
+      `Sau <strong>${years} năm</strong> cùng góp <strong>${fmt(PMT)}/tháng</strong>, danh mục Quỹ mở tạo ra phần chênh lệch <strong>${fmt(Math.abs(diff))}</strong> so với Sổ tiết kiệm.`;
+
+    renderCompareChart(labels, fundSeries, bankSeries, principalSeries);
+  }
+
+  /* --- Tool 4: Buy the Dip / DCA Recovery --- */
+  function calcDip() {
+    const invested = parseFloat(document.getElementById('dip-invested').value) || 0;
+    const lossPct = Math.min(Math.max(parseFloat(document.getElementById('dip-loss').value) || 0, 0), 95);
+    const add = parseFloat(document.getElementById('dip-add').value) || 0;
+
+    const lossRatio = lossPct / 100;
+    const currentVal = invested * (1 - lossRatio);
+    const totalInvested = invested + add;
+    const totalCurrentVal = currentVal + add;
+
+    const newLossPct = totalInvested > 0 ? ((totalInvested - totalCurrentVal) / totalInvested) * 100 : 0;
+    const recoveryWithoutDip = lossRatio < 1 ? (lossRatio / (1 - lossRatio)) * 100 : 0;
+    const recoveryWithDip = totalCurrentVal > 0 ? ((totalInvested - totalCurrentVal) / totalCurrentVal) * 100 : 0;
+
+    // Khi thị trường hồi từ đáy hiện tại (1 - lossRatio) về lại đỉnh cũ (1.0), hệ số tăng trưởng là 1 / (1 - lossRatio)
+    const reboundMultiplier = lossRatio < 1 ? (1 / (1 - lossRatio)) : 1;
+    const valAtOldPeak = totalCurrentVal * reboundMultiplier;
+    const profitAtOldPeak = valAtOldPeak - totalInvested;
+
+    document.getElementById('dip-res-newloss').innerText = `-${newLossPct.toFixed(2).replace('.', ',')}%`;
+    document.getElementById('dip-res-breakeven').innerText = `+${recoveryWithDip.toFixed(2).replace('.', ',')}%`;
+    document.getElementById('dip-res-profit').innerText = `+${fmt(profitAtOldPeak)}`;
+    document.getElementById('dip-res-note').innerHTML =
+      `Nếu đứng im không mua thêm, quỹ cần hồi <strong>+${recoveryWithoutDip.toFixed(2).replace('.', ',')}%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc thị trường chiết khấu, điểm hòa vốn rút xuống chỉ còn <strong>+${recoveryWithDip.toFixed(2).replace('.', ',')}%</strong>!`;
   }
 
   /* ================= 2. FUNDS DATA & COMPARISON ================= */
@@ -1859,6 +2333,9 @@
   });
 
   calcSIP();
+  calcGoal();
+  calcCompareChannels();
+  calcDip();
   updateFilterCounts();
   renderComparison();
   renderFunds();
