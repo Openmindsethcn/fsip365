@@ -944,7 +944,7 @@
       </div>
       <div class="live-controls">
         <span class="live-pill"><span class="pulse-dot"></span> Làm mới mỗi 15 giây</span>
-        <button class="btn-refresh" onclick="refreshAllLive()">🔄 Cập nhật ngay</button>
+        <button class="btn-refresh" onclick="manualRefreshAll()">🔄 Cập nhật ngay</button>
       </div>
     </div>
 
@@ -1027,7 +1027,7 @@
     </div>
 
     <div class="market-footer-note">
-      <span>* Vàng thế giới (XAU/USD), Bitcoin và Tỷ giá quốc tế tự động đồng bộ trực tiếp theo thời gian thực khi mở trang.</span>
+      <span>* Vàng thế giới (XAU/USD) và Bitcoin đồng bộ theo thời gian thực; tỷ giá quốc tế tự động lấy khi mở trang.</span>
       <span id="last-sync">Đang đồng bộ dữ liệu trực tuyến...</span>
     </div>
   </div>
@@ -1734,7 +1734,23 @@
     el.classList.add('flash-update');
   }
 
-  async function refreshAllLive() {
+  async function fetchUsdRateOnce() {
+    try {
+      const fxRes = await fetch('https://open.er-api.com/v6/latest/USD');
+      if (fxRes.ok) {
+        const fxData = await fxRes.json();
+        if (fxData && fxData.rates && fxData.rates.VND) {
+          marketState.usdVndMarket = fxData.rates.VND;
+          renderGoldTable();
+          renderMacroCards();
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function refreshAllLive(force = false) {
+    if (document.hidden && !force) return;
+
     try {
       const btcRes = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT');
       if (btcRes.ok) {
@@ -1755,16 +1771,6 @@
       }
     } catch (e) {}
 
-    try {
-      const fxRes = await fetch('https://open.er-api.com/v6/latest/USD');
-      if (fxRes.ok) {
-        const fxData = await fxRes.json();
-        if (fxData && fxData.rates && fxData.rates.VND) {
-          marketState.usdVndMarket = fxData.rates.VND;
-        }
-      }
-    } catch (e) {}
-
     renderGoldTable();
     renderMacroCards();
 
@@ -1772,6 +1778,17 @@
     const timeStr = now.toLocaleTimeString('vi-VN') + ' ngày ' + now.toLocaleDateString('vi-VN');
     document.getElementById('last-sync').innerText = 'Đồng bộ trực tuyến lúc: ' + timeStr;
   }
+
+  function manualRefreshAll() {
+    fetchUsdRateOnce();
+    refreshAllLive(true);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      refreshAllLive(true);
+    }
+  });
 
   let lastWasMobile = window.innerWidth <= 768;
   window.addEventListener('resize', () => {
@@ -1788,7 +1805,8 @@
   renderFunds();
   renderGoldTable();
   renderMacroCards();
-  refreshAllLive();
+  fetchUsdRateOnce();
+  refreshAllLive(true);
   setInterval(refreshAllLive, 15000);
 </script>
 </body>
