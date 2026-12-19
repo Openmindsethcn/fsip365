@@ -1,0 +1,36 @@
+name: Cập nhật Giá vàng & VN-Index (2 lần/ngày)
+
+on:
+  schedule:
+    # Chạy lúc 04:30 UTC (11:30 trưa VN) và 10:30 UTC (17:30 chiều VN), từ Thứ 2 đến Thứ 7
+    - cron: '30 4,10 * * 1-6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-market:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cài thư viện cần thiết
+        run: pip install requests beautifulsoup4
+
+      - name: Chạy robot lấy dữ liệu thị trường
+        run: python fetch_market.py
+
+      - name: Lưu dữ liệu mới lên GitHub
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add market-data.js
+          git diff --staged --quiet || git commit -m "Auto-update market-data.js"
+          git push
