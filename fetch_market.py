@@ -9,7 +9,8 @@ from bs4 import BeautifulSoup
 VN_TZ = timezone(timedelta(hours=7))
 OUTPUT_FILE = "market-data.js"
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept-Language": "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7",
 }
 
 DEFAULT_STATE = {
@@ -71,14 +72,31 @@ def load_existing_state():
     return DEFAULT_STATE.copy()
 
 
+def parse_gold_cell(text):
+    """Chuẩn hóa mọi định dạng giá vàng VN về đơn vị triệu đồng/lượng."""
+    cleaned = re.sub(r"\b999[\.,]?9\b|\b24k\b", "", str(text), flags=re.IGNORECASE)
+    matches = re.findall(r"\d[\d\.,]{3,}", cleaned)
+    for m in matches:
+        digits = re.sub(r"[^\d]", "", m)
+        if len(digits) < 4:
+            continue
+        val = float(digits)
+        while val > 400.0:
+            val /= 10.0
+        if 50.0 <= val <= 400.0:
+            return round(val, 2)
+    return 0.0
+
+
 def update_gold_brand(state, keyword, buy_luong, sell_luong):
-    if buy_luong <= 0 or sell_luong <= 0:
-        return
+    if buy_luong <= 0 or sell_luong <= 0 or buy_luong > sell_luong:
+        return False
     for item in state["domesticGold"]:
         if keyword.lower() in item["brand"].lower():
             item["buyLuong"] = round(float(buy_luong), 2)
             item["sellLuong"] = round(float(sell_luong), 2)
-            break
+            return True
+    return False
 
 
 def fetch_vnindex(state):
@@ -131,10 +149,9 @@ def fetch_sjc(state):
             for row in data.get("data", []):
                 type_name = str(row.get("TypeName", ""))
                 if "SJC 1L" in type_name or "1L, 10L" in type_name:
-                    buy = float(row.get("BuyValue", 0)) / 1e6
-                    sell = float(row.get("SellValue", 0)) / 1e6
-                    if buy > 10 and sell > 10:
-                        update_gold_brand(state, "SJC", buy, sell)
+                    buy = parse_gold_cell(row.get("BuyValue", 0))
+                    sell = parse_gold_cell(row.get("SellValue", 0))
+                    if update_gold_brand(state, "SJC", buy, sell):
                         print("OK SJC:", buy, sell)
                         break
     except Exception as e:
@@ -150,11 +167,9 @@ def fetch_pnj(state):
             for row in data.get("data", []):
                 name = str(row.get("tensp", ""))
                 if "Nhẫn Trơn PNJ" in name or row.get("masp") == "N24":
-                    # PNJ trả đơn vị nghìn đồng/chỉ -> chia 100 ra triệu/lượng
-                    buy = float(row.get("giamua", 0)) / 100.0
-                    sell = float(row.get("giaban", 0)) / 100.0
-                    if buy > 10 and sell > 10:
-                        update_gold_brand(state, "PNJ", buy, sell)
+                    buy = parse_gold_cell(row.get("giamua", 0))
+                    sell = parse_gold_cell(row.get("giaban", 0))
+                    if update_gold_brand(state, "PNJ", buy, sell):
                         print("OK PNJ:", buy, sell)
                         break
     except Exception as e:
@@ -162,24 +177,60 @@ def fetch_pnj(state):
 
 
 def fetch_doji(state):
+    # Nguồn 1: API chính thức của DOJI (HTTPS)
     try:
-        url = "http://giavang.doji.vn/api/giavang/?api_key=258fbd2a72ce8481089d88b678e9fe4f"
-        res = requests.get(url, headers=HEADERS, timeout=15)
-        if res.ok:
+        url = "https://giavang.doji.vn/api/giavang/?api_key=258fbd2a72ce8481089d88b678e9fe4f"
+        res = requests.get(url, headers=HEADERS, timeout=12)
+        if res.ok and "<Row" in res.text:
             root = ET.fromstring(res.content)
             for row in root.findall(".//Row"):
                 name = row.attrib.get("Name", "")
-                if "Nhẫn Tròn 9999" in name or "Hưng Thịnh Vượng" in name:
-                    buy_str = re.sub(r"[^\d]", "", row.attrib.get("Buy", "0"))
-                    sell_str = re.sub(r"[^\d]", "", row.attrib.get("Sell", "0"))
-                    buy = float(buy_str) / 100.0
-                    sell = float(sell_str) / 100.0
-                    if buy > 10 and sell > 10:
-                        update_gold_brand(state, "DOJI", buy, sell)
-                        print("OK DOJI:", buy, sell)
-                        break
+                if "Hưng Thịnh Vượng" in name or "Nhẫn Tròn 9999" in name:
+                    buy = parse_gold_cell(row.attrib.get("Buy", ""))
+                    sell = parse_gold_cell(row.attrib.get("Sell", ""))
+                    if update_gold_brand(state, "DOJI", buy, sell):
+                        print("OK DOJI (Nguồn 1 - API DOJI):", buy, sell)
+                        return
     except Exception as e:
-        print("Lỗi lấy DOJI:", e)
+        print("DOJI Nguồn 1 không phản hồi:", e)
+
+    # Nguồn 2: Bảng tổng hợp chuyên biệt DOJI tại giavang.org
+    try:
+        url = "https://giavang.org/trong-nuoc/doji/"
+        res = requests.get(url, headers=HEADERS, timeout=15)
+        if res.ok:
+            soup = BeautifulSoup(res.text, "html.parser")
+            for tr in soup.find_all("tr"):
+                cells = [td.get_text(" ", strip=True) for td in tr.find_all(["td", "th"])]
+                row_text = " ".join(cells)
+                if ("Hưng Thịnh Vượng" in row_text or "Nhẫn Tròn 9999" in row_text) and len(cells) >= 3:
+                    prices = [parse_gold_cell(c) for c in cells[1:]]
+                    prices = [p for p in prices if p > 0]
+                    if len(prices) >= 2 and update_gold_brand(state, "DOJI", prices[0], prices[1]):
+                        print("OK DOJI (Nguồn 2 - giavang.org):", prices[0], prices[1])
+                        return
+    except Exception as e:
+        print("DOJI Nguồn 2 lỗi:", e)
+
+    # Nguồn 3: Dự phòng từ bảng giá vàng 24h
+    try:
+        url = "https://www.24h.com.vn/gia-vang-hom-nay-c425.html"
+        res = requests.get(url, headers=HEADERS, timeout=15)
+        if res.ok:
+            soup = BeautifulSoup(res.text, "html.parser")
+            for tr in soup.find_all("tr"):
+                cells = [td.get_text(" ", strip=True) for td in tr.find_all(["td", "th"])]
+                row_text = " ".join(cells)
+                if ("DOJI" in row_text and ("Nhẫn" in row_text or "Hưng Thịnh" in row_text)) and len(cells) >= 3:
+                    prices = [parse_gold_cell(c) for c in cells[1:]]
+                    prices = [p for p in prices if p > 0]
+                    if len(prices) >= 2 and update_gold_brand(state, "DOJI", prices[0], prices[1]):
+                        print("OK DOJI (Nguồn 3 - 24h):", prices[0], prices[1])
+                        return
+    except Exception as e:
+        print("DOJI Nguồn 3 lỗi:", e)
+
+    print("Cảnh báo: Không lấy được DOJI từ cả 3 nguồn, giữ giá cũ.")
 
 
 def fetch_ngoc_tham(state):
@@ -189,22 +240,14 @@ def fetch_ngoc_tham(state):
         if res.ok:
             soup = BeautifulSoup(res.text, "html.parser")
             for tr in soup.find_all("tr"):
-                cells = [td.get_text(strip=True) for td in tr.find_all(["td", "th"])]
+                cells = [td.get_text(" ", strip=True) for td in tr.find_all(["td", "th"])]
                 row_text = " ".join(cells)
                 if ("Nhẫn" in row_text or "999.9" in row_text) and len(cells) >= 3:
-                    nums = []
-                    for c in cells[1:]:
-                        digits = re.sub(r"[^\d]", "", c)
-                        if len(digits) >= 7:
-                            nums.append(float(digits))
-                    if len(nums) >= 2:
-                        # Ngọc Thẩm niêm yết VNĐ/chỉ -> nhân 10 chia 1.000.000 ra triệu/lượng
-                        buy = (nums[0] * 10) / 1e6
-                        sell = (nums[1] * 10) / 1e6
-                        if 50 < buy < 300 and 50 < sell < 300:
-                            update_gold_brand(state, "Ngọc Thẩm", buy, sell)
-                            print("OK Ngọc Thẩm:", buy, sell)
-                            break
+                    prices = [parse_gold_cell(c) for c in cells[1:]]
+                    prices = [p for p in prices if p > 0]
+                    if len(prices) >= 2 and update_gold_brand(state, "Ngọc Thẩm", prices[0], prices[1]):
+                        print("OK Ngọc Thẩm:", prices[0], prices[1])
+                        break
     except Exception as e:
         print("Lỗi lấy Ngọc Thẩm:", e)
 
