@@ -135,6 +135,33 @@
     .result-value { font-size: 1.5rem; font-weight: 700; color: var(--navy); }
     .result-value.highlight { color: var(--green); font-size: 1.85rem; }
 
+    .chart-section {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .chart-header h3 {
+      font-size: 1.05rem;
+      color: var(--navy);
+    }
+    .chart-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .chart-container {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+
     .controls-row {
       display: flex;
       justify-content: space-between;
@@ -226,6 +253,7 @@
       .calc-grid, .grid-3, .commitments { grid-template-columns: 1fr; }
       .nav-links { display: none; }
       .hero h1 { font-size: 1.75rem; }
+      .chart-container { height: 260px; }
     }
   </style>
 </head>
@@ -260,49 +288,61 @@
   <div class="container">
     <h2 class="section-title">1. Công cụ Giả lập Tích sản Định kỳ (SIP) & Lãi kép</h2>
     <p class="section-sub">Ước tính giá trị tích lũy dài hạn và sức mua thực tế sau khi trừ trượt giá lạm phát.</p>
-    <div class="card calc-grid">
-      <div>
-        <div class="form-group">
-          <label>Số vốn ban đầu (VNĐ)</label>
-          <input type="number" id="initial" value="10000000" step="1000000" oninput="calcSIP()">
+    <div class="card">
+      <div class="calc-grid">
+        <div>
+          <div class="form-group">
+            <label>Số vốn ban đầu (VNĐ)</label>
+            <input type="number" id="initial" value="10000000" step="1000000" oninput="calcSIP()">
+          </div>
+          <div class="form-group">
+            <label>Số tiền góp đều mỗi tháng (VNĐ)</label>
+            <input type="number" id="monthly" value="3000000" step="500000" oninput="calcSIP()">
+          </div>
+          <div class="form-group">
+            <label>Thời gian tích sản (Số năm)</label>
+            <input type="number" id="years" value="10" min="1" max="40" oninput="calcSIP()">
+          </div>
+          <div class="form-group">
+            <label>Tỷ suất sinh lời kỳ vọng (%/năm)</label>
+            <select id="rate" onchange="calcSIP()">
+              <option value="7">7%/năm — Tham chiếu nhóm Quỹ Trái phiếu</option>
+              <option value="10">10%/năm — Tham chiếu nhóm Quỹ Cân bằng</option>
+              <option value="13" selected>13%/năm — Tham chiếu nhóm Quỹ Cổ phiếu dài hạn</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tỷ lệ lạm phát giả định (%/năm)</label>
+            <input type="number" id="inflation" value="3.5" step="0.5" oninput="calcSIP()">
+          </div>
         </div>
-        <div class="form-group">
-          <label>Số tiền góp đều mỗi tháng (VNĐ)</label>
-          <input type="number" id="monthly" value="3000000" step="500000" oninput="calcSIP()">
-        </div>
-        <div class="form-group">
-          <label>Thời gian tích sản (Số năm)</label>
-          <input type="number" id="years" value="10" min="1" max="40" oninput="calcSIP()">
-        </div>
-        <div class="form-group">
-          <label>Tỷ suất sinh lời kỳ vọng (%/năm)</label>
-          <select id="rate" onchange="calcSIP()">
-            <option value="7">7%/năm — Tham chiếu nhóm Quỹ Trái phiếu</option>
-            <option value="10">10%/năm — Tham chiếu nhóm Quỹ Cân bằng</option>
-            <option value="13" selected>13%/năm — Tham chiếu nhóm Quỹ Cổ phiếu dài hạn</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Tỷ lệ lạm phát giả định (%/năm)</label>
-          <input type="number" id="inflation" value="3.5" step="0.5" oninput="calcSIP()">
+        <div class="result-box">
+          <div class="result-item">
+            <div class="result-label">Tổng giá trị danh mục ước tính</div>
+            <div class="result-value highlight" id="res-total">0 đ</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Tổng tiền vốn bạn tự bỏ ra</div>
+            <div class="result-value" id="res-principal">0 đ</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Lợi nhuận sinh ra từ Lãi kép</div>
+            <div class="result-value" id="res-profit">0 đ</div>
+          </div>
+          <div class="result-item" style="margin-bottom:0;">
+            <div class="result-label">Giá trị quy đổi theo sức mua hiện tại (đã trừ lạm phát)</div>
+            <div class="result-value" id="res-real" style="font-size:1.2rem; color:#475569;">0 đ</div>
+          </div>
         </div>
       </div>
-      <div class="result-box">
-        <div class="result-item">
-          <div class="result-label">Tổng giá trị danh mục ước tính</div>
-          <div class="result-value highlight" id="res-total">0 đ</div>
+
+      <div class="chart-section">
+        <div class="chart-header">
+          <h3>Biểu đồ tăng trưởng tài sản & sức mạnh Lãi kép qua từng năm</h3>
+          <span class="chart-hint">Di chuột hoặc chạm vào từng mốc năm để xem chi tiết</span>
         </div>
-        <div class="result-item">
-          <div class="result-label">Tổng tiền vốn bạn tự bỏ ra</div>
-          <div class="result-value" id="res-principal">0 đ</div>
-        </div>
-        <div class="result-item">
-          <div class="result-label">Lợi nhuận sinh ra từ Lãi kép</div>
-          <div class="result-value" id="res-profit">0 đ</div>
-        </div>
-        <div class="result-item" style="margin-bottom:0;">
-          <div class="result-label">Giá trị quy đổi theo sức mua hiện tại (đã trừ lạm phát)</div>
-          <div class="result-value" id="res-real" style="font-size:1.2rem; color:#475569;">0 đ</div>
+        <div class="chart-container">
+          <canvas id="sipChart"></canvas>
         </div>
       </div>
     </div>
@@ -408,34 +448,163 @@
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="funds-data.js"></script>
 <script>
+  let sipChartInstance = null;
+
   function fmt(n) {
     return Math.round(n).toLocaleString('vi-VN') + ' đ';
   }
+
+  function fmtShort(val) {
+    if (val >= 1e9) return (val / 1e9).toFixed(1).replace('.', ',') + ' tỷ';
+    if (val >= 1e6) return Math.round(val / 1e6) + ' tr';
+    return Math.round(val).toLocaleString('vi-VN');
+  }
+
+  function renderSipChart(labels, totalSeries, principalSeries, realSeries) {
+    if (typeof Chart === 'undefined') return;
+    const ctx = document.getElementById('sipChart').getContext('2d');
+
+    if (sipChartInstance) {
+      sipChartInstance.data.labels = labels;
+      sipChartInstance.data.datasets[0].data = totalSeries;
+      sipChartInstance.data.datasets[1].data = realSeries;
+      sipChartInstance.data.datasets[2].data = principalSeries;
+      sipChartInstance.update();
+      return;
+    }
+
+    sipChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Tổng giá trị danh mục',
+            data: totalSeries,
+            borderColor: '#059669',
+            backgroundColor: 'rgba(5, 150, 105, 0.12)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.25,
+            pointRadius: 3,
+            pointHoverRadius: 5
+          },
+          {
+            label: 'Sức mua thực tế (trừ lạm phát)',
+            data: realSeries,
+            borderColor: '#d97706',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            fill: false,
+            tension: 0.25,
+            pointRadius: 2,
+            pointHoverRadius: 5
+          },
+          {
+            label: 'Vốn gốc tự bỏ ra',
+            data: principalSeries,
+            borderColor: '#64748b',
+            backgroundColor: 'rgba(100, 116, 139, 0.10)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.1,
+            pointRadius: 2,
+            pointHoverRadius: 5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+              usePointStyle: true,
+              padding: 16
+            }
+          },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            titleFont: { family: "'Be Vietnam Pro', sans-serif", size: 13 },
+            bodyFont: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+            padding: 12,
+            callbacks: {
+              label: function(context) {
+                return ' ' + context.dataset.label + ': ' + fmt(context.parsed.y);
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { family: "'Be Vietnam Pro', sans-serif", size: 11 } }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: '#f1f5f9' },
+            ticks: {
+              font: { family: "'Be Vietnam Pro', sans-serif", size: 11 },
+              callback: function(value) { return fmtShort(value); }
+            }
+          }
+        }
+      }
+    });
+  }
+
   function calcSIP() {
     const P = parseFloat(document.getElementById('initial').value) || 0;
     const PMT = parseFloat(document.getElementById('monthly').value) || 0;
-    const years = parseFloat(document.getElementById('years').value) || 1;
+    const years = Math.min(Math.max(parseInt(document.getElementById('years').value, 10) || 1, 1), 40);
     const annualRate = (parseFloat(document.getElementById('rate').value) || 0) / 100;
     const inf = (parseFloat(document.getElementById('inflation').value) || 0) / 100;
 
-    const months = years * 12;
     const r = Math.pow(1 + annualRate, 1/12) - 1;
-    let total = P * Math.pow(1 + r, months);
-    if (r > 0) {
-      total += PMT * ((Math.pow(1 + r, months) - 1) / r);
-    } else {
-      total += PMT * months;
-    }
-    const principal = P + PMT * months;
-    const profit = total - principal;
-    const realValue = total / Math.pow(1 + inf, years);
 
-    document.getElementById('res-total').innerText = fmt(total);
-    document.getElementById('res-principal').innerText = fmt(principal);
-    document.getElementById('res-profit').innerText = '+' + fmt(profit);
-    document.getElementById('res-real').innerText = fmt(realValue);
+    const labels = ['Bắt đầu'];
+    const totalSeries = [Math.round(P)];
+    const principalSeries = [Math.round(P)];
+    const realSeries = [Math.round(P)];
+
+    for (let y = 1; y <= years; y++) {
+      const m = y * 12;
+      let val = P * Math.pow(1 + r, m);
+      if (r > 0) {
+        val += PMT * ((Math.pow(1 + r, m) - 1) / r);
+      } else {
+        val += PMT * m;
+      }
+      const prin = P + PMT * m;
+      const real = val / Math.pow(1 + inf, y);
+
+      labels.push('Năm ' + y);
+      totalSeries.push(Math.round(val));
+      principalSeries.push(Math.round(prin));
+      realSeries.push(Math.round(real));
+    }
+
+    const finalTotal = totalSeries[totalSeries.length - 1];
+    const finalPrincipal = principalSeries[principalSeries.length - 1];
+    const finalProfit = finalTotal - finalPrincipal;
+    const finalReal = realSeries[realSeries.length - 1];
+
+    document.getElementById('res-total').innerText = fmt(finalTotal);
+    document.getElementById('res-principal').innerText = fmt(finalPrincipal);
+    document.getElementById('res-profit').innerText = '+' + fmt(finalProfit);
+    document.getElementById('res-real').innerText = fmt(finalReal);
+
+    renderSipChart(labels, totalSeries, principalSeries, realSeries);
   }
 
   const fallbackFunds = [
