@@ -4,6 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FSIP365 — Dữ liệu Quỹ mở &amp; Công cụ Tích sản Minh bạch | Open Mindset</title>
+  <meta name="description" content="Tra cứu dữ liệu NAV hơn 60 quỹ mở, công cụ giả lập tích sản SIP/DCA, bảng giá vàng & chỉ số thị trường minh bạch từ Open Mindset." />
+  <link rel="canonical" href="https://fsip365.com/" />
+<link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
+  <!-- Open Graph / Zalo & Facebook Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:site_name" content="FSIP365.com — Open Mindset" />
+  <meta property="og:url" content="https://fsip365.com/" />
+  <meta property="og:title" content="FSIP365.com — Dữ liệu Quỹ mở & Công cụ Tích sản Minh bạch" />
+  <meta property="og:description" content="Tra cứu dữ liệu NAV quỹ mở, so sánh hiệu suất trực tiếp, giả lập tích sản SIP/DCA và theo dõi giá vàng, VN-Index minh bạch." />
+  <meta property="og:image" content="https://fsip365.com/og-preview.png" />
+  <meta property="og:image:secure_url" content="https://fsip365.com/og-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:image:alt" content="FSIP365.com — Dữ liệu Quỹ mở & Tích sản Minh bạch | Open Mindset" />
+
+  <!-- Twitter / Zalo Fallback Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FSIP365.com — Dữ liệu Quỹ mở & Công cụ Tích sản Minh bạch" />
+  <meta name="twitter:description" content="Tra cứu dữ liệu NAV quỹ mở, so sánh hiệu suất trực tiếp và mô phỏng tích sản SIP/DCA minh bạch." />
+  <meta name="twitter:image" content="https://fsip365.com/og-preview.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -398,12 +422,28 @@
     .gold-card-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 16px;
     }
     .gold-card-top h3 { font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .gold-updated-note {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .gold-updated-note strong {
+      color: #92400e;
+      background: var(--gold-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
     .unit-switch {
       display: inline-flex;
       background: #f1f5f9;
@@ -951,7 +991,10 @@
     <!-- Bảng Giá Vàng -->
     <div class="card" style="margin-bottom: 0;">
       <div class="gold-card-top">
-        <h3>🥇 Bảng Giá Vàng Thế giới &amp; Trong nước</h3>
+        <div>
+          <h3>🥇 Bảng Giá Vàng Thế giới &amp; Trong nước</h3>
+          <div class="gold-updated-note" id="gold-domestic-sync">🕒 Giá vàng SJC, DOJI, PNJ, Ngọc Thẩm: <strong>Đang đồng bộ...</strong></div>
+        </div>
         <div class="unit-switch">
           <button class="unit-btn active" id="btn-luong" onclick="setGoldUnit('luong')">Đơn vị: Triệu đ/Lượng</button>
           <button class="unit-btn" id="btn-chi" onclick="setGoldUnit('chi')">Đơn vị: Triệu đ/Chỉ</button>
@@ -991,9 +1034,9 @@
         <div>
           <div class="macro-head">
             <span class="macro-label">💵 Tỷ giá Trung tâm USD</span>
-            <span class="live-mini">LIVE</span>
+            <span class="live-mini">AUTO</span>
           </div>
-          <div class="macro-val" id="val-usd">25.725 đ</div>
+          <div class="macro-val" id="val-usd">25.717 đ</div>
         </div>
         <div class="macro-sub" id="sub-usd">
           NHNN công bố • Quốc tế: ~26.047 đ
@@ -1027,7 +1070,7 @@
     </div>
 
     <div class="market-footer-note">
-      <span>* Vàng thế giới (XAU/USD) và Bitcoin đồng bộ theo thời gian thực; tỷ giá quốc tế tự động lấy khi mở trang.</span>
+      <span>* Vàng thế giới (XAU/USD) và Bitcoin đồng bộ theo thời gian thực; tỷ giá NHNN, VN-Index, Dầu thô và giá vàng trong nước tự động cập nhật 2 lần/ngày.</span>
       <span id="last-sync">Đang đồng bộ dữ liệu trực tuyến...</span>
     </div>
   </div>
@@ -1596,10 +1639,11 @@
   let goldUnit = 'luong';
 
   const marketState = {
+    updated_at: '',
     xauUsd: 3657.75,
     xauChangePct: -0.38,
     usdVndMarket: 26047,
-    sbvRate: 25725,
+    sbvRate: 25717,
     btcUsd: 46911.20,
     btcChangePct: 2.66,
     brentUsd: 90.01,
@@ -1639,7 +1683,8 @@
       }
     ]
   };
-if (window.MARKET_DATA) {
+
+  if (window.MARKET_DATA && typeof window.MARKET_DATA === 'object') {
     Object.assign(marketState, window.MARKET_DATA);
   }
 
@@ -1658,6 +1703,15 @@ if (window.MARKET_DATA) {
   }
 
   function renderGoldTable() {
+    const domesticSyncEl = document.getElementById('gold-domestic-sync');
+    if (domesticSyncEl) {
+      if (marketState.updated_at) {
+        domesticSyncEl.innerHTML = `🕒 Cập nhật giá vàng SJC, DOJI, PNJ, Ngọc Thẩm lúc: <strong>${marketState.updated_at}</strong>`;
+      } else {
+        domesticSyncEl.innerHTML = `🕒 Giá vàng SJC, DOJI, PNJ, Ngọc Thẩm: <strong>Dữ liệu tham chiếu mặc định</strong>`;
+      }
+    }
+
     const tbody = document.getElementById('gold-tbody');
     const factor = goldUnit === 'luong' ? 1 : 0.1;
     const unitLabel = goldUnit === 'luong' ? 'tr/lượng' : 'tr/chỉ';
@@ -1709,8 +1763,9 @@ if (window.MARKET_DATA) {
       `<span class="${vnCls}">${vnSign}${fmtVi(marketState.vnChange, 2)} (${fmtVi(marketState.vnChangePct, 2)}%)</span> • HOSE`;
 
     document.getElementById('val-usd').innerText = Number(marketState.sbvRate).toLocaleString('vi-VN') + ' đ';
+    const sbvSourceNote = marketState.updated_at ? `NHNN (${marketState.updated_at})` : 'NHNN công bố';
     document.getElementById('sub-usd').innerText =
-      `NHNN công bố • Quốc tế: ~${Number(Math.round(marketState.usdVndMarket)).toLocaleString('vi-VN')} đ`;
+      `${sbvSourceNote} • Quốc tế: ~${Number(Math.round(marketState.usdVndMarket)).toLocaleString('vi-VN')} đ`;
 
     const btcSign = marketState.btcChangePct >= 0 ? '▲ +' : '▼ ';
     const btcCls = marketState.btcChangePct >= 0 ? 'pos' : 'neg';
@@ -1780,7 +1835,7 @@ if (window.MARKET_DATA) {
 
     const now = new Date();
     const timeStr = now.toLocaleTimeString('vi-VN') + ' ngày ' + now.toLocaleDateString('vi-VN');
-    document.getElementById('last-sync').innerText = 'Đồng bộ trực tuyến lúc: ' + timeStr;
+    document.getElementById('last-sync').innerText = 'Đồng bộ quốc tế lúc: ' + timeStr;
   }
 
   function manualRefreshAll() {
