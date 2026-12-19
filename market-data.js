@@ -1,6 +1,6 @@
 // Tự động cập nhật bởi GitHub Actions
 window.MARKET_DATA = {
-  "updated_at": "16:48 ngày 19/12/2026",
+  "updated_at": "16:56 ngày 19/12/2026",
   "sbvRate": 25725,
   "brentUsd": 87.8,
   "brentChangePct": -2.07,
@@ -20,8 +20,8 @@ window.MARKET_DATA = {
       "brand": "Vàng nhẫn DOJI 999.9",
       "tag": "Hưng Thịnh Vượng",
       "badgeClass": "b-doji",
-      "buyLuong": 126.0,
-      "sellLuong": 130.2
+      "buyLuong": 130.3,
+      "sellLuong": 134.3
     },
     {
       "brand": "Vàng nhẫn trơn PNJ 999.9",
