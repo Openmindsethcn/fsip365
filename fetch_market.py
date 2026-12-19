@@ -15,7 +15,7 @@ HEADERS = {
 
 DEFAULT_STATE = {
     "updated_at": "",
-    "sbvRate": 25725,
+    "sbvRate": 25717,
     "brentUsd": 90.01,
     "brentChangePct": 0.40,
     "wtiUsd": 81.05,
@@ -72,6 +72,16 @@ def load_existing_state():
     return DEFAULT_STATE.copy()
 
 
+def parse_usd_vnd(text):
+    """Trích xuất tỷ giá USD/VND hợp lệ (khoảng 22.000 - 32.000 đồng)."""
+    matches = re.findall(r"\b(2[2-9]|3[0-2])[\.,](\d{3})(?:[\.,]\d{1,2})?\b", str(text))
+    for head, tail in matches:
+        val = int(f"{head}{tail}")
+        if 22000 <= val <= 32000:
+            return val
+    return 0
+
+
 def parse_gold_cell(text):
     """Chuẩn hóa mọi định dạng giá vàng VN về đơn vị triệu đồng/lượng."""
     cleaned = re.sub(r"\b999[\.,]?9\b|\b24k\b", "", str(text), flags=re.IGNORECASE)
@@ -97,6 +107,61 @@ def update_gold_brand(state, keyword, buy_luong, sell_luong):
             item["sellLuong"] = round(float(sell_luong), 2)
             return True
     return False
+
+
+def fetch_sbv_rate(state):
+    # Nguồn 1: Cổng thông tin Ngân hàng Nhà nước Việt Nam (sbv.gov.vn)
+    try:
+        url = "https://www.sbv.gov.vn/webcenter/portal/vi/menu/rm/tygia"
+        res = requests.get(url, headers=HEADERS, timeout=15)
+        if res.ok:
+            soup = BeautifulSoup(res.text, "html.parser")
+            for el in soup.find_all(["tr", "p", "div", "span"]):
+                txt = el.get_text(" ", strip=True)
+                if len(txt) < 220 and ("Tỷ giá trung tâm" in txt or "Đô la Mỹ" in txt or "USD" in txt):
+                    rate = parse_usd_vnd(txt)
+                    if rate > 0:
+                        state["sbvRate"] = rate
+                        print("OK SBV Rate (Nguồn 1 - sbv.gov.vn):", rate)
+                        return
+    except Exception as e:
+        print("SBV Nguồn 1 không phản hồi:", e)
+
+    # Nguồn 2: Trang tổng hợp tỷ giá trung tâm NHNN (gia.ai.vn)
+    try:
+        url = "https://gia.ai.vn/ty-gia-trung-tam"
+        res = requests.get(url, headers=HEADERS, timeout=15)
+        if res.ok:
+            soup = BeautifulSoup(res.text, "html.parser")
+            page_text = soup.get_text(" ", strip=True)
+            match = re.search(r"Tỷ giá trung tâm[^\.]{0,90}", page_text, flags=re.IGNORECASE)
+            if match:
+                rate = parse_usd_vnd(match.group(0))
+                if rate > 0:
+                    state["sbvRate"] = rate
+                    print("OK SBV Rate (Nguồn 2 - gia.ai.vn):", rate)
+                    return
+    except Exception as e:
+        print("SBV Nguồn 2 lỗi:", e)
+
+    # Nguồn 3: Dự phòng từ bảng tỷ giá 24h
+    try:
+        url = "https://www.24h.com.vn/ty-gia-ngoai-te-ttcb-c426.html"
+        res = requests.get(url, headers=HEADERS, timeout=15)
+        if res.ok:
+            soup = BeautifulSoup(res.text, "html.parser")
+            for tr in soup.find_all("tr"):
+                txt = tr.get_text(" ", strip=True)
+                if "trung tâm" in txt.lower() and len(txt) < 200:
+                    rate = parse_usd_vnd(txt)
+                    if rate > 0:
+                        state["sbvRate"] = rate
+                        print("OK SBV Rate (Nguồn 3 - 24h):", rate)
+                        return
+    except Exception as e:
+        print("SBV Nguồn 3 lỗi:", e)
+
+    print("Cảnh báo: Không lấy được tỷ giá trung tâm NHNN từ cả 3 nguồn, giữ số liệu cũ.")
 
 
 def fetch_vnindex(state):
@@ -254,6 +319,7 @@ def fetch_ngoc_tham(state):
 
 def main():
     state = load_existing_state()
+    fetch_sbv_rate(state)
     fetch_vnindex(state)
     fetch_oil(state)
     fetch_sjc(state)
