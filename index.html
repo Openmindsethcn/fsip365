@@ -183,8 +183,11 @@
  padding: 32px 28px;
  border: 1.5px solid var(--border);
  border-top-width: 5px;
- box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+ box-shadow: 0 8px 28px rgba(15, 23, 42, 0.055);
  min-width: 0;
+ }
+ .section-frame .section-sub {
+ color: #334155;
  }
  .sec-pill {
  display: inline-flex;
@@ -194,55 +197,277 @@
  font-weight: 700;
  text-transform: uppercase;
  letter-spacing: 0.5px;
- padding: 4px 11px;
+ padding: 4px 12px;
  border-radius: 999px;
  margin-bottom: 10px;
  }
 
  /* Phần 1: Emerald Green */
  .section-frame.theme-emerald {
- background: linear-gradient(180deg, #ecfdf5 0%, #f8fefb 100%);
- border-color: #a7f3d0;
+ background: linear-gradient(180deg, #ecfdf5 0%, #f6fef9 100%);
+ border-color: #6ee7b7;
  border-top-color: #059669;
  }
- .section-frame.theme-emerald .sec-pill { background: #d1fae5; color: #065f46; }
+ .section-frame.theme-emerald .sec-pill { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
  .section-frame.theme-emerald .section-title { color: #064e3b; }
 
  /* Phần 2: Royal Blue */
  .section-frame.theme-blue {
- background: linear-gradient(180deg, #eff6ff 0%, #f8fbff 100%);
- border-color: #bfdbfe;
+ background: linear-gradient(180deg, #eff6ff 0%, #f7faff 100%);
+ border-color: #93c5fd;
  border-top-color: #2563eb;
  }
- .section-frame.theme-blue .sec-pill { background: #dbeafe; color: #1e40af; }
+ .section-frame.theme-blue .sec-pill { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
  .section-frame.theme-blue .section-title { color: #1e3a8a; }
 
  /* Phần 3: Teal / Cyan */
  .section-frame.theme-teal {
- background: linear-gradient(180deg, #f0fdfa 0%, #f8fefd 100%);
- border-color: #99f6e4;
+ background: linear-gradient(180deg, #f0fdfa 0%, #f7fefd 100%);
+ border-color: #5eead4;
  border-top-color: #0d9488;
  }
- .section-frame.theme-teal .sec-pill { background: #ccfbf1; color: #115e59; }
- .section-frame.theme-teal .section-title { color: #134e4a; }
+ .section-frame.theme-teal .sec-pill { background: #ccfbf1; color: #115e59; border: 1px solid #99f6e4; }
+ .section-frame.theme-teal .section-title { color: #115e59; }
 
  /* Phần 4: Warm Amber / Gold */
  .section-frame.theme-amber {
- background: linear-gradient(180deg, #fffbeb 0%, #fefdf7 100%);
- border-color: #fde68a;
+ background: linear-gradient(180deg, #fffbeb 0%, #fefdf6 100%);
+ border-color: #fcd34d;
  border-top-color: #d97706;
  }
- .section-frame.theme-amber .sec-pill { background: #fef3c7; color: #92400e; }
+ .section-frame.theme-amber .sec-pill { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
  .section-frame.theme-amber .section-title { color: #78350f; }
 
  /* Phần 5: Indigo */
  .section-frame.theme-indigo {
- background: linear-gradient(180deg, #eef2ff 0%, #f8f9ff 100%);
- border-color: #c7d2fe;
+ background: linear-gradient(180deg, #eef2ff 0%, #f7f9ff 100%);
+ border-color: #a5b4fc;
  border-top-color: #4f46e5;
  }
- .section-frame.theme-indigo .sec-pill { background: #e0e7ff; color: #3730a3; }
+ .section-frame.theme-indigo .sec-pill { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
  .section-frame.theme-indigo .section-title { color: #312e81; }
+ .section-frame.theme-indigo .topic-card {
+ border-left: 4px solid #6366f1;
+ transition: transform 0.16s ease, box-shadow 0.16s ease;
+ }
+ .section-frame.theme-indigo .topic-card:hover {
+ transform: translateY(-2px);
+ box-shadow: 0 6px 18px rgba(79, 70, 229, 0.09);
+ }
+
+ /* Share & Action Bar for Backtest */
+ .dca-share-bar {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 10px;
+ margin-top: 12px;
+ padding: 12px 14px;
+ background: #f8fafc;
+ border: 1px solid #cbd5e1;
+ border-radius: 10px;
+ }
+ .dca-share-btns {
+ display: flex;
+ gap: 8px;
+ flex-wrap: wrap;
+ }
+ .btn-share-action {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 7px 13px;
+ border-radius: 8px;
+ border: 1px solid #cbd5e1;
+ background: #ffffff;
+ color: var(--navy);
+ font-family: inherit;
+ font-size: 0.83rem;
+ font-weight: 600;
+ cursor: pointer;
+ transition: 0.16s;
+ }
+ .btn-share-action:hover {
+ background: #eff6ff;
+ border-color: #93c5fd;
+ color: #1d4ed8;
+ }
+ .btn-share-action.primary-share {
+ background: #2563eb;
+ border-color: #2563eb;
+ color: #ffffff;
+ }
+ .btn-share-action.primary-share:hover {
+ background: #1d4ed8;
+ }
+ .dca-cap-note {
+ background: #eff6ff;
+ border: 1px solid #bfdbfe;
+ color: #1e40af;
+ font-size: 0.82rem;
+ padding: 8px 12px;
+ border-radius: 8px;
+ margin-bottom: 12px;
+ }
+
+ /* Mini Backtest Button in Fund Table & Compare Panel */
+ .btn-mini-bt {
+ display: inline-flex;
+ align-items: center;
+ gap: 4px;
+ margin-top: 5px;
+ padding: 3px 9px;
+ border-radius: 6px;
+ border: 1px solid #93c5fd;
+ background: #eff6ff;
+ color: #1d4ed8;
+ font-family: inherit;
+ font-size: 0.75rem;
+ font-weight: 600;
+ cursor: pointer;
+ transition: 0.15s;
+ }
+ .btn-mini-bt:hover {
+ background: #2563eb;
+ color: #ffffff;
+ border-color: #2563eb;
+ }
+
+ /* Portfolio Allocation Compass (Quiz 4 câu) */
+ .compass-card {
+ margin-top: 22px;
+ background: #ffffff;
+ border: 1.5px solid #6ee7b7;
+ border-radius: 14px;
+ padding: 22px 24px;
+ box-shadow: 0 4px 16px rgba(5, 150, 105, 0.06);
+ }
+ .compass-header {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 10px;
+ }
+ .compass-header h3 {
+ font-size: 1.08rem;
+ color: #064e3b;
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ }
+ .compass-body {
+ margin-top: 18px;
+ padding-top: 18px;
+ border-top: 1px dashed #a7f3d0;
+ }
+ .compass-grid {
+ display: grid;
+ grid-template-columns: repeat(2, 1fr);
+ gap: 16px;
+ margin-bottom: 18px;
+ }
+ .compass-q {
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ padding: 14px;
+ }
+ .compass-q-title {
+ font-size: 0.88rem;
+ font-weight: 700;
+ color: var(--navy);
+ margin-bottom: 10px;
+ }
+ .compass-opts {
+ display: flex;
+ flex-direction: column;
+ gap: 7px;
+ }
+ .compass-opt-btn {
+ text-align: left;
+ padding: 8px 11px;
+ border-radius: 8px;
+ border: 1px solid #cbd5e1;
+ background: #ffffff;
+ color: var(--slate);
+ font-family: inherit;
+ font-size: 0.83rem;
+ font-weight: 500;
+ cursor: pointer;
+ transition: 0.15s;
+ }
+ .compass-opt-btn:hover {
+ border-color: #059669;
+ background: #ecfdf5;
+ }
+ .compass-opt-btn.selected {
+ border-color: #059669;
+ background: #059669;
+ color: #ffffff;
+ font-weight: 600;
+ }
+ .compass-result-box {
+ background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+ border: 1.5px solid #6ee7b7;
+ border-radius: 12px;
+ padding: 18px 20px;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 16px;
+ }
+ .compass-res-info {
+ flex: 1 1 360px;
+ }
+ .compass-res-tag {
+ display: inline-block;
+ background: #059669;
+ color: #ffffff;
+ font-size: 0.76rem;
+ font-weight: 700;
+ padding: 3px 10px;
+ border-radius: 999px;
+ margin-bottom: 6px;
+ }
+ .compass-res-title {
+ font-size: 1.12rem;
+ font-weight: 700;
+ color: #064e3b;
+ margin-bottom: 4px;
+ }
+ .compass-res-desc {
+ font-size: 0.88rem;
+ color: #334155;
+ line-height: 1.5;
+ }
+
+ /* Floating Toast Notification */
+ .fsip-toast {
+ position: fixed;
+ bottom: 22px;
+ right: 22px;
+ background: #0f172a;
+ color: #ffffff;
+ padding: 12px 18px;
+ border-radius: 10px;
+ border-left: 4px solid #fbbf24;
+ font-size: 0.88rem;
+ font-weight: 600;
+ box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+ z-index: 999;
+ opacity: 0;
+ transform: translateY(12px);
+ pointer-events: none;
+ transition: opacity 0.22s ease, transform 0.22s ease;
+ max-width: calc(100vw - 32px);
+ }
+ .fsip-toast.show {
+ opacity: 1;
+ transform: translateY(0);
+ }
  .section-title { font-size: 1.6rem; margin-bottom: 8px; }
  .section-sub { color: var(--muted); margin-bottom: 24px; }
 
@@ -1234,7 +1459,11 @@
  margin-top: 2px;
  word-break: break-word;
  }
- .dca-form-row { grid-template-columns: minmax(0, 1fr); }
+ .dca-form-row, .compass-grid { grid-template-columns: minmax(0, 1fr); }
+ .compass-card { padding: 16px 14px; }
+ .dca-share-bar { flex-direction: column; align-items: stretch; }
+ .dca-share-btns { width: 100%; }
+ .dca-share-btns .btn-share-action { flex: 1 1 auto; justify-content: center; }
 
  /* Mobile 2x2 grid cho 4 Tab Công cụ */
  .tool-tabs {
@@ -1468,7 +1697,7 @@
  <a href="#" class="logo">FSIP<span>365</span>.com</a>
  <nav class="nav-links">
  <a href="#cong-cu">Tính lãi kép</a>
- <a href="#gia-lap-dca">Backtest Lợi nhuận đầu tư</a>
+ <a href="#gia-lap-dca">Backtest hiệu quả đầu tư</a>
  <a href="#bang-quy">Dữ liệu Quỹ mở</a>
  <a href="#thi-truong">Thị trường & Vàng</a>
  <a href="#kien-thuc">Kiến thức</a>
@@ -1481,7 +1710,7 @@
  <div class="mobile-nav-wrap">
  <nav class="mobile-nav-bar" id="mobile-nav-bar" aria-label="Điều hướng nhanh">
  <a href="#cong-cu" class="m-nav-pill active" data-target="cong-cu">🧮 Tính lãi kép</a>
- <a href="#gia-lap-dca" class="m-nav-pill" data-target="gia-lap-dca">📉 Backtest Lợi nhuận đầu tư</a>
+ <a href="#gia-lap-dca" class="m-nav-pill" data-target="gia-lap-dca">📉 Backtest hiệu quả đầu tư</a>
  <a href="#bang-quy" class="m-nav-pill" data-target="bang-quy">📊 Dữ liệu Quỹ mở</a>
  <a href="#thi-truong" class="m-nav-pill" data-target="thi-truong">🥇 Vàng & Thị trường</a>
  <a href="#kien-thuc" class="m-nav-pill" data-target="kien-thuc">📚 Kiến thức</a>
@@ -1526,14 +1755,34 @@
  <div class="form-group">
  <label>Số vốn ban đầu (VNĐ)</label>
  <input type="number" id="initial" value="10000000" step="1000000" oninput="calcSIP()">
+ <div class="quick-pills">
+ <button type="button" class="quick-pill" onclick="setVal('initial', 0, calcSIP)">0 đ</button>
+ <button type="button" class="quick-pill" onclick="setVal('initial', 10000000, calcSIP)">10 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('initial', 50000000, calcSIP)">50 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('initial', 100000000, calcSIP)">100 Tr</button>
+ </div>
  </div>
  <div class="form-group">
  <label>Số tiền góp đều mỗi tháng (VNĐ)</label>
  <input type="number" id="monthly" value="3000000" step="500000" oninput="calcSIP()">
+ <div class="quick-pills">
+ <button type="button" class="quick-pill" onclick="setVal('monthly', 1000000, calcSIP)">1 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('monthly', 2000000, calcSIP)">2 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('monthly', 3000000, calcSIP)">3 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('monthly', 5000000, calcSIP)">5 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('monthly', 10000000, calcSIP)">10 Tr</button>
+ </div>
  </div>
  <div class="form-group">
  <label>Thời gian tích sản (Số năm)</label>
  <input type="number" id="years" value="10" min="1" max="40" oninput="calcSIP()">
+ <div class="quick-pills">
+ <button type="button" class="quick-pill" onclick="setVal('years', 5, calcSIP)">5 năm</button>
+ <button type="button" class="quick-pill" onclick="setVal('years', 10, calcSIP)">10 năm</button>
+ <button type="button" class="quick-pill" onclick="setVal('years', 15, calcSIP)">15 năm</button>
+ <button type="button" class="quick-pill" onclick="setVal('years', 20, calcSIP)">20 năm</button>
+ <button type="button" class="quick-pill" onclick="setVal('years', 25, calcSIP)">25 năm</button>
+ </div>
  </div>
  <div class="form-group">
  <label>Tỷ suất sinh lời kỳ vọng (%/năm)</label>
@@ -1731,6 +1980,21 @@
  </div>
  </div>
  </div>
+ </div>
+ </div>
+
+ <!-- LA BÀN PHÂN BỔ DANH MỤC (MINI QUIZ 4 CÂU HỎI CHO NGƯỜI MỚI) -->
+ <div class="compass-card" id="compass-card">
+ <div class="compass-header">
+ <div>
+ <h3>🧭 La bàn Phân bổ Danh mục (Trắc nghiệm 4 câu cho người mới)</h3>
+ <p style="font-size:0.86rem; color:#475569; margin-top:2px;">Chưa biết nên chia tỷ trọng Quỹ Cổ phiếu & Trái phiếu bao nhiêu? Chọn 4 đáp án bên dưới để nhận gợi ý phù hợp khẩu vị rủi ro.</p>
+ </div>
+ <button type="button" class="btn-clear" id="btn-toggle-compass" onclick="toggleCompassCard()">Thu gọn ↑</button>
+ </div>
+ <div class="compass-body" id="compass-body">
+ <div class="compass-grid" id="compass-questions-grid"></div>
+ <div class="compass-result-box" id="compass-result-box"></div>
  </div>
  </div>
  </div>
@@ -2184,6 +2448,8 @@
  </div>
  </div>
 </section>
+
+<div id="fsip-toast" class="fsip-toast" role="status" aria-live="polite"></div>
 
 <footer>
  <div class="container">
@@ -2869,7 +3135,7 @@
  box.style.display = 'block';
  if (strategy === 'smart_dip') {
  box.innerHTML = `
- <div class="dca-form-row" style="gap:10px;">
+ <div class="dca-form-row" style="gap:10px; margin-bottom:10px;">
  <div class="form-group" style="margin-bottom:0;">
  <label style="font-size:0.8rem;">Kích hoạt bắt đáy khi giảm từ đỉnh:</label>
  <select id="dca-dip-threshold" onchange="runDcaSimulation()" style="padding:7px 10px; font-size:0.88rem;">
@@ -2886,6 +3152,16 @@
  <option value="2">+200% mức góp kỳ (Gấp ba)</option>
  </select>
  </div>
+ </div>
+ <div class="form-group" style="margin-bottom:0;">
+ <label style="font-size:0.8rem;">Trần ngân sách dự phòng bắt đáy tối đa:</label>
+ <select id="dca-dip-max" onchange="runDcaSimulation()" style="padding:7px 10px; font-size:0.88rem;">
+ <option value="3">Tối đa 3 lần bơm thêm vốn</option>
+ <option value="5" selected>Tối đa 5 lần bơm thêm vốn (Khuyên dùng)</option>
+ <option value="8">Tối đa 8 lần bơm thêm vốn</option>
+ <option value="12">Tối đa 12 lần bơm thêm vốn</option>
+ <option value="0">Không giới hạn (Bắt đáy mọi nhịp giảm)</option>
+ </select>
  </div>
  `;
  } else if (strategy === 'step_up') {
@@ -3221,10 +3497,14 @@
  const dipMult = strategy === 'smart_dip'
  ? (parseFloat(document.getElementById('dca-dip-mult')?.value) || 1)
  : 1;
+ const rawDipMax = document.getElementById('dca-dip-max')?.value;
+ const dipMaxTriggers = strategy === 'smart_dip'
+ ? (rawDipMax !== undefined ? parseInt(rawDipMax, 10) : 5)
+ : 0;
  const stepUpPct = strategy === 'step_up'
  ? (parseFloat(document.getElementById('dca-stepup-pct')?.value) || 10)
  : 10;
- return { strategy, dipThreshold, dipMult, stepUpPct };
+ return { strategy, dipThreshold, dipMult, dipMaxTriggers, stepUpPct };
  }
 
  function computeAssetDca(asset, simStartStr, simEndStr, initialAmt, periodicAmt, freq, dayOfMonth, stratOpts) {
@@ -3279,7 +3559,10 @@
  }
 
  // Nếu bật Smart DCA: quét chuỗi giá từ firstPt[0] đến effectiveEnd để kích hoạt bơm thêm vốn khi giảm sâu
+ const hasInitial = initialAmt > 0;
+ const periodicCount = rawEvents.filter(e => e.note !== 'Vốn ban đầu').length;
  let dipTriggerCount = 0;
+ const maxDipAllowed = stratOpts.dipMaxTriggers || 0;
  if (stratOpts.strategy === 'smart_dip' && periodicAmt > 0) {
  let athPrice = 0;
  let lastDipBuyTime = -Infinity;
@@ -3295,8 +3578,9 @@
  } else if (athPrice > 0) {
  const ddPct = ((athPrice - closePrice) / athPrice) * 100;
  const curTime = parseIsoDate(dStr).getTime();
- // Cooldown tối thiểu 21 ngày để phân bổ vốn dự phòng hợp lý
- if (ddPct >= stratOpts.dipThreshold && (curTime - lastDipBuyTime) >= 21 * 86400000) {
+ const withinBudget = maxDipAllowed === 0 || dipTriggerCount < maxDipAllowed;
+ // Cooldown tối thiểu 21 ngày & kiểm tra trần ngân sách dự phòng
+ if (withinBudget && ddPct >= stratOpts.dipThreshold && (curTime - lastDipBuyTime) >= 21 * 86400000) {
  rawEvents.push({
  scheduledDate: dStr,
  execDate: dStr,
@@ -3424,8 +3708,11 @@
  isPortfolio: false,
  firstExecDate,
  effectiveEnd,
+ hasInitial,
+ periodicCount,
  periodsCount: transactions.length,
  dipTriggerCount,
+ dipMaxTriggers: maxDipAllowed,
  totalInvested,
  finalValue,
  netRedemptionValue,
@@ -3528,6 +3815,9 @@
 
  const transactions = [];
  const cashflows = [];
+ const hasInitial = initialAmt > 0;
+ const periodicCount = schedQueue.filter(e => e.note !== 'Vốn ban đầu').length;
+ const maxDipAllowed = stratOpts.dipMaxTriggers || 0;
  let schedPtr = 0;
  let totalInvested = 0;
  let dipTriggerCount = 0;
@@ -3595,7 +3885,8 @@
  // 2. Kiểm tra kích hoạt Smart DCA bắt đáy
  if (stratOpts.strategy === 'smart_dip' && periodicAmt > 0 && peakNavIndex > 0) {
  const ddFromPeak = ((peakNavIndex - syntheticIdx) / peakNavIndex) * 100;
- if (ddFromPeak >= stratOpts.dipThreshold && (curDt.getTime() - lastDipBuyTime) >= 21 * 86400000) {
+ const withinBudget = maxDipAllowed === 0 || dipTriggerCount < maxDipAllowed;
+ if (withinBudget && ddFromPeak >= stratOpts.dipThreshold && (curDt.getTime() - lastDipBuyTime) >= 21 * 86400000) {
  const dipBonusAmt = Math.round(periodicAmt * stratOpts.dipMult);
  selectedAssets.forEach(a => {
  const allocAmt = dipBonusAmt * normWeights[a.code];
@@ -3719,8 +4010,11 @@
  rebalanceCount,
  firstExecDate: transactions[0].execDate,
  effectiveEnd,
+ hasInitial,
+ periodicCount,
  periodsCount: transactions.length,
  dipTriggerCount,
+ dipMaxTriggers: maxDipAllowed,
  totalInvested,
  finalValue,
  netRedemptionValue,
@@ -3881,8 +4175,10 @@
  <tr>
  <td class="metric-label">Số lần giải ngân thực tế</td>
  ${results.map(r => {
- const dipBadge = r.dipTriggerCount > 0 ? ` <span class="best-badge" style="background:#fef3c7; color:#92400e;">+${r.dipTriggerCount} lần bắt đáy</span>` : '';
- return `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><strong>${r.periodsCount} lần</strong>${dipBadge}</div></td>`;
+ const dipCapStr = r.dipMaxTriggers > 0 ? `/${r.dipMaxTriggers}` : '';
+ const dipBadge = r.dipTriggerCount > 0 ? ` <span class="best-badge" style="background:#fef3c7; color:#92400e;">+${r.dipTriggerCount}${dipCapStr} bắt đáy</span>` : '';
+ const initStr = r.hasInitial ? ' + 1 vốn đầu' : '';
+ return `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><strong>${r.periodicCount} kỳ định kỳ</strong>${initStr}${dipBadge}</div></td>`;
  }).join('')}
  </tr>
  <tr>
@@ -3933,7 +4229,16 @@
  </tbody>
  </table>
  </div>
+ <div class="dca-share-bar">
+ <span style="font-size:0.83rem; color:var(--slate);">📤 <strong>Lưu hoặc gửi kịch bản này:</strong> Link giữ nguyên toàn bộ quỹ, ngày bắt đầu & chiến lược bạn vừa chọn.</span>
+ <div class="dca-share-btns">
+ <button type="button" class="btn-share-action primary-share" onclick="copyDcaShareLink()">🔗 Sao chép link kịch bản này</button>
+ <button type="button" class="btn-share-action" onclick="copyDcaSummaryText()">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
+ </div>
+ </div>
  `;
+ window._lastDcaResults = results;
+ window._lastDcaMeta = { appliedStartStr, stratOpts };
  }
 
  function renderDcaInsights(results, stratOpts) {
@@ -4019,9 +4324,26 @@
  });
 
  const baseRef = results[0];
+ const sameCapital = results.every(r => Math.abs(r.totalInvested - baseRef.totalInvested) < 100);
+ let capNoteEl = document.getElementById('dca-chart-cap-note');
+ if (!capNoteEl && canvasMain.parentElement) {
+ capNoteEl = document.createElement('div');
+ capNoteEl.id = 'dca-chart-cap-note';
+ capNoteEl.className = 'dca-cap-note';
+ canvasMain.parentElement.parentElement.insertBefore(capNoteEl, canvasMain.parentElement);
+ }
+ if (capNoteEl) {
+ if (!sameCapital && results.length > 1) {
+ capNoteEl.style.display = 'block';
+ capNoteEl.innerHTML = `ℹ️ <strong>Lưu ý về đường Vốn gốc:</strong> Do Smart DCA kích hoạt số lần bắt đáy khác nhau giữa các kênh (${results.map(r => `${r.asset.code}: <strong>${fmt(r.totalInvested)}</strong>`).join(' vs. ')}), đường Vốn gốc & Tiết kiệm 6% đang vẽ tham chiếu theo dòng tiền của <strong>${baseRef.asset.code}</strong>.`;
+ } else {
+ capNoteEl.style.display = 'none';
+ }
+ }
+
  const principalData = allDates.map(d => getLatestFromMap(baseRef.invMap, d) ?? 0);
  mainDatasets.push({
- label: 'Tổng vốn gốc đã nạp',
+ label: sameCapital ? 'Tổng vốn gốc đã nạp' : `Tổng vốn gốc (${baseRef.asset.code})`,
  data: principalData,
  borderColor: '#64748b',
  backgroundColor: 'transparent',
@@ -4036,7 +4358,7 @@
  if (showBank) {
  const bankData = allDates.map(d => computeBankBenchmarkAt(baseRef.transactions, d, 0.06));
  mainDatasets.push({
- label: 'Tiết kiệm 6%/năm (cùng dòng tiền)',
+ label: sameCapital ? 'Tiết kiệm 6%/năm (cùng dòng tiền)' : `Tiết kiệm 6%/năm (theo vốn ${baseRef.asset.code})`,
  data: bankData,
  borderColor: '#0284c7',
  backgroundColor: 'transparent',
@@ -4382,7 +4704,10 @@
  <span class="compare-title">⚖️ Bảng Đối chiếu Trực tiếp (${selectedFunds.length}/3 Quỹ mở)</span>
  ${chipsHtml}
  </div>
+ <div style="display:flex; gap:8px; flex-wrap:wrap;">
+ <button class="btn-share-action primary-share" style="padding:5px 12px; font-size:0.82rem;" onclick="backtestComparedFunds()">🧪 Backtest nhóm quỹ này ↑</button>
  <button class="btn-clear" onclick="clearCompare()">Xóa tất cả</button>
+ </div>
  </div>
  <div class="compare-table-wrap">
  <table class="compare-table">
@@ -4468,6 +4793,10 @@
  tbody.innerHTML = visibleList.map(f => {
  const isChecked = selectedCodes.includes(f.code);
  const disabledAttr = (!isChecked && maxReached) ? 'disabled' : '';
+ const hasHist = Boolean(histData.assets && histData.assets[f.code]);
+ const btBtnHtml = hasHist
+ ? `<button type="button" class="btn-mini-bt" onclick="backtestSingleFund('${f.code}')" title="Chạy giả lập DCA lịch sử cho quỹ ${f.code}">🧪 Backtest</button>`
+ : '';
  return `
  <tr class="${isChecked ? 'selected-row' : ''}">
  <td class="chk-cell">
@@ -4481,7 +4810,10 @@
  />
  </td>
  <td>
+ <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
  <strong>${f.code}</strong>
+ ${btBtnHtml}
+ </div>
  <span class="fund-name">${f.name || ''}</span>
  </td>
  <td>${f.company || '—'}</td>
@@ -4585,7 +4917,7 @@
  <tr id="row-xau">
  <td>
  <strong>Vàng Thế giới (XAU/USD)</strong>
- <span class="sub-note">Giao ngay quốc tế • Quy đổi chưa gồm thuế, phí</span>
+ <span class="sub-note">Giao ngay quốc tế (Tham chiếu PAXG/USDT real-time) • Quy đổi chưa gồm thuế, phí</span>
  </td>
  <td><span class="brand-badge b-world">Quốc tế (LIVE)</span></td>
  <td colspan="2" data-label="Giá quốc tế">
@@ -4718,11 +5050,352 @@
  }
  });
 
+ /* ================= 5. TOAST, SHARE URL, FUND->BACKTEST BRIDGE & PORTFOLIO COMPASS ================= */
+ let toastTimer = null;
+ function showFsipToast(msg) {
+ const el = document.getElementById('fsip-toast');
+ if (!el) return;
+ el.innerText = msg;
+ el.classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+ }
+
+ function copyTextToClipboard(text, successMsg) {
+ if (navigator.clipboard && navigator.clipboard.writeText) {
+ navigator.clipboard.writeText(text).then(() => showFsipToast(successMsg)).catch(() => {
+ fallbackCopyText(text, successMsg);
+ });
+ } else {
+ fallbackCopyText(text, successMsg);
+ }
+ }
+
+ function fallbackCopyText(text, successMsg) {
+ const ta = document.createElement('textarea');
+ ta.value = text;
+ ta.style.position = 'fixed';
+ ta.style.opacity = '0';
+ document.body.appendChild(ta);
+ ta.select();
+ try {
+ document.execCommand('copy');
+ showFsipToast(successMsg);
+ } catch (e) {
+ showFsipToast('Không thể tự động sao chép, vui lòng thử lại.');
+ }
+ document.body.removeChild(ta);
+ }
+
+ function buildDcaShareUrl() {
+ const url = new URL(window.location.href);
+ url.search = '';
+ const p = url.searchParams;
+ p.set('share', '1');
+ p.set('mode', dcaMode);
+ p.set('assets', dcaSelectedCodes.join(','));
+ if (dcaMode === 'portfolio') {
+ p.set('w', dcaSelectedCodes.map(c => dcaWeights[c] || 0).join(','));
+ p.set('reb', dcaRebalanceFreq);
+ }
+ p.set('init', document.getElementById('dca-initial').value || '0');
+ p.set('pmt', document.getElementById('dca-periodic').value || '3000000');
+ const strat = document.getElementById('dca-strategy').value;
+ p.set('strat', strat);
+ if (strat === 'smart_dip') {
+ p.set('dipTh', document.getElementById('dca-dip-threshold')?.value || '15');
+ p.set('dipMult', document.getElementById('dca-dip-mult')?.value || '1');
+ p.set('dipMax', document.getElementById('dca-dip-max')?.value || '5');
+ } else if (strat === 'step_up') {
+ p.set('stepPct', document.getElementById('dca-stepup-pct')?.value || '10');
+ }
+ p.set('freq', document.getElementById('dca-freq').value);
+ p.set('day', document.getElementById('dca-day').value);
+ p.set('start', document.getElementById('dca-start').value);
+ p.set('end', document.getElementById('dca-end').value);
+ p.set('sync', document.getElementById('dca-sync-start').checked ? '1' : '0');
+ p.set('bank', document.getElementById('dca-show-bank').checked ? '1' : '0');
+ return url.toString();
+ }
+
+ function copyDcaShareLink() {
+ const shareUrl = buildDcaShareUrl();
+ try {
+ window.history.replaceState({}, '', shareUrl);
+ } catch (e) {}
+ copyTextToClipboard(shareUrl, '✅ Đã sao chép link kịch bản Backtest! Gửi link này là mở ra đúng biểu đồ của bạn.');
+ }
+
+ function copyDcaSummaryText() {
+ const results = window._lastDcaResults;
+ const meta = window._lastDcaMeta;
+ if (!results || results.length === 0) return;
+
+ const lines = [
+ `📊 KẾT QUẢ BACKTEST LỊCH SỬ THỰC TẾ — FSIP365.com`,
+ `📅 Giai đoạn: ${formatVnDate(meta.appliedStartStr)} → ${formatVnDate(results[0].effectiveEnd)}`
+ ];
+ results.forEach(r => {
+ const sign = r.netProfit >= 0 ? '+' : '';
+ const xirrStr = r.xirrPct !== null ? `${sign}${r.xirrPct.toFixed(1).replace('.', ',')}%/năm` : 'N/A';
+ const diffBank = r.finalValue - r.bankFinalValue;
+ const bSign = diffBank >= 0 ? '+' : '';
+ lines.push(
+ `• ${r.asset.code}: Vốn nạp ${fmt(r.totalInvested)} ➔ Giá trị cuối ${fmt(r.finalValue)} (${sign}${r.roiPct.toFixed(1).replace('.', ',')}%, XIRR ${xirrStr}) | So với tiết kiệm 6%: ${bSign}${fmt(diffBank)} | Sụt giảm sâu nhất: ${r.maxDrawdown.toFixed(1).replace('.', ',')}%`
+ );
+ });
+ lines.push(`👉 Tự chạy thử miễn phí tại: https://fsip365.com/#gia-lap-dca`);
+ copyTextToClipboard(lines.join('\n'), '📋 Đã copy tóm tắt kết quả! Bạn có thể dán ngay vào Zalo hoặc Facebook.');
+ }
+
+ function applyUrlParamsIfAny() {
+ const params = new URLSearchParams(window.location.search);
+ if (!params.has('assets')) return false;
+
+ const rawAssets = (params.get('assets') || '').split(',').map(s => s.trim().toUpperCase()).filter(c => histData.assets[c]);
+ if (rawAssets.length === 0) return false;
+
+ dcaSelectedCodes = rawAssets.slice(0, 3);
+ const mode = params.get('mode') === 'portfolio' ? 'portfolio' : 'compare';
+ dcaMode = mode;
+ document.getElementById('btn-mode-compare').classList.toggle('active', mode === 'compare');
+ document.getElementById('btn-mode-portfolio').classList.toggle('active', mode === 'portfolio');
+
+ if (mode === 'portfolio' && params.has('w')) {
+ const wArr = params.get('w').split(',').map(v => parseFloat(v) || 0);
+ dcaWeights = {};
+ dcaSelectedCodes.forEach((c, idx) => {
+ dcaWeights[c] = wArr[idx] !== undefined ? wArr[idx] : 0;
+ });
+ if (params.has('reb')) dcaRebalanceFreq = params.get('reb');
+ } else {
+ syncDefaultWeights();
+ }
+
+ if (params.has('init')) document.getElementById('dca-initial').value = params.get('init');
+ if (params.has('pmt')) document.getElementById('dca-periodic').value = params.get('pmt');
+ if (params.has('strat')) {
+ document.getElementById('dca-strategy').value = params.get('strat');
+ renderStrategyExtra();
+ if (params.get('strat') === 'smart_dip') {
+ if (params.has('dipTh') && document.getElementById('dca-dip-threshold')) document.getElementById('dca-dip-threshold').value = params.get('dipTh');
+ if (params.has('dipMult') && document.getElementById('dca-dip-mult')) document.getElementById('dca-dip-mult').value = params.get('dipMult');
+ if (params.has('dipMax') && document.getElementById('dca-dip-max')) document.getElementById('dca-dip-max').value = params.get('dipMax');
+ } else if (params.get('strat') === 'step_up') {
+ if (params.has('stepPct') && document.getElementById('dca-stepup-pct')) document.getElementById('dca-stepup-pct').value = params.get('stepPct');
+ }
+ }
+ if (params.has('freq')) {
+ document.getElementById('dca-freq').value = params.get('freq');
+ toggleDcaDayField();
+ }
+ if (params.has('day')) document.getElementById('dca-day').value = params.get('day');
+ if (params.has('start')) document.getElementById('dca-start').value = params.get('start');
+ if (params.has('end')) document.getElementById('dca-end').value = params.get('end');
+ if (params.has('sync')) document.getElementById('dca-sync-start').checked = params.get('sync') === '1';
+ if (params.has('bank')) document.getElementById('dca-show-bank').checked = params.get('bank') === '1';
+
+ renderDcaSelectedChips();
+ renderPortfolioWeightBox();
+ renderDcaAssetPool();
+ runDcaSimulation();
+
+ if (params.get('share') === '1') {
+ setTimeout(() => {
+ document.getElementById('gia-lap-dca')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ }, 250);
+ }
+ return true;
+ }
+
+ function backtestSingleFund(code) {
+ if (!histData.assets[code]) return;
+ setDcaMode('compare');
+ dcaSelectedCodes = [code];
+ syncDefaultWeights();
+ renderDcaSelectedChips();
+ renderPortfolioWeightBox();
+ renderDcaAssetPool();
+ runDcaSimulation();
+ document.getElementById('gia-lap-dca')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ showFsipToast(`🧪 Đã nạp quỹ ${code} lên Phòng Backtest lịch sử!`);
+ }
+
+ function backtestComparedFunds() {
+ const valid = selectedCodes.filter(c => histData.assets[c]).slice(0, 3);
+ if (valid.length === 0) {
+ showFsipToast('Các quỹ đang chọn chưa có chuỗi lịch sử dài hạn để Backtest.');
+ return;
+ }
+ setDcaMode('compare');
+ dcaSelectedCodes = valid;
+ syncDefaultWeights();
+ renderDcaSelectedChips();
+ renderPortfolioWeightBox();
+ renderDcaAssetPool();
+ runDcaSimulation();
+ document.getElementById('gia-lap-dca')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ showFsipToast(`🧪 Đã chuyển nhóm ${valid.join(', ')} lên Backtest đối chiếu!`);
+ }
+
+ /* --- La bàn Phân bổ Danh mục (Mini Quiz 4 câu) --- */
+ const COMPASS_QUESTIONS = [
+ {
+ id: 'q1',
+ title: '1. Thời gian dự định nắm giữ khoản tích sản này?',
+ options: [
+ { label: 'Dưới 2 năm (cần dùng tiền sớm)', score: 1 },
+ { label: 'Từ 2 – 5 năm (mục tiêu trung hạn)', score: 2 },
+ { label: 'Trên 5 năm (tích sản dài hạn / hưu trí)', score: 3 }
+ ]
+ },
+ {
+ id: 'q2',
+ title: '2. Nếu thị trường giảm khiến tài khoản tạm âm -20%, bạn sẽ:',
+ options: [
+ { label: 'Lo lắng mất ngủ, muốn rút tiền ra ngay', score: 1 },
+ { label: 'Hơi sốt ruột nhưng vẫn giữ nguyên kỷ luật', score: 2 },
+ { label: 'Bình tĩnh nạp thêm tiền để mua giá rẻ', score: 3 }
+ ]
+ },
+ {
+ id: 'q3',
+ title: '3. Mức độ sẵn sàng của Quỹ dự phòng khẩn cấp (3–6 tháng chi tiêu)?',
+ options: [
+ { label: 'Chưa có quỹ dự phòng riêng', score: 1 },
+ { label: 'Đã có quỹ dự phòng cơ bản', score: 2 },
+ { label: 'Thu nhập ổn định + dư quỹ dự phòng', score: 3 }
+ ]
+ },
+ {
+ id: 'q4',
+ title: '4. Mục tiêu ưu tiên nhất của bạn là gì?',
+ options: [
+ { label: 'Bảo toàn vốn, thắng lãi tiết kiệm nhẹ', score: 1 },
+ { label: 'Cân bằng giữa tăng trưởng & độ êm ái', score: 2 },
+ { label: 'Tối đa hóa tăng trưởng tài sản dài hạn', score: 3 }
+ ]
+ }
+ ];
+
+ let compassAnswers = { q1: 2, q2: 2, q3: 2, q4: 2 };
+ let compassOpen = true;
+
+ function toggleCompassCard() {
+ compassOpen = !compassOpen;
+ const body = document.getElementById('compass-body');
+ const btn = document.getElementById('btn-toggle-compass');
+ if (body) body.style.display = compassOpen ? 'block' : 'none';
+ if (btn) btn.innerText = compassOpen ? 'Thu gọn ↑' : 'Mở trắc nghiệm ↓';
+ }
+
+ function selectCompassAnswer(qId, score) {
+ compassAnswers[qId] = score;
+ renderCompassQuiz();
+ }
+
+ function getCompassRecommendation() {
+ const total = compassAnswers.q1 + compassAnswers.q2 + compassAnswers.q3 + compassAnswers.q4;
+ if (total <= 6) {
+ return {
+ tag: 'Nhóm Thận trọng • Ưu tiên êm ái',
+ title: 'Gợi ý: 30% Quỹ Cổ phiếu / 70% Quỹ Trái phiếu',
+ desc: 'Phù hợp khi thời gian đầu tư chưa dài hoặc bạn ưu tiên giữ tâm lý ổn định, hạn chế tối đa biên độ sụt giảm mạnh khi thị trường biến động.',
+ stockW: 30,
+ bondW: 70
+ };
+ }
+ if (total <= 8) {
+ return {
+ tag: 'Nhóm Cân bằng • Công thủ toàn diện',
+ title: 'Gợi ý: 50% Quỹ Cổ phiếu / 50% Quỹ Trái phiếu',
+ desc: 'Sự kết hợp hài hòa giúp danh mục vừa hưởng đà tăng trưởng của cổ phiếu, vừa có lớp đệm trái phiếu giảm xóc và tái cân bằng mỗi năm.',
+ stockW: 50,
+ bondW: 50
+ };
+ }
+ if (total <= 10) {
+ return {
+ tag: 'Nhóm Tăng trưởng Chủ động • Khuyên dùng',
+ title: 'Gợi ý: 70% Quỹ Cổ phiếu / 30% Quỹ Trái phiếu',
+ desc: 'Tỷ trọng "ngủ ngon 70/30" kinh điển cho người đi làm tích sản trung và dài hạn: tối ưu hiệu suất lãi kép nhưng vẫn có 30% quỹ phòng thủ để tái cân bằng khi thị trường chiết khấu.',
+ stockW: 70,
+ bondW: 30
+ };
+ }
+ return {
+ tag: 'Nhóm Tăng trưởng Tối đa • Dài hạn',
+ title: 'Gợi ý: 85% Quỹ Cổ phiếu / 15% Quỹ Trái phiếu',
+ desc: 'Dành cho nhà đầu tư có tầm nhìn trên 5–10 năm, tâm lý vững vàng qua các nhịp điều chỉnh sâu và sẵn sàng tận dụng biến động để tích lũy số lượng chứng chỉ quỹ tối đa.',
+ stockW: 85,
+ bondW: 15
+ };
+ }
+
+ function renderCompassQuiz() {
+ const grid = document.getElementById('compass-questions-grid');
+ const resBox = document.getElementById('compass-result-box');
+ if (!grid || !resBox) return;
+
+ grid.innerHTML = COMPASS_QUESTIONS.map(q => `
+ <div class="compass-q">
+ <div class="compass-q-title">${q.title}</div>
+ <div class="compass-opts">
+ ${q.options.map(opt => `
+ <button type="button" class="compass-opt-btn ${compassAnswers[q.id] === opt.score ? 'selected' : ''}" onclick="selectCompassAnswer('${q.id}', ${opt.score})">
+ ${compassAnswers[q.id] === opt.score ? '● ' : '○ '}${opt.label}
+ </button>
+ `).join('')}
+ </div>
+ </div>
+ `).join('');
+
+ const rec = getCompassRecommendation();
+ resBox.innerHTML = `
+ <div class="compass-res-info">
+ <span class="compass-res-tag">${rec.tag}</span>
+ <div class="compass-res-title">${rec.title}</div>
+ <div class="compass-res-desc">${rec.desc}</div>
+ </div>
+ <button type="button" class="btn btn-gold" onclick="applyCompassToBacktest(${rec.stockW}, ${rec.bondW})">
+ 🚀 Chạy thử tỷ trọng ${rec.stockW}/${rec.bondW} trên dữ liệu lịch sử →
+ </button>
+ `;
+ }
+
+ function applyCompassToBacktest(stockW, bondW) {
+ const allKeys = Object.keys(histData.assets);
+ const stockFund = ['VESAF', 'DCDS', 'VMEEF'].find(c => histData.assets[c]) || allKeys[0];
+ const bondFund = allKeys.find(c => {
+ const a = histData.assets[c];
+ const st = (a.subType || '').toLowerCase();
+ return c !== stockFund && st.includes('trái phiếu');
+ }) || allKeys.find(c => c !== stockFund) || stockFund;
+
+ dcaSelectedCodes = stockFund === bondFund ? [stockFund] : [stockFund, bondFund];
+ dcaWeights = dcaSelectedCodes.length === 2
+ ? { [stockFund]: stockW, [bondFund]: bondW }
+ : { [stockFund]: 100 };
+ dcaRebalanceFreq = '12m';
+ document.getElementById('dca-strategy').value = 'standard';
+ renderStrategyExtra();
+ setDcaTimeRange('3y', false);
+ setDcaMode('portfolio');
+ renderDcaSelectedChips();
+ renderPortfolioWeightBox();
+ renderDcaAssetPool();
+ runDcaSimulation();
+ document.getElementById('gia-lap-dca')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ showFsipToast(`🧭 Đã áp dụng danh mục ${stockFund} (${stockW}%) + ${bondFund} (${bondW}%) vào Backtest!`);
+ }
+
  calcSIP();
  calcGoal();
  calcCompareChannels();
  calcDip();
+ renderCompassQuiz();
  initDcaSimulator();
+ applyUrlParamsIfAny();
  updateFilterCounts();
  renderComparison();
  renderFunds();
