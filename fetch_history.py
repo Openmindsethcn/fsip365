@@ -1,5 +1,5 @@
 import json
-import subprocess
+import os
 import time
 from datetime import datetime, timezone, timedelta
 import requests
@@ -7,23 +7,33 @@ import requests
 VN_TZ = timezone(timedelta(hours=7))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
+FMARKET_HEADERS = {
+    "User-Agent": UA,
+    "Accept": "application/json, text/plain, */*",
+    "Content-Type": "application/json",
+    "Origin": "https://fmarket.vn",
+    "Referer": "https://fmarket.vn/",
+}
 
-def curl_post_json(url, payload):
-    cmd = [
-        "curl", "-s", "-L", "-m", "25",
-        "-X", "POST", url,
-        "-H", f"User-Agent: {UA}",
-        "-H", "Accept: application/json, text/plain, */*",
-        "-H", "Content-Type: application/json",
-        "-H", "Origin: https://fmarket.vn",
-        "-H", "Referer: https://fmarket.vn/",
-        "-d", json.dumps(payload),
-    ]
-    try:
-        out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL).decode("utf-8", errors="ignore")
-        return json.loads(out) if out.strip().startswith("{") else {}
-    except Exception:
+
+def load_existing_assets(filepath="history-data.js"):
+    if not os.path.exists(filepath):
         return {}
+    try:
+        with open(filepath, "r", encoding="utf-8") as f:
+            raw = f.read().strip()
+        prefix = "window.HISTORY_DATA ="
+        if raw.startswith(prefix):
+            raw = raw[len(prefix):].strip()
+        if raw.endswith(";"):
+            raw = raw[:-1].strip()
+        parsed = json.loads(raw)
+        if isinstance(parsed, dict) and isinstance(parsed.get("assets"), dict):
+            print(f"Đã nạp lại {len(parsed['assets'])} mã có sẵn từ history-data.js")
+            return parsed["assets"]
+    except Exception as e:
+        print("Không đọc được dữ liệu cũ:", e)
+    return {}
 
 
 def normalize_date_str(raw_date):
@@ -54,40 +64,69 @@ def fetch_fmarket_funds():
         "isBuyByReward": False,
         "thirdAppIds": [],
     }
-    data_json = curl_post_json(url_list, payload_list)
-    rows = data_json.get("data", {}).get("rows", [])
-    print(f"Fmarket tìm thấy: {len(rows)} quỹ mở")
+    try:
+        res = requests.post(url_list, json=payload_list, headers=FMARKET_HEADERS, timeout=20)
+        if res.status_code != 200:
+            print(f"Fmarket từ chối kết nối (HTTP {res.status_code}), giữ nguyên dữ liệu quỹ cũ.")
+            return assets
+        data_json = res.json()
+        data_block = data_json.get("data") if isinstance(data_json, dict) else None
+        rows = data_block.get("rows", []) if isinstance(data_block, dict) else []
+        print(f"Fmarket trả về {len(rows)} quỹ mở")
+    except Exception as e:
+        print("Bỏ qua Fmarket trên server quốc tế:", e)
+        return assets
 
     url_hist = "https://api.fmarket.vn/res/product/get-nav-history"
     for row in rows:
+        if not isinstance(row, dict):
+            continue
         fund_id = row.get("id")
         code = (row.get("shortName") or "").strip()
         name = (row.get("name") or "").strip()
-        asset_type = (row.get("dataFundAssetType") or {}).get("name") or "Quỹ mở"
+        asset_type_obj = row.get("dataFundAssetType")
+        asset_type = asset_type_obj.get("name") if isinstance(asset_type_obj, dict) else "Quỹ mở"
         if not fund_id or not code:
             continue
 
-        hist_json = curl_post_json(url_hist, {"isAllData": 1, "productId": fund_id, "fromDate": None, "toDate": None})
-        items = hist_json.get("data", [])
-        date_map = {}
-        for it in items:
-            d_raw = normalize_date_str(it.get("navDate"))
-            nav = it.get("nav")
-            if len(d_raw) == 10 and d_raw[4] == "-" and nav is not None and float(nav) > 0:
-                date_map[d_raw] = round(float(nav), 2)
+        try:
+            r = requests.post(
+                url_hist,
+                json={"isAllData": 1, "productId": fund_id, "fromDate": None, "toDate": None},
+                headers=FMARKET_HEADERS,
+                timeout=20,
+            )
+            if r.status_code != 200:
+                continue
+            hist_json = r.json()
+            items = hist_json.get("data") if isinstance(hist_json, dict) else []
+            if not isinstance(items, list):
+                continue
 
-        series = [[d, date_map[d]] for d in sorted(date_map.keys())]
-        if len(series) >= 10:
-            assets[code] = {
-                "code": code,
-                "name": name,
-                "group": "Quỹ mở",
-                "subType": asset_type,
-                "currency": "VND",
-                "series": series,
-            }
-        time.sleep(0.15)
-    print(f"Đã nạp thành công {len(assets)} quỹ mở Fmarket")
+            date_map = {}
+            for it in items:
+                if not isinstance(it, dict):
+                    continue
+                d_raw = normalize_date_str(it.get("navDate"))
+                nav = it.get("nav")
+                if len(d_raw) == 10 and d_raw[4] == "-" and nav is not None and float(nav) > 0:
+                    date_map[d_raw] = round(float(nav), 2)
+
+            series = [[d, date_map[d]] for d in sorted(date_map.keys())]
+            if len(series) >= 10:
+                assets[code] = {
+                    "code": code,
+                    "name": name,
+                    "group": "Quỹ mở",
+                    "subType": asset_type or "Quỹ mở",
+                    "currency": "VND",
+                    "series": series,
+                }
+            time.sleep(0.15)
+        except Exception:
+            continue
+
+    print(f"Đã cập nhật mới {len(assets)} quỹ mở từ Fmarket")
     return assets
 
 
@@ -98,13 +137,20 @@ def fetch_yahoo_series(symbol, range_str="10y"):
             res = requests.get(url, headers={"User-Agent": UA}, timeout=20)
             if res.status_code != 200:
                 continue
-            result = res.json()["chart"]["result"][0]
-            timestamps = result.get("timestamp", [])
-            indicators = result.get("indicators", {})
-            adj = indicators.get("adjclose", [{}])[0].get("adjclose")
-            closes = adj if adj else indicators.get("quote", [{}])[0].get("close", [])
+            js = res.json()
+            res_list = (js.get("chart") or {}).get("result") or []
+            if not res_list:
+                continue
+            result = res_list[0]
+            timestamps = result.get("timestamp") or []
+            indicators = result.get("indicators") or {}
+            adj_list = indicators.get("adjclose") or []
+            quote_list = indicators.get("quote") or []
+            adj = adj_list[0].get("adjclose") if adj_list and isinstance(adj_list[0], dict) else None
+            closes = adj if adj else (quote_list[0].get("close") if quote_list and isinstance(quote_list[0], dict) else [])
+
             date_map = {}
-            for ts, val in zip(timestamps, closes):
+            for ts, val in zip(timestamps, closes or []):
                 if val is not None and float(val) > 0:
                     date_map[datetime.fromtimestamp(ts, tz=VN_TZ).strftime("%Y-%m-%d")] = float(val)
             if date_map:
@@ -119,21 +165,30 @@ def fetch_vnindex_vndirect():
     url = f"https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=VNINDEX&from=1420070400&to={now_ts}"
     try:
         res = requests.get(url, headers={"User-Agent": UA, "Referer": "https://dchart.vndirect.com.vn/"}, timeout=20)
+        if res.status_code != 200:
+            return []
         js = res.json()
-        ts_list = js.get("t", [])
-        c_list = js.get("c", [])
+        ts_list = js.get("t") or []
+        c_list = js.get("c") or []
         date_map = {}
         for ts, c in zip(ts_list, c_list):
             if c is not None and float(c) > 0:
                 date_map[datetime.fromtimestamp(ts, tz=VN_TZ).strftime("%Y-%m-%d")] = round(float(c), 2)
         return [[d, date_map[d]] for d in sorted(date_map.keys())]
-    except Exception:
+    except Exception as e:
+        print("Bỏ qua VNINDEX VNDirect:", e)
         return []
 
 
 def main():
-    assets = fetch_fmarket_funds()
+    # Giữ lại toàn bộ dữ liệu cũ (đặc biệt là 60+ quỹ mở Fmarket)
+    assets = load_existing_assets("history-data.js")
 
+    # Cập nhật mới từ Fmarket nếu kết nối được
+    fmarket_new = fetch_fmarket_funds()
+    assets.update(fmarket_new)
+
+    # 1. Chỉ số VN-Index
     vnindex_series = fetch_vnindex_vndirect()
     if len(vnindex_series) >= 10:
         assets["VNINDEX"] = {
@@ -144,7 +199,9 @@ def main():
             "currency": "VND",
             "series": vnindex_series,
         }
+        print(f"[OK] VNINDEX: {len(vnindex_series)} phiên")
 
+    # 2. ETF & Cổ phiếu Bluechip Việt Nam
     vn_tickers = [
         ("E1VFVN30", "E1VFVN30.VN", "Quỹ ETF DCVFMVN30", "ETF & Chỉ số"),
         ("FUEVFVND", "FUEVFVND.VN", "Quỹ ETF DCVFMVN DIAMOND", "ETF & Chỉ số"),
@@ -165,7 +222,9 @@ def main():
                 "currency": "VND",
                 "series": [[d, round(d_map[d], 2)] for d in sorted(d_map.keys())],
             }
+            print(f"[OK] {code}: {len(d_map)} phiên")
 
+    # 3. Kênh Quốc tế quy đổi sang VNĐ theo tỷ giá USD/VND từng ngày
     fx_map = fetch_yahoo_series("VND=X")
     last_fx = 25500.0
     sorted_fx_dates = sorted(fx_map.keys())
@@ -197,6 +256,7 @@ def main():
                 "currency": "VND",
                 "series": [[d, round(d_map[d] * get_fx(d), 2)] for d in sorted(d_map.keys())],
             }
+            print(f"[OK] {code}: {len(d_map)} phiên")
 
     output = {
         "updated_at": datetime.now(VN_TZ).strftime("%H:%M %d/%m/%Y"),
@@ -207,7 +267,7 @@ def main():
         f.write("window.HISTORY_DATA = ")
         json.dump(output, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
-    print(f"Hoàn tất: {len(assets)} mã tài sản.")
+    print(f"Hoàn tất xuất file history-data.js với tổng cộng {len(assets)} mã.")
 
 
 if __name__ == "__main__":
