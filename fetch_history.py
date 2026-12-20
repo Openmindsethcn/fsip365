@@ -4,10 +4,32 @@ from datetime import datetime, timezone, timedelta
 import requests
 
 VN_TZ = timezone(timedelta(hours=7))
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-    "Accept": "application/json",
+
+FMARKET_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Content-Type": "application/json",
+    "Origin": "https://fmarket.vn",
+    "Referer": "https://fmarket.vn/",
 }
+
+WEB_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "*/*",
+}
+
+
+def normalize_date_str(raw_date):
+    if isinstance(raw_date, (int, float)) and raw_date > 1e9:
+        ts_sec = raw_date / 1000.0 if raw_date > 1e11 else raw_date
+        return datetime.fromtimestamp(ts_sec, tz=VN_TZ).strftime("%Y-%m-%d")
+    s_date = str(raw_date or "").strip()
+    if s_date.isdigit() and len(s_date) >= 10:
+        val_num = float(s_date)
+        ts_sec = val_num / 1000.0 if val_num > 1e11 else val_num
+        return datetime.fromtimestamp(ts_sec, tz=VN_TZ).strftime("%Y-%m-%d")
+    return s_date[:10]
 
 
 def fetch_fmarket_funds():
@@ -28,8 +50,10 @@ def fetch_fmarket_funds():
         "thirdAppIds": [],
     }
     try:
-        res = requests.post(url_list, json=payload_list, headers=HEADERS, timeout=20)
-        rows = res.json().get("data", {}).get("rows", [])
+        res = requests.post(url_list, json=payload_list, headers=FMARKET_HEADERS, timeout=25)
+        data_json = res.json()
+        rows = data_json.get("data", {}).get("rows", [])
+        print(f"Fmarket status={res.status_code}, số quỹ tìm thấy={len(rows)}")
     except Exception as e:
         print("Lỗi lấy danh sách quỹ Fmarket:", e)
         return assets
@@ -47,15 +71,15 @@ def fetch_fmarket_funds():
             r = requests.post(
                 url_hist,
                 json={"isAllData": 1, "productId": fund_id, "fromDate": None, "toDate": None},
-                headers=HEADERS,
-                timeout=20,
+                headers=FMARKET_HEADERS,
+                timeout=25,
             )
             items = r.json().get("data", [])
             date_map = {}
             for it in items:
-                d_raw = str(it.get("navDate") or "")[:10]
+                d_raw = normalize_date_str(it.get("navDate"))
                 nav = it.get("nav")
-                if len(d_raw) == 10 and nav is not None and float(nav) > 0:
+                if len(d_raw) == 10 and d_raw[4] == "-" and nav is not None and float(nav) > 0:
                     date_map[d_raw] = round(float(nav), 2)
 
             series = [[d, date_map[d]] for d in sorted(date_map.keys())]
@@ -69,7 +93,7 @@ def fetch_fmarket_funds():
                     "series": series,
                 }
                 print(f"[OK] Quỹ {code}: {len(series)} phiên")
-            time.sleep(0.15)
+            time.sleep(0.2)
         except Exception as e:
             print(f"[Bỏ qua] Quỹ {code}: {e}")
 
@@ -77,31 +101,36 @@ def fetch_fmarket_funds():
 
 
 def fetch_yahoo_series(symbol, range_str="10y"):
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range={range_str}&interval=1d"
-    try:
-        res = requests.get(url, headers=HEADERS, timeout=20)
-        result = res.json()["chart"]["result"][0]
-        timestamps = result.get("timestamp", [])
-        indicators = result.get("indicators", {})
-        adj = indicators.get("adjclose", [{}])[0].get("adjclose")
-        closes = adj if adj else indicators.get("quote", [{}])[0].get("close", [])
+    for host in ["query1.finance.yahoo.com", "query2.finance.yahoo.com"]:
+        url = f"https://{host}/v8/finance/chart/{symbol}?range={range_str}&interval=1d"
+        try:
+            res = requests.get(url, headers=WEB_HEADERS, timeout=20)
+            if res.status_code != 200:
+                continue
+            result = res.json()["chart"]["result"][0]
+            timestamps = result.get("timestamp", [])
+            indicators = result.get("indicators", {})
+            adj = indicators.get("adjclose", [{}])[0].get("adjclose")
+            closes = adj if adj else indicators.get("quote", [{}])[0].get("close", [])
 
-        date_map = {}
-        for ts, val in zip(timestamps, closes):
-            if val is not None and float(val) > 0:
-                d_str = datetime.fromtimestamp(ts, tz=VN_TZ).strftime("%Y-%m-%d")
-                date_map[d_str] = float(val)
-        return date_map
-    except Exception as e:
-        print(f"[Bỏ qua] Yahoo {symbol}: {e}")
-        return {}
+            date_map = {}
+            for ts, val in zip(timestamps, closes):
+                if val is not None and float(val) > 0:
+                    d_str = datetime.fromtimestamp(ts, tz=VN_TZ).strftime("%Y-%m-%d")
+                    date_map[d_str] = float(val)
+            if date_map:
+                return date_map
+        except Exception:
+            continue
+    print(f"[Bỏ qua] Yahoo {symbol}")
+    return {}
 
 
-def fetch_vnindex():
+def fetch_tcbs_series(ticker, asset_type="stock"):
     now_ts = int(time.time())
-    url = f"https://apipubaws.tcbs.com.vn/stock-insight/v1/stock/bars-long-term?ticker=VNINDEX&type=index&resolution=D&from=1420070400&to={now_ts}"
+    url = f"https://apipubaws.tcbs.com.vn/stock-insight/v1/stock/bars-long-term?ticker={ticker}&type={asset_type}&resolution=D&from=1420070400&to={now_ts}"
     try:
-        res = requests.get(url, headers=HEADERS, timeout=20)
+        res = requests.get(url, headers=WEB_HEADERS, timeout=20)
         bars = res.json().get("data", [])
         date_map = {}
         for b in bars:
@@ -111,15 +140,15 @@ def fetch_vnindex():
                 date_map[d_str] = round(float(close_val), 2)
         return [[d, date_map[d]] for d in sorted(date_map.keys())]
     except Exception as e:
-        print("[Bỏ qua] VNINDEX:", e)
+        print(f"[Bỏ qua] TCBS {ticker}: {e}")
         return []
 
 
 def main():
     assets = fetch_fmarket_funds()
 
-    # 1. Chỉ số VN-Index
-    vnindex_series = fetch_vnindex()
+    # 1. Chỉ số VN-Index (TCBS)
+    vnindex_series = fetch_tcbs_series("VNINDEX", "index")
     if len(vnindex_series) >= 10:
         assets["VNINDEX"] = {
             "code": "VNINDEX",
@@ -131,7 +160,7 @@ def main():
         }
         print(f"[OK] VNINDEX: {len(vnindex_series)} phiên")
 
-    # 2. ETF & Cổ phiếu Bluechip Việt Nam (giá đã điều chỉnh cổ tức từ Yahoo .VN)
+    # 2. ETF & Cổ phiếu Bluechip Việt Nam (lấy qua Yahoo .VN hoặc TCBS)
     vn_tickers = [
         ("E1VFVN30", "E1VFVN30.VN", "Quỹ ETF DCVFMVN30", "ETF & Chỉ số"),
         ("FUEVFVND", "FUEVFVND.VN", "Quỹ ETF DCVFMVN DIAMOND", "ETF & Chỉ số"),
@@ -143,16 +172,17 @@ def main():
     ]
     for code, y_sym, name, group in vn_tickers:
         d_map = fetch_yahoo_series(y_sym)
-        if len(d_map) >= 10:
+        series = [[d, round(d_map[d], 2)] for d in sorted(d_map.keys())] if d_map else fetch_tcbs_series(code, "stock")
+        if len(series) >= 10:
             assets[code] = {
                 "code": code,
                 "name": name,
                 "group": group,
                 "subType": group,
                 "currency": "VND",
-                "series": [[d, round(d_map[d], 2)] for d in sorted(d_map.keys())],
+                "series": series,
             }
-            print(f"[OK] {code}: {len(d_map)} phiên")
+            print(f"[OK] {code}: {len(series)} phiên")
 
     # 3. Kênh Quốc tế tự động quy đổi sang VNĐ theo tỷ giá USD/VND từng ngày
     fx_map = fetch_yahoo_series("VND=X")
@@ -178,10 +208,7 @@ def main():
     for code, y_sym, name in intl_tickers:
         d_map = fetch_yahoo_series(y_sym)
         if len(d_map) >= 10:
-            series_vnd = []
-            for d in sorted(d_map.keys()):
-                vnd_val = round(d_map[d] * get_fx_for_date(d), 2)
-                series_vnd.append([d, vnd_val])
+            series_vnd = [[d, round(d_map[d] * get_fx_for_date(d), 2)] for d in sorted(d_map.keys())]
             assets[code] = {
                 "code": code,
                 "name": name,
