@@ -3,8 +3,8 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>FSIP365 — Dữ liệu Quỹ mở &amp; Công cụ Tích sản Minh bạch | Open Mindset</title>
- <meta name="description" content="Tra cứu dữ liệu NAV hơn 60 quỹ mở, bộ 4 công cụ giả lập tích sản SIP/DCA, tính ngược mục tiêu, so sánh tiết kiệm và bảng giá vàng minh bạch từ Open Mindset." />
+ <title>FSIP365 — Dữ liệu Quỹ mở & Công cụ Tích sản Minh bạch | Open Mindset</title>
+ <meta name="description" content="Tra cứu dữ liệu NAV hơn 60 quỹ mở, bộ 4 công cụ giả lập tích sản SIP/DCA, giả lập DCA dữ liệu lịch sử thực tế so sánh quỹ mở - ETF - chỉ số và bảng giá vàng minh bạch từ Open Mindset." />
  <link rel="canonical" href="https://fsip365.com/" />
  <link rel="icon" type="image/png" href="/favicon.png" />
  <link rel="apple-touch-icon" href="/favicon.png" />
@@ -15,7 +15,7 @@
  <meta property="og:site_name" content="FSIP365.com — Open Mindset" />
  <meta property="og:url" content="https://fsip365.com/" />
  <meta property="og:title" content="FSIP365.com — Dữ liệu Quỹ mở & Công cụ Tích sản Minh bạch" />
- <meta property="og:description" content="Tra cứu dữ liệu NAV quỹ mở, so sánh hiệu suất trực tiếp, bộ 4 công cụ giả lập tích sản SIP/DCA và theo dõi giá vàng, VN-Index minh bạch." />
+ <meta property="og:description" content="Tra cứu dữ liệu NAV quỹ mở, so sánh hiệu suất trực tiếp, giả lập DCA dữ liệu lịch sử thực tế và theo dõi giá vàng, VN-Index minh bạch." />
  <meta property="og:image" content="https://fsip365.com/og-preview.png" />
  <meta property="og:image:secure_url" content="https://fsip365.com/og-preview.png" />
  <meta property="og:image:type" content="image/png" />
@@ -73,7 +73,7 @@
  }
  .logo { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.5px; }
  .logo span { color: var(--gold); }
- .nav-links { display: flex; gap: 22px; font-size: 0.94rem; font-weight: 500; color: var(--slate); }
+ .nav-links { display: flex; gap: 18px; font-size: 0.91rem; font-weight: 500; color: var(--slate); }
  .nav-links a:hover { color: var(--gold); }
 
  /* Mobile Sticky Horizontal Tab Bar */
@@ -123,6 +123,7 @@
  border: none;
  transition: 0.2s;
  text-align: center;
+ font-family: inherit;
  }
  .btn-primary { background: var(--navy); color: #fff; }
  .btn-primary:hover { background: #1e293b; }
@@ -311,6 +312,180 @@
  .chart-hint { font-size: 0.85rem; color: var(--muted); }
  .chart-container { position: relative; height: 320px; width: 100%; }
 
+ /* Historical DCA Backtest Simulator (#gia-lap-dca) */
+ .dca-presets {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-bottom: 20px;
+ align-items: center;
+ }
+ .dca-presets-label {
+ font-size: 0.85rem;
+ font-weight: 700;
+ color: var(--slate);
+ margin-right: 4px;
+ }
+ .dca-layout {
+ display: grid;
+ grid-template-columns: 1.05fr 0.95fr;
+ gap: 24px;
+ margin-bottom: 24px;
+ }
+ .dca-box {
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ border-radius: 12px;
+ padding: 20px;
+ }
+ .dca-box-title {
+ font-size: 0.98rem;
+ font-weight: 700;
+ color: var(--navy);
+ margin-bottom: 14px;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ gap: 8px;
+ }
+ .dca-selected-bar {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ min-height: 38px;
+ padding: 8px 10px;
+ background: #fff;
+ border: 1.5px solid #cbd5e1;
+ border-radius: 10px;
+ margin-bottom: 12px;
+ align-items: center;
+ }
+ .dca-chip {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ color: #fff;
+ padding: 5px 11px;
+ border-radius: 999px;
+ font-size: 0.82rem;
+ font-weight: 700;
+ }
+ .dca-chip.c0 { background: #059669; }
+ .dca-chip.c1 { background: #d97706; }
+ .dca-chip.c2 { background: #2563eb; }
+ .dca-chip button {
+ background: none;
+ border: none;
+ color: rgba(255,255,255,0.85);
+ cursor: pointer;
+ font-size: 1rem;
+ line-height: 1;
+ padding: 0 2px;
+ }
+ .dca-chip button:hover { color: #fff; }
+ .dca-group-pills {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ margin-bottom: 10px;
+ }
+ .dca-grp-btn {
+ padding: 5px 11px;
+ border-radius: 7px;
+ border: 1px solid var(--border);
+ background: #fff;
+ font-size: 0.8rem;
+ font-weight: 600;
+ color: var(--slate);
+ cursor: pointer;
+ font-family: inherit;
+ }
+ .dca-grp-btn.active {
+ background: var(--navy);
+ color: #fff;
+ border-color: var(--navy);
+ }
+ .dca-pool-grid {
+ display: grid;
+ grid-template-columns: repeat(2, 1fr);
+ gap: 7px;
+ max-height: 225px;
+ overflow-y: auto;
+ padding-right: 4px;
+ margin-top: 10px;
+ }
+ .dca-asset-btn {
+ display: flex;
+ flex-direction: column;
+ align-items: flex-start;
+ text-align: left;
+ padding: 8px 10px;
+ border-radius: 8px;
+ border: 1px solid var(--border);
+ background: #fff;
+ cursor: pointer;
+ font-family: inherit;
+ transition: 0.15s;
+ }
+ .dca-asset-btn:hover { border-color: #94a3b8; background: #f1f5f9; }
+ .dca-asset-btn.picked-0 { border: 1.5px solid #059669; background: #ecfdf5; }
+ .dca-asset-btn.picked-1 { border: 1.5px solid #d97706; background: #fffbeb; }
+ .dca-asset-btn.picked-2 { border: 1.5px solid #2563eb; background: #eff6ff; }
+ .dca-asset-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+ .dca-asset-top {
+ display: flex;
+ justify-content: space-between;
+ width: 100%;
+ font-size: 0.86rem;
+ font-weight: 700;
+ color: var(--navy);
+ }
+ .dca-asset-sub {
+ font-size: 0.75rem;
+ color: var(--muted);
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ max-width: 100%;
+ }
+ .dca-form-row {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 12px;
+ }
+ .dca-sync-check {
+ display: flex;
+ align-items: flex-start;
+ gap: 8px;
+ font-size: 0.84rem;
+ color: var(--slate);
+ background: #fff;
+ padding: 10px 12px;
+ border-radius: 8px;
+ border: 1px solid var(--border);
+ margin-top: 8px;
+ cursor: pointer;
+ }
+ .dca-sync-check input {
+ width: 16px;
+ height: 16px;
+ margin-top: 2px;
+ accent-color: var(--gold);
+ flex-shrink: 0;
+ }
+ .dca-dot {
+ display: inline-block;
+ width: 10px;
+ height: 10px;
+ border-radius: 50%;
+ margin-right: 6px;
+ }
+ .dca-log-wrap {
+ margin-top: 18px;
+ display: none;
+ }
+ .dca-log-wrap.open { display: block; }
+
  /* Comparison Panel */
  .compare-panel {
  background: #fffbeb;
@@ -387,7 +562,7 @@
  .compare-table td.metric-label {
  font-weight: 600;
  color: var(--slate);
- width: 190px;
+ width: 195px;
  background: #f8fafc;
  }
  .best-badge {
@@ -686,7 +861,7 @@
  .media-info p { font-size: 0.93rem; color: var(--slate); }
  .media-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
- /* Two Pathways Section */
+ /* Two Pathways Section (#dong-hanh) */
  .course-box {
  background: var(--navy);
  color: #fff;
@@ -813,6 +988,7 @@
  }
  @media (max-width: 960px) {
  .macro-grid { grid-template-columns: repeat(2, 1fr); }
+ .dca-layout { grid-template-columns: 1fr; }
  }
  @media (max-width: 768px) {
  .calc-grid, .grid-3, .commitments, .paths-grid { grid-template-columns: 1fr; }
@@ -830,6 +1006,9 @@
  .schedule-actions, .schedule-actions .btn { width: 100%; }
  .media-actions, .media-actions .btn { width: 100%; }
  .card { padding: 18px; }
+ .dca-box { padding: 14px; }
+ .dca-pool-grid { grid-template-columns: 1fr; max-height: 200px; }
+ .dca-form-row { grid-template-columns: 1fr; }
 
  /* Mobile 2x2 grid cho 4 Tab Công cụ */
  .tool-tabs {
@@ -986,10 +1165,11 @@
  <a href="#" class="logo">FSIP<span>365</span>.com</a>
  <nav class="nav-links">
  <a href="#cong-cu">Bộ 4 Công cụ</a>
+ <a href="#gia-lap-dca">Giả lập DCA Lịch sử</a>
  <a href="#bang-quy">Dữ liệu Quỹ mở</a>
- <a href="#thi-truong">Thị trường &amp; Vàng</a>
- <a href="#kien-thuc">Thư viện Kiến thức</a>
- <a href="#dong-hanh">Đồng hành &amp; Seminar</a>
+ <a href="#thi-truong">Thị trường & Vàng</a>
+ <a href="#kien-thuc">Kiến thức</a>
+ <a href="#dong-hanh">Đồng hành</a>
  </nav>
  <a href="#dong-hanh" class="btn btn-primary">Đồng hành cùng Admin</a>
  </div>
@@ -998,8 +1178,9 @@
  <div class="mobile-nav-wrap">
  <nav class="mobile-nav-bar" id="mobile-nav-bar" aria-label="Điều hướng nhanh">
  <a href="#cong-cu" class="m-nav-pill active" data-target="cong-cu">🧮 Bộ 4 Công cụ</a>
+ <a href="#gia-lap-dca" class="m-nav-pill" data-target="gia-lap-dca">📉 Giả lập DCA Lịch sử</a>
  <a href="#bang-quy" class="m-nav-pill" data-target="bang-quy">📊 Dữ liệu Quỹ mở</a>
- <a href="#thi-truong" class="m-nav-pill" data-target="thi-truong">🥇 Vàng &amp; Thị trường</a>
+ <a href="#thi-truong" class="m-nav-pill" data-target="thi-truong">🥇 Vàng & Thị trường</a>
  <a href="#kien-thuc" class="m-nav-pill" data-target="kien-thuc">📚 Kiến thức</a>
  <a href="#dong-hanh" class="m-nav-pill" data-target="dong-hanh">🤝 Đồng hành 199</a>
  </nav>
@@ -1010,9 +1191,9 @@
  <div class="container">
  <div class="badge">Open Mindset (Hiểu Chính Nó) • Dữ liệu Quỹ mở Minh bạch</div>
  <h1>Hiểu đúng bản chất Chứng chỉ quỹ — Xây lộ trình tích sản an toàn từ con số 0</h1>
- <p>Nền tảng tra cứu dữ liệu NAV quỹ mở, bộ 4 công cụ mô phỏng tích sản định kỳ (SIP/DCA) và hệ thống hóa kiến thức quản trị rủi ro chuẩn pháp lý tại Việt Nam.</p>
+ <p>Nền tảng tra cứu dữ liệu NAV quỹ mở, bộ công cụ mô phỏng tích sản định kỳ (SIP/DCA) theo dữ liệu lịch sử thực tế và hệ thống hóa kiến thức quản trị rủi ro chuẩn pháp lý tại Việt Nam.</p>
  <div class="hero-actions">
- <a href="#cong-cu" class="btn btn-gold">Mở Bộ 4 Công cụ Tính toán →</a>
+ <a href="#gia-lap-dca" class="btn btn-gold">Chạy Giả lập DCA Lịch sử Thực tế →</a>
  <a href="#bang-quy" class="btn btn-primary">Xem dữ liệu Quỹ mở</a>
  </div>
  </div>
@@ -1021,7 +1202,7 @@
 <!-- MỤC 1: BỘ 4 CÔNG CỤ TÀI CHÍNH THỰC CHIẾN -->
 <section id="cong-cu">
  <div class="container">
- <h2 class="section-title">1. Bộ Công cụ Giả lập Tích sản &amp; Quản trị Danh mục</h2>
+ <h2 class="section-title">1. Bộ Công cụ Giả lập Tích sản & Quản trị Danh mục</h2>
  <p class="section-sub">Chuyển đổi linh hoạt giữa 4 công cụ thực chiến để tự tính toán trên số liệu thực tế của chính bạn.</p>
 
  <div class="card">
@@ -1084,7 +1265,7 @@
 
  <div class="chart-section">
  <div class="chart-header">
- <h3>Biểu đồ tăng trưởng tài sản &amp; sức mạnh Lãi kép qua từng năm</h3>
+ <h3>Biểu đồ tăng trưởng tài sản & sức mạnh Lãi kép qua từng năm</h3>
  <span class="chart-hint">Di chuột hoặc chạm vào từng mốc năm để xem chi tiết</span>
  </div>
  <div class="chart-container">
@@ -1250,10 +1431,143 @@
  </div>
 </section>
 
-<!-- MỤC 2: DỮ LIỆU QUỸ MỞ -->
+<!-- MỤC 2: GIẢ LẬP DCA DỮ LIỆU LỊCH SỬ THỰC TẾ (SO SÁNH 2-3 QUỸ / KÊNH) -->
+<section id="gia-lap-dca">
+ <div class="container">
+ <h2 class="section-title">2. Giả lập DCA Dữ liệu Lịch sử Thực tế (So sánh 2–3 Quỹ / Kênh)</h2>
+ <p class="section-sub" id="dca-data-status">Đang tải chuỗi dữ liệu NAV & giá lịch sử...</p>
+
+ <div class="card">
+ <!-- Kịch bản so sánh mẫu 1 chạm -->
+ <div class="dca-presets">
+ <span class="dca-presets-label">⚡ So sánh nhanh:</span>
+ <button type="button" class="preset-btn" onclick="setDcaPreset(['VESAF', 'DCDS', 'VMEEF'])">3 Quỹ Cổ phiếu: VESAF • DCDS • VMEEF</button>
+ <button type="button" class="preset-btn" onclick="setDcaPreset(['VESAF', 'VNINDEX', 'E1VFVN30'])">Quỹ chủ động vs Chỉ số: VESAF • VN-Index • E1VFVN30</button>
+ <button type="button" class="preset-btn" onclick="setDcaPreset(['VESAF', 'SP500'])">Việt Nam vs Mỹ: VESAF • S&P 500 (VNĐ)</button>
+ <button type="button" class="preset-btn" onclick="setDcaPreset(['DCDS', 'FPT', 'XAU_VND'])">Đa kênh: DCDS • FPT • Vàng QT (VNĐ)</button>
+ </div>
+
+ <div class="dca-layout">
+ <!-- CỘT TRÁI: CHỌN 2-3 QUỸ HOẶC KÊNH -->
+ <div class="dca-box">
+ <div class="dca-box-title">
+ <span>Bước 1: Chọn tối đa 3 Quỹ / Kênh đối chiếu</span>
+ <span style="font-size:0.8rem; color:var(--muted);" id="dca-picked-count">Đã chọn 2/3</span>
+ </div>
+
+ <div class="dca-selected-bar" id="dca-selected-bar"></div>
+
+ <div class="dca-group-pills" id="dca-group-pills">
+ <button type="button" class="dca-grp-btn active" onclick="setDcaGroup('ALL', this)">Tất cả</button>
+ <button type="button" class="dca-grp-btn" onclick="setDcaGroup('Quỹ mở', this)">Quỹ mở</button>
+ <button type="button" class="dca-grp-btn" onclick="setDcaGroup('ETF & Chỉ số', this)">ETF & Chỉ số</button>
+ <button type="button" class="dca-grp-btn" onclick="setDcaGroup('Bluechip VN', this)">Bluechip VN</button>
+ <button type="button" class="dca-grp-btn" onclick="setDcaGroup('Quốc tế (VNĐ)', this)">Quốc tế (VNĐ)</button>
+ </div>
+
+ <input type="text" id="dca-search" placeholder="Gõ mã quỹ hoặc kênh (VD: VESAF, DCDS, SP500, FPT...)" oninput="renderDcaAssetPool()" style="width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-family:inherit; font-size:0.88rem; background:#fff;">
+
+ <div class="dca-pool-grid" id="dca-pool-grid"></div>
+ </div>
+
+ <!-- CỘT PHẢI: BỘ THÔNG SỐ ĐẦU TƯ CHUNG -->
+ <div class="dca-box">
+ <div class="dca-box-title">
+ <span>Bước 2: Thiết lập thông số đầu tư chung</span>
+ </div>
+
+ <div class="dca-form-row">
+ <div class="form-group">
+ <label>Vốn ban đầu (VNĐ)</label>
+ <input type="number" id="dca-initial" value="0" step="1000000" oninput="runDcaSimulation()">
+ <div class="quick-pills">
+ <button type="button" class="quick-pill" onclick="setVal('dca-initial', 0, runDcaSimulation)">0 đ</button>
+ <button type="button" class="quick-pill" onclick="setVal('dca-initial', 10000000, runDcaSimulation)">10 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('dca-initial', 50000000, runDcaSimulation)">50 Tr</button>
+ </div>
+ </div>
+ <div class="form-group">
+ <label>Số tiền nạp mỗi kỳ (VNĐ)</label>
+ <input type="number" id="dca-periodic" value="3000000" step="500000" oninput="runDcaSimulation()">
+ <div class="quick-pills">
+ <button type="button" class="quick-pill" onclick="setVal('dca-periodic', 1000000, runDcaSimulation)">1 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('dca-periodic', 3000000, runDcaSimulation)">3 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('dca-periodic', 5000000, runDcaSimulation)">5 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('dca-periodic', 10000000, runDcaSimulation)">10 Tr</button>
+ </div>
+ </div>
+ </div>
+
+ <div class="dca-form-row">
+ <div class="form-group">
+ <label>Tần suất đầu tư</label>
+ <select id="dca-freq" onchange="toggleDcaDayField(); runDcaSimulation();">
+ <option value="monthly" selected>Hàng tháng (Định kỳ)</option>
+ <option value="quarterly">Hàng quý (3 tháng/lần)</option>
+ <option value="weekly">Hàng tuần (7 ngày/lần)</option>
+ </select>
+ </div>
+ <div class="form-group" id="dca-day-group">
+ <label>Ngày giải ngân trong tháng</label>
+ <input type="number" id="dca-day" value="10" min="1" max="28" oninput="runDcaSimulation()">
+ </div>
+ </div>
+
+ <div class="dca-form-row">
+ <div class="form-group" style="margin-bottom:8px;">
+ <label>Từ ngày</label>
+ <input type="date" id="dca-start" onchange="runDcaSimulation()">
+ </div>
+ <div class="form-group" style="margin-bottom:8px;">
+ <label>Đến ngày</label>
+ <input type="date" id="dca-end" onchange="runDcaSimulation()">
+ </div>
+ </div>
+
+ <div class="quick-pills" style="margin-bottom:10px;">
+ <button type="button" class="quick-pill" onclick="setDcaTimeRange('1y')">1 năm</button>
+ <button type="button" class="quick-pill" onclick="setDcaTimeRange('3y')">3 năm</button>
+ <button type="button" class="quick-pill" onclick="setDcaTimeRange('5y')">5 năm</button>
+ <button type="button" class="quick-pill" onclick="setDcaTimeRange('covid')">Từ đáy 04/2020</button>
+ <button type="button" class="quick-pill" onclick="setDcaTimeRange('peak2022')">Qua đỉnh 01/2022</button>
+ <button type="button" class="quick-pill" onclick="setDcaTimeRange('max')">Tối đa</button>
+ </div>
+
+ <label class="dca-sync-check">
+ <input type="checkbox" id="dca-sync-start" checked onchange="runDcaSimulation()">
+ <span><strong>Đồng bộ ngày bắt đầu chung:</strong> Tự động lấy mốc ngày mà tất cả các quỹ/kênh đã chọn đều có dữ liệu giao dịch để đảm bảo cùng số kỳ và cùng tổng vốn góp.</span>
+ </label>
+ </div>
+ </div>
+
+ <!-- BẢNG KPI ĐỐI CHIẾU NGANG HÀNG -->
+ <div id="dca-summary-wrap" style="margin-bottom:24px;"></div>
+
+ <!-- BIỂU ĐỒ ĐA TUYẾN LỊCH SỬ -->
+ <div class="chart-section" style="margin-top:0; padding-top:16px;">
+ <div class="chart-header">
+ <h3>Biểu đồ tăng trưởng tài sản thực tế theo dữ liệu lịch sử (VNĐ)</h3>
+ <span class="chart-hint">Nếu ngày giải ngân rơi vào cuối tuần/ngày lễ, hệ thống tự động khớp phiên giao dịch kế tiếp gần nhất</span>
+ </div>
+ <div class="chart-container">
+ <canvas id="dcaHistoryChart"></canvas>
+ </div>
+ </div>
+
+ <!-- NHẬT KÝ GIAO DỊCH TỪNG KỲ (ĐÓNG/MỞ) -->
+ <div style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+ <button type="button" class="btn-clear" id="btn-toggle-dca-log" onclick="toggleDcaLog()">📋 Xem chi tiết nhật ký từng kỳ giải ngân ↓</button>
+ <span style="font-size:0.82rem; color:var(--muted);">* Dữ liệu quá khứ dùng để kiểm chứng kỷ luật tích sản, không cam kết lợi nhuận tương lai.</span>
+ </div>
+ <div class="dca-log-wrap" id="dca-log-wrap"></div>
+ </div>
+ </div>
+</section>
+
+<!-- MỤC 3: DỮ LIỆU QUỸ MỞ -->
 <section id="bang-quy">
  <div class="container">
- <h2 class="section-title">2. Bảng Theo dõi &amp; So sánh Quỹ mở Toàn thị trường</h2>
+ <h2 class="section-title">3. Bảng Theo dõi & So sánh Quỹ mở Toàn thị trường</h2>
  <p class="section-sub" id="data-status">Đang tải dữ liệu quỹ mở...</p>
 
  <div id="compare-panel" class="compare-panel"></div>
@@ -1301,12 +1615,12 @@
  </div>
 </section>
 
-<!-- MỤC 3: THỊ TRƯỜNG & GIÁ VÀNG -->
+<!-- MỤC 4: THỊ TRƯỜNG & GIÁ VÀNG -->
 <section id="thi-truong">
  <div class="container">
  <div class="market-header">
  <div>
- <h2 class="section-title">3. Bảng Theo dõi Thị trường &amp; Chỉ số Vĩ mô</h2>
+ <h2 class="section-title">4. Bảng Theo dõi Thị trường & Chỉ số Vĩ mô</h2>
  <p class="section-sub" style="margin-bottom:0;">Đối chiếu Giá vàng (Thế giới, SJC, DOJI, PNJ, Ngọc Thẩm), VN-Index, Tỷ giá USD, Bitcoin và Dầu thô.</p>
  </div>
  <div class="live-controls">
@@ -1319,7 +1633,7 @@
  <div class="card" style="margin-bottom: 0;">
  <div class="gold-card-top">
  <div>
- <h3>🥇 Bảng Giá Vàng Thế giới &amp; Trong nước</h3>
+ <h3>🥇 Bảng Giá Vàng Thế giới & Trong nước</h3>
  <div class="gold-updated-note" id="gold-domestic-sync">🕒 Giá vàng SJC, DOJI, PNJ, Ngọc Thẩm: <strong>Đang đồng bộ...</strong></div>
  </div>
  <div class="unit-switch">
@@ -1403,18 +1717,18 @@
  </div>
 </section>
 
-<!-- MỤC 4: THƯ VIỆN KIẾN THỨC & KÊNH VIDEO -->
+<!-- MỤC 5: THƯ VIỆN KIẾN THỨC & KÊNH VIDEO -->
 <section id="kien-thuc">
  <div class="container">
- <h2 class="section-title">4. Thư viện Kiến thức &amp; Video Thực chiến (250+ Bài viết)</h2>
+ <h2 class="section-title">5. Thư viện Kiến thức & Video Thực chiến (250+ Bài viết)</h2>
  <p class="section-sub">Hệ thống hóa từ nền tảng pháp lý đến kỷ luật vận hành danh mục thực tế qua bài viết và video chia sẻ thường xuyên.</p>
  <div class="grid-3">
  <div class="card topic-card">
- <h3>🛡️ Pháp lý &amp; Cơ chế "Kiềng 3 chân"</h3>
+ <h3>🛡️ Pháp lý & Cơ chế "Kiềng 3 chân"</h3>
  <p>Tiền của nhà đầu tư đi đâu? Cách phân biệt quỹ mở UBCKNN cấp phép với các app Fintech vùng xám.</p>
  </div>
  <div class="card topic-card">
- <h3>📊 Bản chất NAV &amp; Biểu phí</h3>
+ <h3>📊 Bản chất NAV & Biểu phí</h3>
  <p>Vì sao quỹ giá NAV 100.000đ không hề đắt hơn quỹ 10.000đ và cách soi biểu phí bán qua từng mốc thời gian.</p>
  </div>
  <div class="card topic-card">
@@ -1422,7 +1736,7 @@
  <p>So sánh ưu nhược điểm thực tế của DCA định kỳ hàng tháng, All-in và phương pháp duy trì tỷ trọng.</p>
  </div>
  <div class="card topic-card">
- <h3>🎯 Nguyên tắc Rút vốn &amp; Khóa lãi</h3>
+ <h3>🎯 Nguyên tắc Rút vốn & Khóa lãi</h3>
  <p>4 tín hiệu rút vốn chuẩn mực và cách thoát bẫy tâm lý "chờ quỹ hồi xanh mới cơ cấu".</p>
  </div>
  <div class="card topic-card">
@@ -1437,7 +1751,7 @@
 
  <div class="media-banner">
  <div class="media-info">
- <span class="media-badge">🎬 Video Short &amp; Video Dài cập nhật thường xuyên</span>
+ <span class="media-badge">🎬 Video Short & Video Dài cập nhật thường xuyên</span>
  <h3>Theo dõi Kênh Video Chia sẻ Kiến thức Tài chính Thực chiến</h3>
  <p>Bên cạnh kho bài viết, hệ thống <strong>video ngắn (Shorts/Reels)</strong> cô đọng dễ hiểu và các <strong>video dài phân tích chuyên sâu</strong> về chứng chỉ quỹ, quản trị rủi ro, tư duy tích sản được cập nhật thường xuyên trên 2 kênh chính thức. Mời mọi người bấm theo dõi để cùng đồng hành!</p>
  </div>
@@ -1449,7 +1763,7 @@
  </div>
 </section>
 
-<!-- MỤC 5: HAI CON ĐƯỜNG ĐỒNG HÀNH -->
+<!-- MỤC 6: HAI CON ĐƯỜNG ĐỒNG HÀNH -->
 <section id="dong-hanh">
  <div class="container">
  <div class="course-box">
@@ -1463,7 +1777,7 @@
  <!-- CỘT TRÁI — CỬA NGÕ LÀM QUEN -->
  <div class="path-card">
  <div>
- <span class="path-tag green">Con đường 1 • Cà phê &amp; Chuyện Tài chính</span>
+ <span class="path-tag green">Con đường 1 • Cà phê & Chuyện Tài chính</span>
  <h3>SEMINAR TÙY TÂM</h3>
  <p class="path-quote">"Không bục giảng, không phí tổ chức, ngồi xuống uống ly cà phê, trò chuyện thẳng thắn về tiền bạc và đầu tư."</p>
  <ul class="path-list">
@@ -1487,7 +1801,7 @@
  <li><strong>Dành cho ai:</strong> Người mới từ con số 0 hoặc người đi làm bận rộn muốn tự chọn quỹ chuẩn, đầu tư kỷ luật để ngủ ngon giấc.</li>
  <li><strong>Nội dung thực hành:</strong> Pháp lý <em>"Kiềng 3 chân"</em> phân biệt quỹ mở UBCKNN với app Fintech vùng xám; đọc vị NAV, danh mục, biểu phí; thực hành 3 cách tích sản và 4 nguyên tắc khóa lãi.</li>
  <li><strong>Quyền lợi trọn đời:</strong> Tham gia không giới hạn các đợt Đồng hành 199 và nhóm Zalo giải đáp cùng Admin.</li>
- <li><strong>Kho tài liệu cập nhật liên tục:</strong> Cẩm nang 20 chuyên đề; 12 Nguyên tắc Tích sản; 250+ bài phân tích chuyên sâu; File Excel so sánh 60+ quỹ mở &amp; Video hướng dẫn.</li>
+ <li><strong>Kho tài liệu cập nhật liên tục:</strong> Cẩm nang 20 chuyên đề; 12 Nguyên tắc Tích sản; 250+ bài phân tích chuyên sâu; File Excel so sánh 60+ quỹ mở & Video hướng dẫn.</li>
  </ul>
  </div>
  <div class="path-fee-box">
@@ -1525,6 +1839,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="history-data.js"></script>
 <script src="funds-data.js"></script>
 <script src="market-data.js"></script>
 <script>
@@ -1946,7 +2261,784 @@
  `Nếu đứng im không mua thêm, quỹ cần hồi <strong>+${recoveryWithoutDip.toFixed(2).replace('.', ',')}%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc thị trường chiết khấu, điểm hòa vốn rút xuống chỉ còn <strong>+${recoveryWithDip.toFixed(2).replace('.', ',')}%</strong>!`;
  }
 
- /* ================= 2. FUNDS DATA & COMPARISON ================= */
+ /* ================= 2. HISTORICAL DCA SIMULATOR (HISTORY-DATA.JS) ================= */
+ const DCA_COLORS = [
+ { hex: '#059669', bg: 'rgba(5, 150, 105, 0.10)', chipCls: 'c0', pickCls: 'picked-0' },
+ { hex: '#d97706', bg: 'rgba(217, 119, 6, 0.10)', chipCls: 'c1', pickCls: 'picked-1' },
+ { hex: '#2563eb', bg: 'rgba(37, 99, 235, 0.10)', chipCls: 'c2', pickCls: 'picked-2' }
+ ];
+
+ const fallbackHistory = {
+ updated_at: 'Dữ liệu mẫu',
+ total_assets: 2,
+ assets: {
+ VESAF: {
+ code: 'VESAF',
+ name: 'Quỹ Đầu tư Cổ phiếu Tiếp cận Thị trường VinaCapital',
+ group: 'Quỹ mở',
+ subType: 'Quỹ cổ phiếu',
+ currency: 'VND',
+ series: [['2023-01-03', 21000], ['2023-06-12', 24500], ['2024-01-10', 27800], ['2024-06-10', 30200], ['2025-01-10', 31450]]
+ },
+ DCDS: {
+ code: 'DCDS',
+ name: 'Quỹ Đầu tư Chứng khoán Năng động DC',
+ group: 'Quỹ mở',
+ subType: 'Quỹ cổ phiếu',
+ currency: 'VND',
+ series: [['2023-01-03', 56000], ['2023-06-12', 64000], ['2024-01-10', 73500], ['2024-06-10', 81000], ['2025-01-10', 84200]]
+ }
+ }
+ };
+
+ const histData = (window.HISTORY_DATA && window.HISTORY_DATA.assets && Object.keys(window.HISTORY_DATA.assets).length > 0)
+ ? window.HISTORY_DATA
+ : fallbackHistory;
+
+ let dcaSelectedCodes = [];
+ let dcaCurrentGroup = 'ALL';
+ let dcaChartInstance = null;
+ let dcaLogOpen = false;
+
+ function parseIsoDate(str) {
+ const [y, m, d] = str.split('-').map(Number);
+ return new Date(y, m - 1, d);
+ }
+
+ function formatIsoDate(dt) {
+ const y = dt.getFullYear();
+ const m = String(dt.getMonth() + 1).padStart(2, '0');
+ const d = String(dt.getDate()).padStart(2, '0');
+ return `${y}-${m}-${d}`;
+ }
+
+ function formatVnDate(str) {
+ if (!str || str.length < 10) return str || '—';
+ const [y, m, d] = str.slice(0, 10).split('-');
+ return `${d}/${m}/${y}`;
+ }
+
+ function initDcaSimulator() {
+ const allKeys = Object.keys(histData.assets);
+ const statusEl = document.getElementById('dca-data-status');
+ if (statusEl) {
+ statusEl.innerText = `Nguồn dữ liệu lịch sử thực tế (${allKeys.length} quỹ mở, ETF, chỉ số & kênh quốc tế) • Cập nhật lúc: ${histData.updated_at}`;
+ }
+
+ const defaultPair = ['VESAF', 'DCDS'].filter(c => histData.assets[c]);
+ dcaSelectedCodes = defaultPair.length >= 2 ? defaultPair : allKeys.slice(0, 2);
+
+ // Xác định ngày mới nhất từ dữ liệu thực tế
+ let maxDate = '2020-01-01';
+ allKeys.forEach(k => {
+ const s = histData.assets[k].series;
+ if (s && s.length > 0) {
+ const lastD = s[s.length - 1][0];
+ if (lastD > maxDate) maxDate = lastD;
+ }
+ });
+ const endInput = document.getElementById('dca-end');
+ if (endInput) endInput.value = maxDate;
+
+ setDcaTimeRange('3y', false);
+ renderDcaSelectedChips();
+ renderDcaAssetPool();
+ runDcaSimulation();
+ }
+
+ function toggleDcaDayField() {
+ const freq = document.getElementById('dca-freq').value;
+ const dayGroup = document.getElementById('dca-day-group');
+ if (dayGroup) {
+ dayGroup.style.opacity = freq === 'weekly' ? '0.45' : '1';
+ document.getElementById('dca-day').disabled = freq === 'weekly';
+ }
+ }
+
+ function setDcaGroup(group, btn) {
+ dcaCurrentGroup = group;
+ document.querySelectorAll('.dca-grp-btn').forEach(b => b.classList.remove('active'));
+ if (btn) btn.classList.add('active');
+ renderDcaAssetPool();
+ }
+
+ function renderDcaSelectedChips() {
+ const bar = document.getElementById('dca-selected-bar');
+ const countEl = document.getElementById('dca-picked-count');
+ if (countEl) countEl.innerText = `Đã chọn ${dcaSelectedCodes.length}/3`;
+ if (!bar) return;
+
+ if (dcaSelectedCodes.length === 0) {
+ bar.innerHTML = `<span style="font-size:0.84rem; color:var(--muted);">Hãy bấm chọn 1 đến 3 quỹ/kênh bên dưới để chạy giả lập...</span>`;
+ return;
+ }
+
+ bar.innerHTML = dcaSelectedCodes.map((code, idx) => {
+ const cls = DCA_COLORS[idx] ? DCA_COLORS[idx].chipCls : 'c0';
+ return `
+ <span class="dca-chip ${cls}">
+ ${code}
+ <button type="button" title="Bỏ chọn ${code}" onclick="toggleDcaAsset('${code}')">×</button>
+ </span>
+ `;
+ }).join('');
+ }
+
+ function renderDcaAssetPool() {
+ const pool = document.getElementById('dca-pool-grid');
+ if (!pool) return;
+ const kw = (document.getElementById('dca-search').value || '').trim().toLowerCase();
+ const maxReached = dcaSelectedCodes.length >= 3;
+
+ const list = Object.values(histData.assets).filter(item => {
+ const matchGrp = dcaCurrentGroup === 'ALL' || item.group === dcaCurrentGroup;
+ const matchKw = !kw ||
+ item.code.toLowerCase().includes(kw) ||
+ (item.name && item.name.toLowerCase().includes(kw)) ||
+ (item.group && item.group.toLowerCase().includes(kw));
+ return matchGrp && matchKw;
+ });
+
+ // Ưu tiên hiển thị các mã đang chọn lên đầu
+ list.sort((a, b) => {
+ const ia = dcaSelectedCodes.indexOf(a.code);
+ const ib = dcaSelectedCodes.indexOf(b.code);
+ if (ia !== -1 && ib !== -1) return ia - ib;
+ if (ia !== -1) return -1;
+ if (ib !== -1) return 1;
+ return a.code.localeCompare(b.code);
+ });
+
+ pool.innerHTML = list.map(item => {
+ const selIdx = dcaSelectedCodes.indexOf(item.code);
+ const isPicked = selIdx !== -1;
+ const pickClass = isPicked ? DCA_COLORS[selIdx].pickCls : '';
+ const disabledAttr = (!isPicked && maxReached) ? 'disabled' : '';
+ const firstDate = item.series && item.series.length ? formatVnDate(item.series[0][0]) : '';
+ return `
+ <button type="button" class="dca-asset-btn ${pickClass}" ${disabledAttr} onclick="toggleDcaAsset('${item.code}')">
+ <div class="dca-asset-top">
+ <span>${item.code}</span>
+ <span style="font-size:0.72rem; font-weight:600; color:var(--muted);">${item.group}</span>
+ </div>
+ <div class="dca-asset-sub">${item.name || item.subType} • Từ ${firstDate}</div>
+ </button>
+ `;
+ }).join('');
+ }
+
+ function toggleDcaAsset(code) {
+ const idx = dcaSelectedCodes.indexOf(code);
+ if (idx !== -1) {
+ dcaSelectedCodes.splice(idx, 1);
+ } else {
+ if (dcaSelectedCodes.length >= 3) return;
+ dcaSelectedCodes.push(code);
+ }
+ renderDcaSelectedChips();
+ renderDcaAssetPool();
+ runDcaSimulation();
+ }
+
+ function setDcaPreset(codes) {
+ const valid = codes.filter(c => histData.assets[c]);
+ if (valid.length > 0) {
+ dcaSelectedCodes = valid.slice(0, 3);
+ renderDcaSelectedChips();
+ renderDcaAssetPool();
+ runDcaSimulation();
+ }
+ }
+
+ function setDcaTimeRange(mode, shouldRun = true) {
+ const endVal = document.getElementById('dca-end').value;
+ const endDt = endVal ? parseIsoDate(endVal) : new Date();
+ let startDt = new Date(endDt.getTime());
+
+ if (mode === '1y') {
+ startDt.setFullYear(startDt.getFullYear() - 1);
+ } else if (mode === '3y') {
+ startDt.setFullYear(startDt.getFullYear() - 3);
+ } else if (mode === '5y') {
+ startDt.setFullYear(startDt.getFullYear() - 5);
+ } else if (mode === 'covid') {
+ startDt = new Date(2020, 3, 1); // 01/04/2020
+ } else if (mode === 'peak2022') {
+ startDt = new Date(2022, 0, 4); // 04/01/2022
+ } else if (mode === 'max') {
+ let earliest = '2099-12-31';
+ const targets = dcaSelectedCodes.length > 0 ? dcaSelectedCodes : Object.keys(histData.assets);
+ targets.forEach(c => {
+ const s = histData.assets[c] && histData.assets[c].series;
+ if (s && s.length > 0 && s[0][0] < earliest) earliest = s[0][0];
+ });
+ startDt = earliest !== '2099-12-31' ? parseIsoDate(earliest) : new Date(2018, 0, 1);
+ }
+
+ document.getElementById('dca-start').value = formatIsoDate(startDt);
+ if (shouldRun) runDcaSimulation();
+ }
+
+ // Tìm phiên giao dịch đầu tiên có ngày >= targetDateStr
+ function findNextTradingPoint(series, targetDateStr, maxDateStr) {
+ let lo = 0, hi = series.length - 1, ans = -1;
+ while (lo <= hi) {
+ const mid = (lo + hi) >> 1;
+ if (series[mid][0] >= targetDateStr) {
+ ans = mid;
+ hi = mid - 1;
+ } else {
+ lo = mid + 1;
+ }
+ }
+ if (ans !== -1 && series[ans][0] <= maxDateStr) {
+ return series[ans];
+ }
+ return null;
+ }
+
+ // Tìm phiên giao dịch gần nhất có ngày <= targetDateStr
+ function findPrevTradingPoint(series, targetDateStr) {
+ let lo = 0, hi = series.length - 1, ans = -1;
+ while (lo <= hi) {
+ const mid = (lo + hi) >> 1;
+ if (series[mid][0] <= targetDateStr) {
+ ans = mid;
+ lo = mid + 1;
+ } else {
+ hi = mid - 1;
+ }
+ }
+ return ans !== -1 ? series[ans] : null;
+ }
+
+ // Tính XIRR (%/năm) bằng phương pháp chia đôi đảm bảo hội tụ tuyệt đối
+ function calculateXIRR(cashflows) {
+ if (!cashflows || cashflows.length < 2) return null;
+ const t0 = cashflows[0].date.getTime();
+ const tEnd = cashflows[cashflows.length - 1].date.getTime();
+ const totalDays = (tEnd - t0) / 86400000;
+ if (totalDays < 30) return null;
+
+ function npv(rate) {
+ if (rate <= -0.9999) return Infinity;
+ let sum = 0;
+ for (let i = 0; i < cashflows.length; i++) {
+ const yrs = (cashflows[i].date.getTime() - t0) / (365.25 * 86400000);
+ sum += cashflows[i].amount / Math.pow(1 + rate, yrs);
+ }
+ return sum;
+ }
+
+ let low = -0.95;
+ let high = 10.0;
+ let fLow = npv(low);
+ let fHigh = npv(high);
+ if (isNaN(fLow) || isNaN(fHigh) || fLow * fHigh > 0) return null;
+
+ for (let iter = 0; iter < 65; iter++) {
+ const mid = (low + high) / 2;
+ const fMid = npv(mid);
+ if (Math.abs(fMid) < 1e-4) return mid * 100;
+ if (fLow * fMid <= 0) {
+ high = mid;
+ fHigh = fMid;
+ } else {
+ low = mid;
+ fLow = fMid;
+ }
+ }
+ return ((low + high) / 2) * 100;
+ }
+
+ function generateScheduleDates(startStr, endStr, freq, dayOfMonth) {
+ const dates = [];
+ const startDt = parseIsoDate(startStr);
+ const endDt = parseIsoDate(endStr);
+ if (startDt > endDt) return dates;
+
+ if (freq === 'weekly') {
+ let cur = new Date(startDt.getTime());
+ while (cur <= endDt) {
+ dates.push(formatIsoDate(cur));
+ cur.setDate(cur.getDate() + 7);
+ }
+ return dates;
+ }
+
+ const stepMonths = freq === 'quarterly' ? 3 : 1;
+ let y = startDt.getFullYear();
+ let m = startDt.getMonth();
+
+ while (true) {
+ const maxDayInMonth = new Date(y, m + 1, 0).getDate();
+ const d = Math.min(dayOfMonth, maxDayInMonth);
+ const candidate = new Date(y, m, d);
+ if (candidate > endDt) break;
+ if (candidate >= startDt) {
+ dates.push(formatIsoDate(candidate));
+ }
+ m += stepMonths;
+ if (m >= 12) {
+ y += Math.floor(m / 12);
+ m = m % 12;
+ }
+ }
+ return dates;
+ }
+
+ function computeAssetDca(asset, simStartStr, simEndStr, initialAmt, periodicAmt, freq, dayOfMonth) {
+ const series = asset.series || [];
+ if (series.length === 0) return null;
+
+ const effectiveStart = simStartStr > series[0][0] ? simStartStr : series[0][0];
+ const lastAvailPoint = findPrevTradingPoint(series, simEndStr);
+ if (!lastAvailPoint || effectiveStart > lastAvailPoint[0]) return null;
+
+ const effectiveEnd = lastAvailPoint[0];
+ const finalPrice = lastAvailPoint[1];
+
+ const transactions = [];
+ const cashflows = [];
+ let totalUnits = 0;
+ let totalInvested = 0;
+
+ // 1. Vốn ban đầu (nếu có)
+ if (initialAmt > 0) {
+ const initPt = findNextTradingPoint(series, effectiveStart, effectiveEnd);
+ if (initPt) {
+ const units = initialAmt / initPt[1];
+ totalUnits += units;
+ totalInvested += initialAmt;
+ transactions.push({
+ scheduledDate: effectiveStart,
+ execDate: initPt[0],
+ price: initPt[1],
+ amount: initialAmt,
+ unitsBought: units,
+ totalUnits: totalUnits,
+ totalInvested: totalInvested,
+ marketValue: totalUnits * initPt[1]
+ });
+ cashflows.push({ date: parseIsoDate(initPt[0]), amount: -initialAmt });
+ }
+ }
+
+ // 2. Các kỳ nạp định kỳ
+ if (periodicAmt > 0) {
+ const schedule = generateScheduleDates(effectiveStart, effectiveEnd, freq, dayOfMonth);
+ schedule.forEach(schedDate => {
+ const pt = findNextTradingPoint(series, schedDate, effectiveEnd);
+ if (pt) {
+ const units = periodicAmt / pt[1];
+ totalUnits += units;
+ totalInvested += periodicAmt;
+ transactions.push({
+ scheduledDate: schedDate,
+ execDate: pt[0],
+ price: pt[1],
+ amount: periodicAmt,
+ unitsBought: units,
+ totalUnits: totalUnits,
+ totalInvested: totalInvested,
+ marketValue: totalUnits * pt[1]
+ });
+ cashflows.push({ date: parseIsoDate(pt[0]), amount: -periodicAmt });
+ }
+ });
+ }
+
+ if (totalInvested <= 0 || transactions.length === 0) return null;
+
+ // 3. Tính Max Drawdown trên toàn bộ chuỗi phiên giao dịch từ lần mua đầu đến effectiveEnd
+ const firstExecDate = transactions[0].execDate;
+ let txPtr = 0;
+ let runningUnits = 0;
+ let peakVal = 0;
+ let maxDrawdown = 0;
+
+ for (let i = 0; i < series.length; i++) {
+ const [dStr, closePrice] = series[i];
+ if (dStr < firstExecDate) continue;
+ if (dStr > effectiveEnd) break;
+
+ while (txPtr < transactions.length && transactions[txPtr].execDate <= dStr) {
+ runningUnits = transactions[txPtr].totalUnits;
+ txPtr++;
+ }
+
+ const curVal = runningUnits * closePrice;
+ if (curVal > peakVal) peakVal = curVal;
+ if (peakVal > 0) {
+ const dd = ((curVal - peakVal) / peakVal) * 100;
+ if (dd < maxDrawdown) maxDrawdown = dd;
+ }
+ }
+
+ const finalValue = totalUnits * finalPrice;
+ const netProfit = finalValue - totalInvested;
+ const roiPct = (netProfit / totalInvested) * 100;
+
+ cashflows.push({ date: parseIsoDate(effectiveEnd), amount: finalValue });
+ const xirrPct = calculateXIRR(cashflows);
+
+ return {
+ asset,
+ firstExecDate,
+ effectiveEnd,
+ periodsCount: transactions.length,
+ totalInvested,
+ finalValue,
+ netProfit,
+ roiPct,
+ xirrPct,
+ maxDrawdown,
+ totalUnits,
+ finalPrice,
+ transactions
+ };
+ }
+
+ function runDcaSimulation() {
+ const summaryWrap = document.getElementById('dca-summary-wrap');
+ const logWrap = document.getElementById('dca-log-wrap');
+
+ if (dcaSelectedCodes.length === 0) {
+ summaryWrap.innerHTML = `<div class="result-note">Vui lòng chọn ít nhất 1 đến 3 quỹ hoặc kênh đầu tư ở <strong>Bước 1</strong> để xem kết quả đối chiếu.</div>`;
+ logWrap.innerHTML = '';
+ if (dcaChartInstance) {
+ dcaChartInstance.destroy();
+ dcaChartInstance = null;
+ }
+ return;
+ }
+
+ const initialAmt = Math.max(0, parseFloat(document.getElementById('dca-initial').value) || 0);
+ const periodicAmt = Math.max(0, parseFloat(document.getElementById('dca-periodic').value) || 0);
+ const freq = document.getElementById('dca-freq').value;
+ const dayOfMonth = Math.min(Math.max(parseInt(document.getElementById('dca-day').value, 10) || 10, 1), 28);
+ let startStr = document.getElementById('dca-start').value;
+ const endStr = document.getElementById('dca-end').value;
+ const syncStart = document.getElementById('dca-sync-start').checked;
+
+ if (!startStr || !endStr || startStr >= endStr) {
+ summaryWrap.innerHTML = `<div class="result-note">Vui lòng chọn ngày bắt đầu nhỏ hơn ngày kết thúc.</div>`;
+ return;
+ }
+
+ if (syncStart && dcaSelectedCodes.length > 1) {
+ let commonStart = startStr;
+ dcaSelectedCodes.forEach(code => {
+ const a = histData.assets[code];
+ if (a && a.series && a.series.length > 0 && a.series[0][0] > commonStart) {
+ commonStart = a.series[0][0];
+ }
+ });
+ startStr = commonStart;
+ }
+
+ const results = dcaSelectedCodes
+ .map((code, idx) => {
+ const asset = histData.assets[code];
+ if (!asset) return null;
+ const res = computeAssetDca(asset, startStr, endStr, initialAmt, periodicAmt, freq, dayOfMonth);
+ if (res) res.colorInfo = DCA_COLORS[idx] || DCA_COLORS[0];
+ return res;
+ })
+ .filter(Boolean);
+
+ if (results.length === 0) {
+ summaryWrap.innerHTML = `<div class="result-note">Không có đủ dữ liệu giao dịch trong khoảng thời gian đã chọn. Bạn hãy thử mở rộng khoảng ngày hoặc bấm nút <strong>Tối đa</strong>.</div>`;
+ return;
+ }
+
+ renderDcaTable(results, startStr);
+ renderDcaChart(results, startStr, endStr);
+ renderDcaLog(results);
+ }
+
+ function renderDcaTable(results, appliedStartStr) {
+ const wrap = document.getElementById('dca-summary-wrap');
+
+ let bestFinal = -Infinity, bestCodeFinal = null;
+ let bestXirr = -Infinity, bestCodeXirr = null;
+ let bestDd = -Infinity, bestCodeDd = null; // maxDrawdown is <= 0, so closest to 0 is safest
+
+ results.forEach(r => {
+ if (r.finalValue > bestFinal) { bestFinal = r.finalValue; bestCodeFinal = r.asset.code; }
+ if (r.xirrPct !== null && r.xirrPct > bestXirr) { bestXirr = r.xirrPct; bestCodeXirr = r.asset.code; }
+ if (r.maxDrawdown > bestDd) { bestDd = r.maxDrawdown; bestCodeDd = r.asset.code; }
+ });
+
+ const headers = results.map(r => `
+ <th>
+ <span class="dca-dot" style="background:${r.colorInfo.hex};"></span>
+ <strong style="font-size:1rem;">${r.asset.code}</strong>
+ <span class="sub-note">${r.asset.group}</span>
+ </th>
+ `).join('');
+
+ wrap.innerHTML = `
+ <div style="font-size:0.86rem; color:var(--slate); margin-bottom:10px;">
+ 📅 Giai đoạn đối chiếu áp dụng: <strong>${formatVnDate(appliedStartStr)}</strong> → <strong>${formatVnDate(results[0].effectiveEnd)}</strong>
+ </div>
+ <div class="compare-table-wrap" style="border-color:var(--border);">
+ <table class="compare-table">
+ <thead>
+ <tr>
+ <th style="background:#f8fafc; width:215px;">Chỉ số đối chiếu</th>
+ ${headers}
+ </tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td class="metric-label">Tên quỹ / Kênh đầu tư</td>
+ ${results.map(r => `<td style="font-size:0.84rem; color:#475569;">${r.asset.name}</td>`).join('')}
+ </tr>
+ <tr>
+ <td class="metric-label">Số kỳ giải ngân thực tế</td>
+ ${results.map(r => `<td><strong>${r.periodsCount} kỳ</strong> <span class="sub-note">(${formatVnDate(r.firstExecDate)} – ${formatVnDate(r.effectiveEnd)})</span></td>`).join('')}
+ </tr>
+ <tr>
+ <td class="metric-label">Tổng vốn gốc tự bỏ ra</td>
+ ${results.map(r => `<td><strong>${fmt(r.totalInvested)}</strong></td>`).join('')}
+ </tr>
+ <tr>
+ <td class="metric-label">Giá trị tài sản cuối kỳ</td>
+ ${results.map(r => {
+ const badge = (results.length > 1 && r.asset.code === bestCodeFinal) ? '<span class="best-badge">Cao nhất</span>' : '';
+ return `<td><strong style="font-size:1.05rem; color:${r.colorInfo.hex};">${fmt(r.finalValue)}</strong>${badge}</td>`;
+ }).join('')}
+ </tr>
+ <tr>
+ <td class="metric-label">Lãi / Lỗ ròng tích lũy</td>
+ ${results.map(r => {
+ const cls = r.netProfit >= 0 ? 'pos' : 'neg';
+ const sign = r.netProfit >= 0 ? '+' : '';
+ return `<td><span class="${cls}">${sign}${fmt(r.netProfit)} (${sign}${r.roiPct.toFixed(2).replace('.', ',')}%)</span></td>`;
+ }).join('')}
+ </tr>
+ <tr>
+ <td class="metric-label">Lãi suất thực tế XIRR (%/năm)</td>
+ ${results.map(r => {
+ if (r.xirrPct === null) return `<td><span style="color:#94a3b8;">N/A (< 1 tháng)</span></td>`;
+ const cls = r.xirrPct >= 0 ? 'pos' : 'neg';
+ const sign = r.xirrPct >= 0 ? '+' : '';
+ const badge = (results.length > 1 && r.asset.code === bestCodeXirr) ? '<span class="best-badge">Hiệu quả nhất</span>' : '';
+ return `<td><span class="${cls}">${sign}${r.xirrPct.toFixed(2).replace('.', ',')}%/năm</span>${badge}</td>`;
+ }).join('')}
+ </tr>
+ <tr>
+ <td class="metric-label">Sụt giảm sâu nhất (Max Drawdown)</td>
+ ${results.map(r => {
+ const badge = (results.length > 1 && r.asset.code === bestCodeDd) ? '<span class="best-badge">Êm nhất</span>' : '';
+ return `<td><span class="neg">${r.maxDrawdown.toFixed(2).replace('.', ',')}%</span>${badge}</td>`;
+ }).join('')}
+ </tr>
+ </tbody>
+ </table>
+ </div>
+ `;
+ }
+
+ function renderDcaChart(results, startStr, endStr) {
+ if (typeof Chart === 'undefined') return;
+ const canvas = document.getElementById('dcaHistoryChart');
+ if (!canvas) return;
+ const ctx = canvas.getContext('2d');
+
+ // Gom toàn bộ mốc ngày giao dịch & ngày khớp lệnh trong khoảng mô phỏng
+ const dateSet = new Set();
+ results.forEach(r => {
+ r.transactions.forEach(t => dateSet.add(t.execDate));
+ r.asset.series.forEach(pt => {
+ if (pt[0] >= r.firstExecDate && pt[0] <= r.effectiveEnd) {
+ dateSet.add(pt[0]);
+ }
+ });
+ });
+
+ let allDates = Array.from(dateSet).sort();
+ // Giảm mật độ điểm nếu chuỗi quá dài (>140 điểm) để biểu đồ mượt trên mọi thiết bị
+ if (allDates.length > 140) {
+ const step = Math.ceil(allDates.length / 130);
+ const sampled = [];
+ for (let i = 0; i < allDates.length; i += step) {
+ sampled.push(allDates[i]);
+ }
+ if (sampled[sampled.length - 1] !== allDates[allDates.length - 1]) {
+ sampled.push(allDates[allDates.length - 1]);
+ }
+ allDates = sampled;
+ }
+
+ const labels = allDates.map(d => formatVnDate(d));
+ const datasets = results.map(r => {
+ const values = allDates.map(d => {
+ if (d < r.firstExecDate) return 0;
+ // Tìm tổng số đơn vị nắm giữ tại ngày d
+ let units = 0;
+ for (let i = 0; i < r.transactions.length; i++) {
+ if (r.transactions[i].execDate <= d) {
+ units = r.transactions[i].totalUnits;
+ } else {
+ break;
+ }
+ }
+ const pt = findPrevTradingPoint(r.asset.series, d);
+ return pt ? Math.round(units * pt[1]) : 0;
+ });
+
+ return {
+ label: r.asset.code,
+ data: values,
+ borderColor: r.colorInfo.hex,
+ backgroundColor: r.colorInfo.bg,
+ borderWidth: 2.4,
+ fill: results.length === 1,
+ tension: 0.18,
+ pointRadius: allDates.length <= 36 ? 3 : 0,
+ pointHoverRadius: 5
+ };
+ });
+
+ // Đường vốn gốc đã nạp (lấy theo kênh đầu tiên)
+ const baseTx = results[0].transactions;
+ const principalData = allDates.map(d => {
+ let inv = 0;
+ for (let i = 0; i < baseTx.length; i++) {
+ if (baseTx[i].execDate <= d) {
+ inv = baseTx[i].totalInvested;
+ } else {
+ break;
+ }
+ }
+ return Math.round(inv);
+ });
+
+ datasets.push({
+ label: 'Tổng vốn gốc đã nạp',
+ data: principalData,
+ borderColor: '#64748b',
+ backgroundColor: 'transparent',
+ borderWidth: 1.8,
+ borderDash: [5, 4],
+ fill: false,
+ tension: 0.1,
+ pointRadius: 0,
+ pointHoverRadius: 4
+ });
+
+ if (dcaChartInstance) {
+ dcaChartInstance.destroy();
+ }
+
+ dcaChartInstance = new Chart(ctx, {
+ type: 'line',
+ data: { labels, datasets },
+ options: {
+ responsive: true,
+ maintainAspectRatio: false,
+ interaction: { mode: 'index', intersect: false },
+ plugins: {
+ legend: {
+ position: 'top',
+ labels: {
+ font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+ usePointStyle: true,
+ padding: 14
+ }
+ },
+ tooltip: {
+ backgroundColor: '#0f172a',
+ titleFont: { family: "'Be Vietnam Pro', sans-serif", size: 13 },
+ bodyFont: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+ padding: 12,
+ callbacks: {
+ label: function(context) {
+ return ' ' + context.dataset.label + ': ' + fmt(context.parsed.y);
+ }
+ }
+ }
+ },
+ scales: {
+ x: {
+ grid: { display: false },
+ ticks: {
+ maxTicksLimit: 8,
+ font: { family: "'Be Vietnam Pro', sans-serif", size: 11 }
+ }
+ },
+ y: {
+ beginAtZero: true,
+ grid: { color: '#f1f5f9' },
+ ticks: {
+ font: { family: "'Be Vietnam Pro', sans-serif", size: 11 },
+ callback: function(value) { return fmtShort(value); }
+ }
+ }
+ }
+ }
+ });
+ }
+
+ function renderDcaLog(results) {
+ const logWrap = document.getElementById('dca-log-wrap');
+ if (!logWrap) return;
+
+ const primary = results[0];
+ const rowsHtml = primary.transactions.slice().reverse().map((tx, idx) => {
+ const periodNum = primary.transactions.length - idx;
+ const otherCols = results.slice(1).map(r => {
+ const matchTx = r.transactions.find(t => t.scheduledDate === tx.scheduledDate);
+ if (!matchTx) return `<td>—</td>`;
+ return `<td>${Number(matchTx.price).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} <span class="sub-note">(${matchTx.unitsBought.toFixed(2)} đv)</span></td>`;
+ }).join('');
+
+ return `
+ <tr>
+ <td><strong>Kỳ ${periodNum}</strong></td>
+ <td>${formatVnDate(tx.execDate)}</td>
+ <td>${fmt(tx.amount)}</td>
+ <td>${Number(tx.price).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} <span class="sub-note">(${tx.unitsBought.toFixed(2)} đv)</span></td>
+ ${otherCols}
+ <td><strong>${fmt(tx.marketValue)}</strong></td>
+ </tr>
+ `;
+ }).join('');
+
+ const extraHeaders = results.slice(1).map(r => `<th>Giá khớp ${r.asset.code}</th>`).join('');
+
+ logWrap.innerHTML = `
+ <div class="table-wrap" style="max-height:360px; border:1px solid var(--border); border-radius:10px;">
+ <table style="min-width:600px;">
+ <thead>
+ <tr>
+ <th>Kỳ</th>
+ <th>Ngày khớp</th>
+ <th>Số tiền nạp</th>
+ <th>Giá khớp ${primary.asset.code}</th>
+ ${extraHeaders}
+ <th>Giá trị ${primary.asset.code} sau kỳ</th>
+ </tr>
+ </thead>
+ <tbody>${rowsHtml}</tbody>
+ </table>
+ </div>
+ `;
+ }
+
+ function toggleDcaLog() {
+ dcaLogOpen = !dcaLogOpen;
+ const wrap = document.getElementById('dca-log-wrap');
+ const btn = document.getElementById('btn-toggle-dca-log');
+ wrap.classList.toggle('open', dcaLogOpen);
+ btn.innerText = dcaLogOpen
+ ? '📋 Thu gọn nhật ký từng kỳ giải ngân ↑'
+ : '📋 Xem chi tiết nhật ký từng kỳ giải ngân ↓';
+ }
+
+ /* ================= 3. FUNDS DATA & COMPARISON ================= */
  const fallbackFunds = [
  { code: 'VESAF', name: 'Quỹ Đầu tư Cổ phiếu Tiếp cận Thị trường VinaCapital', company: 'VinaCapital', type: 'Cổ phiếu', nav: 31450, m6: 9.2, y1: 18.4, y3: 52.1, inception: 214.5 },
  { code: 'DCDS', name: 'Quỹ Đầu tư Chứng khoán Năng động DC', company: 'Dragon Capital', type: 'Cổ phiếu', nav: 84200, m6: 10.5, y1: 21.2, y3: 48.6, inception: 742.0 },
@@ -2223,7 +3315,7 @@
  }).join('');
  }
 
- /* ================= 3. GOLD & MACRO MARKET BOARD ================= */
+ /* ================= 4. GOLD & MACRO MARKET BOARD ================= */
  let goldUnit = 'luong';
 
  const marketState = {
@@ -2450,6 +3542,7 @@
  calcGoal();
  calcCompareChannels();
  calcDip();
+ initDcaSimulator();
  updateFilterCounts();
  renderComparison();
  renderFunds();
