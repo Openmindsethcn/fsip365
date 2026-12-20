@@ -29,64 +29,6 @@
  <meta name="twitter:description" content="Tra cứu dữ liệu NAV quỹ mở, so sánh hiệu suất trực tiếp và mô phỏng tích sản SIP/DCA minh bạch." />
  <meta name="twitter:image" content="https://fsip365.com/og-preview.png" />
 
- 
- <!-- Structured Data SEO: WebApplication & FAQPage -->
- <script type="application/ld+json">
- {
-   "@context": "https://schema.org",
-   "@graph": [
-     {
-       "@type": "WebApplication",
-       "name": "FSIP365 — Dữ liệu Quỹ mở & Công cụ Tích sản Minh bạch",
-       "url": "https://fsip365.com/",
-       "applicationCategory": "FinanceApplication",
-       "operatingSystem": "Web",
-       "description": "Nền tảng tra cứu dữ liệu NAV hơn 60 quỹ mở, bộ 4 công cụ giả lập tích sản SIP/DCA, backtest dữ liệu lịch sử thực tế so sánh quỹ mở - ETF - chỉ số và bảng giá vàng minh bạch từ Open Mindset.",
-       "inLanguage": "vi",
-       "offers": {
-         "@type": "Offer",
-         "price": "0",
-         "priceCurrency": "VND"
-       },
-       "publisher": {
-         "@type": "Organization",
-         "name": "Open Mindset — Hiểu Chính Nó",
-         "url": "https://fsip365.com/"
-       }
-     },
-     {
-       "@type": "FAQPage",
-       "mainEntity": [
-         {
-           "@type": "Question",
-           "name": "Quỹ mở tại Việt Nam có an toàn và hợp pháp không?",
-           "acceptedAnswer": {
-             "@type": "Answer",
-             "text": "Quỹ mở được Ủy ban Chứng khoán Nhà nước (UBCKNN) cấp phép và vận hành theo cơ chế Kiềng 3 chân độc lập gồm Công ty Quản lý Quỹ, Ngân hàng Giám sát lưu ký tài sản và Trung tâm Lưu ký Chứng khoán (VSDC)."
-           }
-         },
-         {
-           "@type": "Question",
-           "name": "Tích sản định kỳ (DCA) quỹ mở khác gì so với đầu tư 1 cục (All-in)?",
-           "acceptedAnswer": {
-             "@type": "Answer",
-             "text": "DCA giúp phân bổ vốn đều đặn qua các chu kỳ thị trường, giảm áp lực chọn đúng đáy, hạ giá vốn bình quân khi thị trường điều chỉnh và giảm độ sâu sụt giảm tâm lý (Max Drawdown) so với giải ngân toàn bộ 1 lần."
-           }
-         },
-         {
-           "@type": "Question",
-           "name": "Biểu phí bán và thuế khi rút tiền quỹ mở được tính như thế nào?",
-           "acceptedAnswer": {
-             "@type": "Answer",
-             "text": "Phần lớn các quỹ mở cổ phiếu áp dụng phí bán bậc thang giảm dần theo thời gian nắm giữ của từng lô mua (thường miễn phí 0% sau 18-24 tháng) và thuế thu nhập cá nhân 0,1% trên giá trị bán."
-           }
-         }
-       ]
-     }
-   ]
- }
- </script>
-
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
  <style>
@@ -1464,16 +1406,13 @@
  .macro-grid { grid-template-columns: repeat(2, 1fr); }
  .dca-layout { grid-template-columns: minmax(0, 1fr); }
  }
- @media (max-width: 1024px) {
+ @media (max-width: 768px) {
+ .calc-grid, .grid-3, .commitments, .paths-grid { grid-template-columns: 1fr; }
  .nav-links { display: none; }
  .mobile-nav-wrap { display: block; }
  .nav { height: 56px; }
  .nav .btn { padding: 7px 13px; font-size: 0.84rem; }
- section { scroll-margin-top: 112px; }
- }
- @media (max-width: 768px) {
- .calc-grid, .grid-3, .commitments, .paths-grid { grid-template-columns: 1fr; }
- section { padding: 20px 0; }
+ section { scroll-margin-top: 112px; padding: 20px 0; }
  .section-frame { padding: 20px 14px; border-radius: 14px; }
  .hero { padding: 40px 0 32px; }
  .hero h1 { font-size: 1.7rem; }
@@ -1749,231 +1688,6 @@
  @media (max-width: 560px) {
  .macro-grid { grid-template-columns: 1fr; }
  }
-
- /* Watchlist Star Button */
- .btn-star {
- background: none;
- border: none;
- cursor: pointer;
- font-size: 1.15rem;
- line-height: 1;
- color: #94a3b8;
- padding: 2px 4px;
- transition: transform 0.15s, color 0.15s;
- vertical-align: middle;
- }
- .btn-star:hover { color: #f59e0b; transform: scale(1.15); }
- .btn-star.starred { color: #f59e0b; }
- tr.watchlist-row td { background: #fefce8; }
- .watchlist-pill-btn {
- border-color: #fcd34d;
- background: #fffbeb;
- color: #92400e;
- }
- .watchlist-pill-btn.active {
- background: #d97706 !important;
- color: #ffffff !important;
- border-color: #d97706 !important;
- }
-
- /* Knowledge Card Clickable & Modal */
- .topic-card.clickable-topic {
- cursor: pointer;
- position: relative;
- display: flex;
- flex-direction: column;
- justify-content: space-between;
- }
- .topic-read-more {
- display: inline-flex;
- align-items: center;
- gap: 4px;
- margin-top: 12px;
- font-size: 0.82rem;
- font-weight: 700;
- color: #4f46e5;
- }
- .topic-card.clickable-topic:hover .topic-read-more {
- text-decoration: underline;
- }
- .fsip-modal-backdrop {
- position: fixed;
- inset: 0;
- background: rgba(15, 23, 42, 0.65);
- backdrop-filter: blur(4px);
- z-index: 1000;
- display: none;
- align-items: center;
- justify-content: center;
- padding: 16px;
- }
- .fsip-modal-backdrop.open {
- display: flex;
- }
- .fsip-modal-box {
- background: #ffffff;
- border-radius: 16px;
- max-width: 640px;
- width: 100%;
- max-height: 88vh;
- overflow-y: auto;
- padding: 28px;
- box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
- border-top: 5px solid #4f46e5;
- position: relative;
- animation: modalPop 0.18s ease-out;
- }
- @keyframes modalPop {
- from { opacity: 0; transform: translateY(10px) scale(0.98); }
- to { opacity: 1; transform: translateY(0) scale(1); }
- }
- .fsip-modal-close {
- position: absolute;
- top: 16px;
- right: 16px;
- width: 32px;
- height: 32px;
- border-radius: 50%;
- border: 1px solid var(--border);
- background: #f8fafc;
- color: var(--slate);
- font-size: 1.1rem;
- font-weight: 700;
- cursor: pointer;
- display: flex;
- align-items: center;
- justify-content: center;
- }
- .fsip-modal-close:hover { background: #e2e8f0; color: var(--navy); }
- .modal-tag {
- display: inline-block;
- background: #e0e7ff;
- color: #3730a3;
- font-size: 0.76rem;
- font-weight: 700;
- padding: 4px 10px;
- border-radius: 999px;
- margin-bottom: 10px;
- }
- .modal-title {
- font-size: 1.32rem;
- color: var(--navy);
- margin-bottom: 14px;
- padding-right: 32px;
- line-height: 1.35;
- }
- .modal-body-content {
- font-size: 0.94rem;
- color: var(--slate);
- line-height: 1.65;
- }
- .modal-body-content p { margin-bottom: 12px; }
- .modal-example-box {
- background: #f8fafc;
- border: 1px solid #cbd5e1;
- border-left: 4px solid #059669;
- border-radius: 10px;
- padding: 14px 16px;
- margin: 14px 0;
- font-size: 0.9rem;
- }
- .modal-example-box strong { color: #065f46; }
- .modal-footer-cta {
- margin-top: 20px;
- padding-top: 16px;
- border-top: 1px solid var(--border);
- display: flex;
- justify-content: space-between;
- align-items: center;
- flex-wrap: wrap;
- gap: 10px;
- }
-
- /* Portfolio Weight Warning Banner */
- .dca-weight-warn {
- background: #fef2f2;
- border: 1px solid #fecaca;
- border-left: 4px solid #dc2626;
- color: #991b1b;
- font-size: 0.84rem;
- padding: 9px 13px;
- border-radius: 8px;
- margin-bottom: 12px;
- display: flex;
- justify-content: space-between;
- align-items: center;
- flex-wrap: wrap;
- gap: 8px;
- }
-
- /* Dip NAV Example Box */
- .dip-nav-demo {
- margin-top: 12px;
- background: #ffffff;
- border: 1px solid #cbd5e1;
- border-radius: 9px;
- padding: 12px 14px;
- font-size: 0.84rem;
- color: var(--slate);
- }
- .dip-nav-demo-title {
- font-weight: 700;
- color: var(--navy);
- margin-bottom: 6px;
- display: flex;
- align-items: center;
- gap: 5px;
- }
- .dip-nav-grid {
- display: grid;
- grid-template-columns: repeat(3, 1fr);
- gap: 8px;
- margin-top: 6px;
- }
- .dip-nav-cell {
- background: #f8fafc;
- border: 1px solid #e2e8f0;
- border-radius: 7px;
- padding: 7px 9px;
- }
- .dip-nav-cell span {
- display: block;
- font-size: 0.74rem;
- color: var(--muted);
- }
- .dip-nav-cell strong {
- font-size: 0.9rem;
- color: var(--navy);
- }
-
- /* Footer Visitor Counter */
- .footer-bottom-row {
- display: flex;
- justify-content: space-between;
- align-items: center;
- flex-wrap: wrap;
- gap: 12px;
- margin-top: 12px;
- padding-top: 12px;
- border-top: 1px dashed var(--border);
- }
- .visitor-badge {
- display: inline-flex;
- align-items: center;
- gap: 8px;
- background: #ffffff;
- border: 1px solid var(--border);
- border-radius: 999px;
- padding: 5px 13px;
- font-size: 0.8rem;
- color: var(--slate);
- font-weight: 600;
- }
- .visitor-badge strong { color: var(--navy); }
- @media (max-width: 560px) {
- .dip-nav-grid { grid-template-columns: 1fr; }
- }
-
  </style>
 </head>
 <body>
@@ -2144,19 +1858,11 @@
  <option value="13" selected>13%/năm — Nhóm Quỹ Cổ phiếu dài hạn</option>
  </select>
  </div>
- <div class="form-group">
- <label>Tỷ lệ lạm phát kỳ vọng (%/năm)</label>
- <input type="number" id="goal-inflation" value="3.5" step="0.5" min="0" max="20" oninput="calcGoal()">
- </div>
  </div>
  <div class="result-box">
  <div class="result-item">
  <div class="result-label">Số tiền bạn cần góp đều mỗi tháng</div>
  <div class="result-value gold-hi" id="goal-res-monthly">0 đ / tháng</div>
- </div>
- <div class="result-item">
- <div class="result-label">Sức mua thực tế của mục tiêu ở hiện tại (đã trừ lạm phát)</div>
- <div class="result-value" style="font-size:1.25rem; color:#2563eb;" id="goal-res-real">0 đ</div>
  </div>
  <div class="result-item">
  <div class="result-label">Tổng vốn tự bỏ ra trong suốt hành trình</div>
@@ -2272,7 +1978,6 @@
  <div class="result-note" id="dip-res-note">
  Nếu đứng im không mua thêm, quỹ cần tăng <strong>+17,65%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc chiết khấu, điểm hòa vốn rút ngắn đáng kể!
  </div>
- <div class="dip-nav-demo" id="dip-nav-demo"></div>
  </div>
  </div>
  </div>
@@ -2429,10 +2134,6 @@
  <input type="checkbox" id="dca-show-bank" checked onchange="runDcaSimulation()">
  <span><strong>So sánh với Sổ tiết kiệm 6%/năm:</strong> Vẽ đường tham chiếu gửi tiết kiệm với cùng dòng tiền và ngày nộp thực tế.</span>
  </label>
- <label class="dca-sync-check">
- <input type="checkbox" id="dca-show-allin" checked onchange="runDcaSimulation()">
- <span><strong>So sánh Đầu tư 1 cục (All-in) từ ngày đầu:</strong> Vẽ đường tham chiếu nếu bỏ toàn bộ tổng vốn ngay phiên đầu tiên để thấy rõ sự đánh đổi giữa lợi nhuận và cú sập tâm lý.</span>
- </label>
  </div>
  </div>
 
@@ -2486,7 +2187,6 @@
  <div class="controls-row">
  <div class="filter-bar" id="filter-bar">
  <button class="filter-btn active" data-type="ALL" onclick="setType('ALL', this)">Tất cả</button>
- <button class="filter-btn watchlist-pill-btn" data-type="WATCHLIST" onclick="setType('WATCHLIST', this)">⭐ Yêu thích (0)</button>
  <button class="filter-btn" data-type="Cổ phiếu" onclick="setType('Cổ phiếu', this)">Quỹ Cổ phiếu</button>
  <button class="filter-btn" data-type="Cân bằng" onclick="setType('Cân bằng', this)">Quỹ Cân bằng</button>
  <button class="filter-btn" data-type="Trái phiếu" onclick="setType('Trái phiếu', this)">Quỹ Trái phiếu</button>
@@ -2640,47 +2340,29 @@
  <h2 class="section-title">Thư viện Kiến thức (Member Only)</h2>
  <p class="section-sub">Hệ thống hóa từ nền tảng pháp lý đến kỷ luật vận hành danh mục thực tế qua bài viết và video chia sẻ thường xuyên.</p>
  <div class="grid-3">
- <div class="card topic-card clickable-topic" onclick="openKnowledgeModal(0)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openKnowledgeModal(0)">
- <div>
+ <div class="card topic-card">
  <h3>🛡️ Pháp lý & Cơ chế "Kiềng 3 chân"</h3>
  <p>Tiền của nhà đầu tư đi đâu? Cách phân biệt quỹ mở UBCKNN cấp phép với các app Fintech vùng xám.</p>
  </div>
- <span class="topic-read-more">📖 Đọc tóm tắt 2 phút & ví dụ →</span>
- </div>
- <div class="card topic-card clickable-topic" onclick="openKnowledgeModal(1)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openKnowledgeModal(1)">
- <div>
+ <div class="card topic-card">
  <h3>📊 Bản chất NAV & Biểu phí</h3>
  <p>Vì sao quỹ giá NAV 100.000đ không hề đắt hơn quỹ 10.000đ và cách soi biểu phí bán qua từng mốc thời gian.</p>
  </div>
- <span class="topic-read-more">📖 Đọc tóm tắt 2 phút & ví dụ →</span>
- </div>
- <div class="card topic-card clickable-topic" onclick="openKnowledgeModal(2)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openKnowledgeModal(2)">
- <div>
+ <div class="card topic-card">
  <h3>⚙️ 3 Phương pháp Tích sản</h3>
  <p>So sánh ưu nhược điểm thực tế của DCA định kỳ hàng tháng, All-in và phương pháp duy trì tỷ trọng.</p>
  </div>
- <span class="topic-read-more">📖 Đọc tóm tắt 2 phút & ví dụ →</span>
- </div>
- <div class="card topic-card clickable-topic" onclick="openKnowledgeModal(3)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openKnowledgeModal(3)">
- <div>
+ <div class="card topic-card">
  <h3>🎯 Nguyên tắc Rút vốn & Khóa lãi</h3>
  <p>4 tín hiệu rút vốn chuẩn mực và cách thoát bẫy tâm lý "chờ quỹ hồi xanh mới cơ cấu".</p>
  </div>
- <span class="topic-read-more">📖 Đọc tóm tắt 2 phút & ví dụ →</span>
- </div>
- <div class="card topic-card clickable-topic" onclick="openKnowledgeModal(4)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openKnowledgeModal(4)">
- <div>
+ <div class="card topic-card">
  <h3>🧠 Tâm lý qua các cú sập</h3>
  <p>Dữ liệu lịch sử thị trường chứng khoán Việt Nam và cách quản trị dòng tiền nhàn rỗi khi chiết khấu sâu.</p>
  </div>
- <span class="topic-read-more">📖 Đọc tóm tắt 2 phút & ví dụ →</span>
- </div>
- <div class="card topic-card clickable-topic" onclick="openKnowledgeModal(5)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openKnowledgeModal(5)">
- <div>
+ <div class="card topic-card">
  <h3>📘 Cẩm nang Nhập môn 20 chuyên đề</h3>
  <p>Lộ trình từ con số 0 kèm bộ file Excel hệ thống hơn 60 quỹ mở dành riêng cho thành viên DONGHANH199.</p>
- </div>
- <span class="topic-read-more">📖 Đọc tóm tắt 2 phút & ví dụ →</span>
  </div>
  </div>
 
@@ -2749,7 +2431,7 @@
  <!-- KHUNG CHÂN TRANG GOM GỌN 2 NÚT -->
  <div class="schedule-banner">
  <div class="schedule-text">
- 📅 <strong>Lịch cuối tuần:</strong> Cả <strong>Seminar Tùy Tâm</strong> và <strong>Đồng hành 199</strong> đều tổ chức vào cuối tuần, cập nhật lịch trực tiếp tại Nhóm Zalo Cộng đồng (Hotline/Zalo: <a href="https://zalo.me/0921990001" target="_blank" rel="noopener" style="color:#fde68a; text-decoration:underline; font-weight:700;">0921.990.001</a>).
+ 📅 <strong>Lịch cuối tuần:</strong> Cả <strong>Seminar Tùy Tâm</strong> và <strong>Đồng hành 199</strong> đều tổ chức vào cuối tuần, cập nhật lịch trực tiếp tại Nhóm Zalo Cộng đồng (Hotline/Zalo: <strong>0921.990.001</strong>).
  </div>
  <div class="schedule-actions">
  <a href="https://fmarket.vn/ref-partner/KHANGNQ" target="_blank" rel="noopener" class="btn btn-gold">Mở tài khoản Fmarket (Miễn phí đồng hành) →</a>
@@ -2769,35 +2451,14 @@
 
 <div id="fsip-toast" class="fsip-toast" role="status" aria-live="polite"></div>
 
-<!-- Modal Đọc nhanh Kiến thức -->
-<div id="knowledge-modal" class="fsip-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="km-title" onclick="if(event.target===this)closeKnowledgeModal()">
- <div class="fsip-modal-box">
- <button type="button" class="fsip-modal-close" onclick="closeKnowledgeModal()" aria-label="Đóng">×</button>
- <span class="modal-tag" id="km-tag">Kiến thức Nền tảng</span>
- <h3 class="modal-title" id="km-title">Tiêu đề chuyên đề</h3>
- <div class="modal-body-content" id="km-body"></div>
- <div class="modal-footer-cta">
- <span style="font-size:0.82rem; color:var(--muted);">Muốn đọc trọn bộ <strong>250+ bài phân tích</strong> & File Excel 60+ quỹ?</span>
- <a href="#dong-hanh" class="btn btn-gold" style="padding:8px 16px; font-size:0.86rem;" onclick="closeKnowledgeModal()">Xem lộ trình Đồng hành 199 →</a>
- </div>
- </div>
-</div>
-
 <footer>
  <div class="container">
- <p><strong>FSIP365.com</strong> là công cụ Backtest và Theo dõi thị trường thuộc Dự án Giáo dục Tài chính Cá nhân <strong>Open Mindset</strong> với triết lý <strong>Hiểu Chính Nó - Tự do tại mình</strong> | Founder: Nguyễn Khang • Zalo/Hotline: <a href="https://zalo.me/0921990001" target="_blank" rel="noopener" style="color:var(--navy); font-weight:700; text-decoration:underline;">0921.990.001</a>.</p>
- <div class="footer-bottom-row">
- <p style="flex:1 1 540px;">Tuyên bố miễn trừ trách nhiệm: Mọi số liệu và công cụ giả lập trên website chỉ mang tính chất tham khảo giáo dục, không phải khuyến nghị đầu tư hay cam kết lợi nhuận.</p>
- <div class="visitor-badge" id="visitor-counter-badge" title="Thống kê lượt truy cập & chạy mô phỏng">
- <span>👥 Lượt truy cập: <strong id="vc-visits">—</strong></span>
- <span style="color:#cbd5e1;">|</span>
- <span>🧪 Lượt Backtest: <strong id="vc-sims">—</strong></span>
- </div>
- </div>
+ <p><strong>FSIP365.com</strong> là công cụ Backtest và Theo dõi thị trường thuộc Dự án Giáo dục Tài chính Cá nhân <strong>Open Mindset</strong> với triết lý <strong>Hiểu Chính Nó - Tự do tại mình</strong> | Founder: Nguyễn Khang • Zalo/Hotline: 0921.990.001.</p>
+ <p style="margin-top:6px;">Tuyên bố miễn trừ trách nhiệm: Mọi số liệu và công cụ giả lập trên website chỉ mang tính chất tham khảo giáo dục, không phải khuyến nghị đầu tư hay cam kết lợi nhuận.</p>
  </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="history-data.js"></script>
 <script src="funds-data.js"></script>
 <script src="market-data.js"></script>
@@ -2813,7 +2474,7 @@
  mobilePills.forEach(pill => {
  const isMatch = pill.getAttribute('data-target') === targetId;
  pill.classList.toggle('active', isMatch);
- if (isMatch && mobileNavBar && window.innerWidth <= 1024) {
+ if (isMatch && mobileNavBar && window.innerWidth <= 768) {
  const scrollTarget = pill.offsetLeft - (mobileNavBar.clientWidth / 2) + (pill.clientWidth / 2);
  mobileNavBar.scrollTo({ left: Math.max(0, scrollTarget), behavior: 'smooth' });
  }
@@ -2831,7 +2492,7 @@
  if (scrollTicking) return;
  scrollTicking = true;
  requestAnimationFrame(() => {
- const offset = window.innerWidth <= 1024 ? 140 : 100;
+ const offset = window.innerWidth <= 768 ? 140 : 100;
  const scrollPos = window.scrollY + offset;
  let currentId = trackedSections[0] ? trackedSections[0].id : '';
  for (const sec of trackedSections) {
@@ -2871,13 +2532,7 @@
  function switchToolTab(tabName, btn) {
  document.querySelectorAll('.tool-tab-btn').forEach(b => b.classList.remove('active'));
  document.querySelectorAll('.tool-pane').forEach(p => p.classList.remove('active'));
- if (btn) {
  btn.classList.add('active');
- } else {
- const idxMap = { sip: 0, goal: 1, compare: 2, dip: 3 };
- const allBtns = document.querySelectorAll('.tool-tab-btn');
- if (allBtns[idxMap[tabName]]) allBtns[idxMap[tabName]].classList.add('active');
- }
  const targetPane = document.getElementById('pane-' + tabName);
  if (targetPane) targetPane.classList.add('active');
 
@@ -3031,13 +2686,12 @@
  renderSipChart(labels, totalSeries, principalSeries, realSeries);
  }
 
- /* --- Tool 2: Goal-based Reverse SIP (with Inflation Purchasing Power) --- */
+ /* --- Tool 2: Goal-based Reverse SIP --- */
  function calcGoal() {
  const target = parseFloat(document.getElementById('goal-target').value) || 0;
  const P = parseFloat(document.getElementById('goal-initial').value) || 0;
  const years = Math.min(Math.max(parseInt(document.getElementById('goal-years').value, 10) || 1, 1), 40);
  const annualRate = (parseFloat(document.getElementById('goal-rate').value) || 0) / 100;
- const infRate = Math.max(0, parseFloat(document.getElementById('goal-inflation')?.value) || 0) / 100;
 
  const m = years * 12;
  const r = Math.pow(1 + annualRate, 1/12) - 1;
@@ -3055,17 +2709,14 @@
  const totalPrincipal = P + requiredMonthly * m;
  const profitHelp = Math.max(0, target - totalPrincipal);
  const profitSharePct = target > 0 ? ((profitHelp / target) * 100).toFixed(1).replace('.', ',') : '0';
- const presentPurchasingPower = target / Math.pow(1 + infRate, years);
 
  document.getElementById('goal-res-monthly').innerText = fmt(requiredMonthly) + ' / tháng';
- const realEl = document.getElementById('goal-res-real');
- if (realEl) realEl.innerText = fmt(presentPurchasingPower);
  document.getElementById('goal-res-principal').innerText = fmt(totalPrincipal);
  document.getElementById('goal-res-profit').innerText = '+' + fmt(profitHelp);
  document.getElementById('goal-res-note').innerHTML =
  requiredMonthly === 0
- ? `Vốn ban đầu <strong>${fmt(P)}</strong> tự sinh lời kép đã đủ chạm mục tiêu <strong>${fmt(target)}</strong> sau ${years} năm (tương đương sức mua <strong>${fmt(presentPurchasingPower)}</strong> ở hiện tại với lạm phát ${(infRate*100).toFixed(1).replace('.', ',')}%/năm)!`
- : `Lãi kép đóng góp <strong>${profitSharePct}%</strong> mục tiêu (bạn tự bỏ <strong>${fmt(totalPrincipal)}</strong>). Sau ${years} năm với lạm phát ${(infRate*100).toFixed(1).replace('.', ',')}%/năm, khoản tiền <strong>${fmt(target)}</strong> tương đương sức mua <strong>${fmt(presentPurchasingPower)}</strong> hôm nay.`;
+ ? `Vốn ban đầu <strong>${fmt(P)}</strong> tự sinh lời kép đã đủ chạm mục tiêu <strong>${fmt(target)}</strong> sau ${years} năm!`
+ : `Lãi kép đóng góp tới <strong>${profitSharePct}%</strong> tổng tài sản mục tiêu, giúp bạn chỉ cần tự bỏ ra <strong>${fmt(totalPrincipal)}</strong>.`;
  }
 
  /* --- Tool 3: Fund vs Bank Savings Comparison --- */
@@ -3204,7 +2855,7 @@
  renderCompareChart(labels, fundSeries, bankSeries, principalSeries);
  }
 
- /* --- Tool 4: Buy the Dip / DCA Recovery (with NAV/CCQ concrete illustration) --- */
+ /* --- Tool 4: Buy the Dip / DCA Recovery --- */
  function calcDip() {
  const invested = parseFloat(document.getElementById('dip-invested').value) || 0;
  const lossPct = Math.min(Math.max(parseFloat(document.getElementById('dip-loss').value) || 0, 0), 95);
@@ -3228,34 +2879,6 @@
  document.getElementById('dip-res-profit').innerText = `+${fmt(profitAtOldPeak)}`;
  document.getElementById('dip-res-note').innerHTML =
  `Nếu đứng im không mua thêm, quỹ cần hồi <strong>+${recoveryWithoutDip.toFixed(2).replace('.', ',')}%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc thị trường chiết khấu, điểm hòa vốn rút xuống chỉ còn <strong>+${recoveryWithDip.toFixed(2).replace('.', ',')}%</strong>!`;
-
- const navDemoEl = document.getElementById('dip-nav-demo');
- if (navDemoEl) {
- const baseNav = 20000;
- const dipNav = Math.round(baseNav * (1 - lossRatio));
- const oldUnits = invested > 0 ? invested / baseNav : 0;
- const newUnits = dipNav > 0 ? add / dipNav : 0;
- const totalUnits = oldUnits + newUnits;
- const avgNav = totalUnits > 0 ? Math.round(totalInvested / totalUnits) : baseNav;
-
- navDemoEl.innerHTML = `
- <div class="dip-nav-demo-title">🧾 Quy đổi minh họa theo giá NAV giả định (đỉnh 20.000đ/CCQ):</div>
- <div class="dip-nav-grid">
- <div class="dip-nav-cell">
- <span>Giá vốn cũ (${Math.round(oldUnits).toLocaleString('vi-VN')} CCQ)</span>
- <strong>20.000 đ</strong>
- </div>
- <div class="dip-nav-cell">
- <span>Mua thêm (+${Math.round(newUnits).toLocaleString('vi-VN')} CCQ)</span>
- <strong style="color:#d97706;">${dipNav.toLocaleString('vi-VN')} đ</strong>
- </div>
- <div class="dip-nav-cell">
- <span>Giá vốn mới (${Math.round(totalUnits).toLocaleString('vi-VN')} CCQ)</span>
- <strong style="color:#059669;">${avgNav.toLocaleString('vi-VN')} đ</strong>
- </div>
- </div>
- `;
- }
  }
 
  /* ================= 2. HISTORICAL DCA & PORTFOLIO SIMULATOR (HISTORY-DATA.JS) ================= */
@@ -3334,7 +2957,7 @@
  return `${months} tháng (${Math.round(days)} ngày)`;
  }
 
- function initDcaSimulator(skipInitialRun = false) {
+ function initDcaSimulator() {
  const allKeys = Object.keys(histData.assets);
  const statusEl = document.getElementById('dca-data-status');
  if (statusEl) {
@@ -3361,9 +2984,7 @@
  renderDcaSelectedChips();
  renderPortfolioWeightBox();
  renderDcaAssetPool();
- if (!skipInitialRun) {
  runDcaSimulation();
- }
  }
 
  function syncDefaultWeights() {
@@ -3958,6 +3579,7 @@
  const ddPct = ((athPrice - closePrice) / athPrice) * 100;
  const curTime = parseIsoDate(dStr).getTime();
  const withinBudget = maxDipAllowed === 0 || dipTriggerCount < maxDipAllowed;
+ // Cooldown tối thiểu 21 ngày & kiểm tra trần ngân sách dự phòng
  if (withinBudget && ddPct >= stratOpts.dipThreshold && (curTime - lastDipBuyTime) >= 21 * 86400000) {
  rawEvents.push({
  scheduledDate: dStr,
@@ -4111,14 +3733,13 @@
  };
  }
 
- // Chạy mô phỏng Danh mục Phối trộn Tỷ trọng + Tái cân bằng định kỳ (đã vá lỗi cuối tháng & tính phí theo từng lô)
+ // Chạy mô phỏng Danh mục Phối trộn Tỷ trọng + Tái cân bằng định kỳ
  function computePortfolioDca(selectedAssets, weightsMap, rebalanceFreq, simStartStr, simEndStr, initialAmt, periodicAmt, freq, dayOfMonth, stratOpts) {
  if (!selectedAssets || selectedAssets.length === 0) return null;
 
  // Chuẩn hóa tỷ trọng về tổng 1.0
  const rawSum = selectedAssets.reduce((acc, a) => acc + (Number(weightsMap[a.code]) || 0), 0);
  if (rawSum <= 0) return null;
- const isUnnormalized = Math.abs(rawSum - 100) > 0.1;
  const normWeights = {};
  selectedAssets.forEach(a => {
  normWeights[a.code] = (Number(weightsMap[a.code]) || 0) / rawSum;
@@ -4190,11 +3811,7 @@
  schedQueue.sort((a, b) => a.schedDate.localeCompare(b.schedDate));
 
  const unitsHeld = {};
- const lotsByAsset = {};
- selectedAssets.forEach(a => {
- unitsHeld[a.code] = 0;
- lotsByAsset[a.code] = [];
- });
+ selectedAssets.forEach(a => { unitsHeld[a.code] = 0; });
 
  const transactions = [];
  const cashflows = [];
@@ -4238,17 +3855,13 @@
  });
  if (syntheticIdx > peakNavIndex) peakNavIndex = syntheticIdx;
 
- // 1. Thực hiện các kỳ nạp tiền đến hạn & ghi nhận từng lô (lots)
+ // 1. Thực hiện các kỳ nạp tiền đến hạn
  while (schedPtr < schedQueue.length && schedQueue[schedPtr].schedDate <= dStr) {
  const ev = schedQueue[schedPtr];
  schedPtr++;
  selectedAssets.forEach(a => {
  const allocAmt = ev.amount * normWeights[a.code];
- const boughtUnits = allocAmt / prices[a.code];
- unitsHeld[a.code] += boughtUnits;
- if (boughtUnits > 0) {
- lotsByAsset[a.code].push({ execDate: dStr, units: boughtUnits, amount: allocAmt });
- }
+ unitsHeld[a.code] += allocAmt / prices[a.code];
  });
  totalInvested += ev.amount;
 
@@ -4277,11 +3890,7 @@
  const dipBonusAmt = Math.round(periodicAmt * stratOpts.dipMult);
  selectedAssets.forEach(a => {
  const allocAmt = dipBonusAmt * normWeights[a.code];
- const boughtUnits = allocAmt / prices[a.code];
- unitsHeld[a.code] += boughtUnits;
- if (boughtUnits > 0) {
- lotsByAsset[a.code].push({ execDate: dStr, units: boughtUnits, amount: allocAmt });
- }
+ unitsHeld[a.code] += allocAmt / prices[a.code];
  });
  totalInvested += dipBonusAmt;
  lastDipBuyTime = curDt.getTime();
@@ -4305,39 +3914,15 @@
  }
  }
 
- // 3. Kiểm tra Tái cân bằng định kỳ (Rebalance) — vá lỗi ngày 31 cuối tháng bằng cách kẹp ngày mục tiêu theo số ngày tối đa của tháng hiện tại
+ // 3. Kiểm tra Tái cân bằng định kỳ (Rebalance)
  if (rebalanceMonths > 0 && totalInvested > 0) {
- const targetYear = lastRebalanceDate.getFullYear() + Math.floor((lastRebalanceDate.getMonth() + rebalanceMonths) / 12);
- const targetMonth = (lastRebalanceDate.getMonth() + rebalanceMonths) % 12;
- const maxDayInTargetMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
- const targetDay = Math.min(lastRebalanceDate.getDate(), maxDayInTargetMonth);
- const nextRebalDue = new Date(targetYear, targetMonth, targetDay);
-
- if (curDt >= nextRebalDue) {
+ const monthsSinceRebal = (curDt.getFullYear() - lastRebalanceDate.getFullYear()) * 12 + (curDt.getMonth() - lastRebalanceDate.getMonth());
+ if (monthsSinceRebal >= rebalanceMonths && curDt.getDate() >= lastRebalanceDate.getDate()) {
  let totalPortVal = 0;
  selectedAssets.forEach(a => { totalPortVal += unitsHeld[a.code] * prices[a.code]; });
  if (totalPortVal > 0) {
  selectedAssets.forEach(a => {
- const targetUnits = (totalPortVal * normWeights[a.code]) / prices[a.code];
- const deltaUnits = targetUnits - unitsHeld[a.code];
- if (deltaUnits < -1e-9) {
- // Bán bớt theo nguyên tắc FIFO (bán lô cũ nhất trước để tối ưu phí bán)
- let toSell = -deltaUnits;
- const assetLots = lotsByAsset[a.code];
- while (toSell > 1e-9 && assetLots.length > 0) {
- if (assetLots[0].units <= toSell + 1e-9) {
- toSell -= assetLots[0].units;
- assetLots.shift();
- } else {
- assetLots[0].units -= toSell;
- toSell = 0;
- }
- }
- } else if (deltaUnits > 1e-9) {
- // Mua thêm lô mới từ tiền tái cân bằng
- lotsByAsset[a.code].push({ execDate: dStr, units: deltaUnits, amount: deltaUnits * prices[a.code] });
- }
- unitsHeld[a.code] = targetUnits;
+ unitsHeld[a.code] = (totalPortVal * normWeights[a.code]) / prices[a.code];
  });
  lastRebalanceDate = curDt;
  rebalanceCount++;
@@ -4396,17 +3981,12 @@
  });
  });
 
- // Tính chuẩn phí bán & thuế TNCN 0,1% theo tuổi nắm giữ thực tế của từng lô mua (lotsByAsset)
+ // Ước tính phí bán & thuế TNCN theo bình quân tuổi nắm giữ và tỷ trọng từng thành phần
+ const avgDaysHeld = Math.max(0, (endDt.getTime() - baseStartDt.getTime()) / (2 * 86400000));
  let totalExitFeeAndTax = 0;
- selectedAssets.forEach(a => {
- const priceNow = endPrices[a.code];
- const assetLots = lotsByAsset[a.code] || [];
- assetLots.forEach(lot => {
- const lotVal = lot.units * priceNow;
- const daysHeld = Math.max(0, (endDt.getTime() - parseIsoDate(lot.execDate).getTime()) / 86400000);
- const feeRate = estimateRedemptionFeeRate(a, daysHeld);
- totalExitFeeAndTax += lotVal * feeRate;
- });
+ breakdown.forEach(b => {
+ const aObj = histData.assets[b.code];
+ totalExitFeeAndTax += b.value * estimateRedemptionFeeRate(aObj, avgDaysHeld);
  });
 
  const netRedemptionValue = Math.max(0, finalValue - totalExitFeeAndTax);
@@ -4426,8 +4006,6 @@
  group: rebalanceFreq === 'none' ? 'Thả nổi tự nhiên' : `Tái cân bằng ${rebalanceFreq === '6m' ? '6 tháng' : '12 tháng'}`
  },
  isPortfolio: true,
- isUnnormalized,
- rawWeightSum: rawSum,
  breakdown,
  rebalanceCount,
  firstExecDate: transactions[0].execDate,
@@ -4466,74 +4044,6 @@
  total += tx.amount * Math.pow(1 + annualRate, yrs);
  }
  return Math.round(total);
- }
-
- // Tính chuỗi Đầu tư 1 cục (All-in) toàn bộ tổng vốn ngay phiên đầu tiên của result
- function computeAllInBenchmarkSeries(result, allDates) {
- if (!result || !allDates || allDates.length === 0) return null;
- const totalCap = result.totalInvested;
- const firstDate = result.firstExecDate;
-
- if (result.isPortfolio) {
- const selectedAssets = dcaSelectedCodes.map(c => histData.assets[c]).filter(Boolean);
- const rawSum = selectedAssets.reduce((acc, a) => acc + (Number(dcaWeights[a.code]) || 0), 0);
- if (rawSum <= 0) return null;
- const normW = {};
- selectedAssets.forEach(a => { normW[a.code] = (Number(dcaWeights[a.code]) || 0) / rawSum; });
-
- const startPrices = {};
- for (const a of selectedAssets) {
- const pt = findPrevTradingPoint(a.series, firstDate) || findNextTradingPoint(a.series, firstDate, result.effectiveEnd);
- if (!pt) return null;
- startPrices[a.code] = pt[1];
- }
-
- const seriesVals = allDates.map(d => {
- const useD = d < firstDate ? firstDate : (d > result.effectiveEnd ? result.effectiveEnd : d);
- let val = 0;
- selectedAssets.forEach(a => {
- const pt = findPrevTradingPoint(a.series, useD);
- const p = pt ? pt[1] : startPrices[a.code];
- val += (totalCap * normW[a.code]) * (p / startPrices[a.code]);
- });
- return Math.round(val);
- });
-
- const finalVal = seriesVals[seriesVals.length - 1];
- let peak = 0, maxDd = 0;
- seriesVals.forEach(v => {
- if (v > peak) peak = v;
- if (peak > 0) {
- const dd = ((v - peak) / peak) * 100;
- if (dd < maxDd) maxDd = dd;
- }
- });
- return { seriesVals, finalVal, maxDd };
- } else {
- const asset = result.asset;
- const startPt = findPrevTradingPoint(asset.series, firstDate) || findNextTradingPoint(asset.series, firstDate, result.effectiveEnd);
- if (!startPt || !startPt[1]) return null;
- const p0 = startPt[1];
- const units = totalCap / p0;
-
- const seriesVals = allDates.map(d => {
- const useD = d < firstDate ? firstDate : (d > result.effectiveEnd ? result.effectiveEnd : d);
- const pt = findPrevTradingPoint(asset.series, useD);
- const p = pt ? pt[1] : p0;
- return Math.round(units * p);
- });
-
- const finalVal = seriesVals[seriesVals.length - 1];
- let peak = 0, maxDd = 0;
- seriesVals.forEach(v => {
- if (v > peak) peak = v;
- if (peak > 0) {
- const dd = ((v - peak) / peak) * 100;
- if (dd < maxDd) maxDd = dd;
- }
- });
- return { seriesVals, finalVal, maxDd };
- }
  }
 
  function runDcaSimulation() {
@@ -4610,7 +4120,6 @@
  renderDcaInsights(results, stratOpts);
  renderDcaCharts(results);
  renderDcaLog(results);
- incrementSimCounter();
  }
 
  function renderDcaTable(results, appliedStartStr, stratOpts) {
@@ -4632,13 +4141,6 @@
  step_up: `Step-up DCA (+${stratOpts.stepUpPct}%/năm)`
  };
 
- const unnormWarnHtml = (results[0] && results[0].isPortfolio && results[0].isUnnormalized)
- ? `<div class="dca-weight-warn">
- <span>⚠️ <strong>Lưu ý tỷ trọng danh mục:</strong> Tổng tỷ trọng bạn nhập đang là <strong>${results[0].rawWeightSum}%</strong> (khác 100%). Hệ thống đã tự động quy đổi tỷ lệ tương ứng về 100% để tính toán.</span>
- <button type="button" class="quick-pill" style="background:#fff; border-color:#fca5a5; color:#991b1b;" onclick="normalizePortfolioWeights()">Chuẩn hóa 100% ngay</button>
- </div>`
- : '';
-
  const headers = results.map(r => `
  <th>
  <span class="dca-dot" style="background:${r.colorInfo.hex};"></span>
@@ -4648,7 +4150,6 @@
  `).join('');
 
  wrap.innerHTML = `
- ${unnormWarnHtml}
  <div style="font-size:0.86rem; color:var(--slate); margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
  <span>📅 Giai đoạn áp dụng: <strong>${formatVnDate(appliedStartStr)}</strong> → <strong>${formatVnDate(results[0].effectiveEnd)}</strong></span>
  <span>⚙️ Kỷ luật: <strong>${stratLabelMap[stratOpts.strategy]}</strong></span>
@@ -4729,11 +4230,10 @@
  </table>
  </div>
  <div class="dca-share-bar">
- <span style="font-size:0.83rem; color:var(--slate);">📤 <strong>Lưu hoặc gửi kịch bản này:</strong> Xuất thẻ ảnh PNG sắc nét hoặc copy link kịch bản.</span>
+ <span style="font-size:0.83rem; color:var(--slate);">📤 <strong>Lưu hoặc gửi kịch bản này:</strong> Link giữ nguyên toàn bộ quỹ, ngày bắt đầu & chiến lược bạn vừa chọn.</span>
  <div class="dca-share-btns">
- <button type="button" class="btn-share-action primary-share" onclick="exportBacktestPng()">🖼️ Tải ảnh kết quả (PNG)</button>
- <button type="button" class="btn-share-action" onclick="copyDcaShareLink()">🔗 Sao chép link kịch bản</button>
- <button type="button" class="btn-share-action" onclick="copyDcaSummaryText()">📋 Copy tóm tắt (Zalo/FB)</button>
+ <button type="button" class="btn-share-action primary-share" onclick="copyDcaShareLink()">🔗 Sao chép link kịch bản này</button>
+ <button type="button" class="btn-share-action" onclick="copyDcaSummaryText()">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
  </div>
  </div>
  `;
@@ -4755,7 +4255,7 @@
 
  const bullet2 = `<strong>Thử thách tâm lý thực tế:</strong> Đã có giai đoạn danh mục sụt giảm sâu nhất <strong>${top.maxDrawdown.toFixed(1).replace('.', ',')}%</strong> (vào ngày ${formatVnDate(top.maxDrawdownDate)}) và tài khoản nằm dưới vốn gốc liên tục <strong>${formatDurationDays(top.maxUnderwaterDays)}</strong>. ${stratOpts.strategy === 'smart_dip' && top.dipTriggerCount > 0 ? `Nhờ kích hoạt <strong>${top.dipTriggerCount} lần bơm thêm vốn bắt đáy</strong>, bạn đã gom được lượng lớn chứng chỉ quỹ giá rẻ ngay vùng chiết khấu.` : 'Nếu hoảng loạn bán tháo đúng vùng đáy đó thay vì giữ kỷ luật tích sản, nhà đầu tư sẽ biến khoản lỗ tạm thời thành lỗ thật.'}`;
 
- const bullet3 = `<strong>Bài học phí & thuế:</strong> Nếu tất toán toàn bộ ngay hôm nay, tổng phí bán và thuế TNCN 0,1% tính chuẩn theo từng lô nắm giữ ước tính khoảng <strong>${fmt(top.totalExitFeeAndTax)}</strong>. Với quỹ mở, các lô nắm giữ trên 24 tháng sẽ được miễn phí bán (0%), chỉ chịu 0,1% thuế khi rút tiền.`;
+ const bullet3 = `<strong>Bài học phí & thuế:</strong> Nếu tất toán toàn bộ ngay hôm nay, tổng phí bán và thuế TNCN 0,1% ước tính khoảng <strong>${fmt(top.totalExitFeeAndTax)}</strong>. Với quỹ mở, các lô nắm giữ trên 24 tháng sẽ được miễn phí bán (0%), chỉ chịu 0,1% thuế khi rút tiền.`;
 
  wrap.innerHTML = `
  <div class="dca-insight-box">
@@ -4776,7 +4276,6 @@
  if (!canvasMain || !canvasDd) return;
 
  const showBank = document.getElementById('dca-show-bank')?.checked;
- const showAllIn = document.getElementById('dca-show-allin')?.checked;
 
  // Gom toàn bộ mốc ngày có dữ liệu trên valMap
  const dateSet = new Set();
@@ -4797,6 +4296,7 @@
 
  const labels = allDates.map(d => formatVnDate(d));
 
+ // Helper lấy giá trị gần nhất <= d trên Map đã sắp xếp
  function getLatestFromMap(mapObj, dStr) {
  if (mapObj.has(dStr)) return mapObj.get(dStr);
  let lastVal = null;
@@ -4838,25 +4338,6 @@
  capNoteEl.innerHTML = `ℹ️ <strong>Lưu ý về đường Vốn gốc:</strong> Do Smart DCA kích hoạt số lần bắt đáy khác nhau giữa các kênh (${results.map(r => `${r.asset.code}: <strong>${fmt(r.totalInvested)}</strong>`).join(' vs. ')}), đường Vốn gốc & Tiết kiệm 6% đang vẽ tham chiếu theo dòng tiền của <strong>${baseRef.asset.code}</strong>.`;
  } else {
  capNoteEl.style.display = 'none';
- }
- }
-
- // Đường tham chiếu Đầu tư 1 cục (All-in) từ ngày đầu
- if (showAllIn) {
- const allInInfo = computeAllInBenchmarkSeries(baseRef, allDates);
- if (allInInfo && allInInfo.seriesVals) {
- mainDatasets.push({
- label: `Đầu tư 1 cục (All-in ${baseRef.asset.code}: ${fmtShort(allInInfo.finalVal)}, đáy ${allInInfo.maxDd.toFixed(1).replace('.', ',')}%)`,
- data: allInInfo.seriesVals,
- borderColor: '#7c3aed',
- backgroundColor: 'transparent',
- borderWidth: 2,
- borderDash: [6, 3],
- fill: false,
- tension: 0.18,
- pointRadius: 0,
- pointHoverRadius: 4
- });
  }
  }
 
@@ -5059,132 +4540,7 @@
  : '📋 Xem chi tiết nhật ký từng kỳ giải ngân ↓';
  }
 
- /* --- Export PNG Summary Card using <canvas> --- */
- function exportBacktestPng() {
- const results = window._lastDcaResults;
- const meta = window._lastDcaMeta;
- if (!results || results.length === 0) {
- showFsipToast('Chưa có kết quả mô phỏng để xuất ảnh.');
- return;
- }
-
- const top = results[0];
- const W = 1200;
- const H = 740;
- const canvas = document.createElement('canvas');
- canvas.width = W;
- canvas.height = H;
- const ctx = canvas.getContext('2d');
-
- // Background dark editorial theme
- ctx.fillStyle = '#09090B';
- ctx.fillRect(0, 0, W, H);
-
- // Outer subtle gold border
- ctx.strokeStyle = '#D4AF37';
- ctx.lineWidth = 3;
- ctx.strokeRect(20, 20, W - 40, H - 40);
-
- // Header brand bar
- ctx.fillStyle = '#F8F7F4';
- ctx.font = '700 30px "Be Vietnam Pro", sans-serif';
- ctx.fillText('FSIP365.com', 52, 74);
-
- ctx.fillStyle = '#D4AF37';
- ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
- ctx.fillText('•  BACKTEST LỊCH SỬ THỰC TẾ — OPEN MINDSET', 255, 73);
-
- ctx.fillStyle = '#94A3B8';
- ctx.font = '500 17px "Be Vietnam Pro", sans-serif';
- const periodStr = `Giai đoạn: ${formatVnDate(meta.appliedStartStr)} → ${formatVnDate(top.effectiveEnd)}`;
- ctx.fillText(periodStr, W - 52 - ctx.measureText(periodStr).width, 73);
-
- // Divider line
- ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
- ctx.lineWidth = 1.5;
- ctx.beginPath();
- ctx.moveTo(52, 96);
- ctx.lineTo(W - 52, 96);
- ctx.stroke();
-
- // Title / Asset name
- ctx.fillStyle = '#F8F7F4';
- ctx.font = '700 26px "Be Vietnam Pro", sans-serif';
- const titleText = results.length === 1
- ? `${top.asset.code} — ${top.asset.name}`.slice(0, 68)
- : `Đối chiếu: ${results.map(r => r.asset.code).join(' vs. ')}`;
- ctx.fillText(titleText, 52, 140);
-
- // 4 KPI Cards
- const sign = top.netProfit >= 0 ? '+' : '';
- const xirrText = top.xirrPct !== null ? `${sign}${top.xirrPct.toFixed(2).replace('.', ',')}%/năm` : 'N/A';
- const kpis = [
- { label: 'TỔNG VỐN ĐÃ NẠP', val: fmt(top.totalInvested), color: '#F8F7F4' },
- { label: 'GIÁ TRỊ CUỐI KỲ', val: fmt(top.finalValue), color: '#10B981' },
- { label: 'LÃI SUẤT XIRR', val: xirrText, color: '#D4AF37' },
- { label: 'SỤT GIẢM SÂU NHẤT', val: `${top.maxDrawdown.toFixed(2).replace('.', ',')}%`, color: '#F87171' }
- ];
-
- const cardW = (W - 104 - 45) / 4;
- const cardH = 104;
- kpis.forEach((k, idx) => {
- const cx = 52 + idx * (cardW + 15);
- const cy = 164;
- ctx.fillStyle = '#18181B';
- ctx.fillRect(cx, cy, cardW, cardH);
- ctx.strokeStyle = 'rgba(255,255,255,0.12)';
- ctx.lineWidth = 1;
- ctx.strokeRect(cx, cy, cardW, cardH);
-
- ctx.fillStyle = '#94A3B8';
- ctx.font = '600 13px "Be Vietnam Pro", sans-serif';
- ctx.fillText(k.label, cx + 16, cy + 32);
-
- ctx.fillStyle = k.color;
- ctx.font = '700 22px "Be Vietnam Pro", sans-serif';
- ctx.fillText(k.val, cx + 16, cy + 72);
- });
-
- // Chart Snapshot Area
- const chartBoxX = 52;
- const chartBoxY = 290;
- const chartBoxW = W - 104;
- const chartBoxH = 365;
-
- ctx.fillStyle = '#FFFFFF';
- ctx.fillRect(chartBoxX, chartBoxY, chartBoxW, chartBoxH);
-
- const mainChartCanvas = document.getElementById('dcaHistoryChart');
- if (mainChartCanvas && mainChartCanvas.width > 0 && mainChartCanvas.height > 0) {
- ctx.drawImage(mainChartCanvas, chartBoxX + 16, chartBoxY + 14, chartBoxW - 32, chartBoxH - 28);
- }
-
- // Footer credit
- ctx.fillStyle = '#94A3B8';
- ctx.font = '500 15px "Be Vietnam Pro", sans-serif';
- ctx.fillText('Tự tính, tự hiểu, tự quyết • Dữ liệu thực tế tại https://fsip365.com', 52, H - 38);
-
- const tagRight = 'Open Mindset — Hiểu Chính Nó';
- ctx.fillStyle = '#D4AF37';
- ctx.font = '600 15px "Be Vietnam Pro", sans-serif';
- ctx.fillText(tagRight, W - 52 - ctx.measureText(tagRight).width, H - 38);
-
- // Trigger download
- try {
- const link = document.createElement('a');
- const fileCode = results.map(r => r.asset.code).join('-');
- link.download = `FSIP365-Backtest-${fileCode}.png`;
- link.href = canvas.toDataURL('image/png');
- document.body.appendChild(link);
- link.click();
- document.body.removeChild(link);
- showFsipToast('🖼️ Đã tải xuống ảnh kết quả Backtest (PNG)!');
- } catch (e) {
- showFsipToast('Không thể xuất ảnh tự động trên trình duyệt này.');
- }
- }
-
- /* ================= 3. FUNDS DATA, WATCHLIST & COMPARISON ================= */
+ /* ================= 3. FUNDS DATA & COMPARISON ================= */
  const fallbackFunds = [
  { code: 'VESAF', name: 'Quỹ Đầu tư Cổ phiếu Tiếp cận Thị trường VinaCapital', company: 'VinaCapital', type: 'Cổ phiếu', nav: 31450, m6: 9.2, y1: 18.4, y3: 52.1, inception: 214.5 },
  { code: 'DCDS', name: 'Quỹ Đầu tư Chứng khoán Năng động DC', company: 'Dragon Capital', type: 'Cổ phiếu', nav: 84200, m6: 10.5, y1: 21.2, y3: 48.6, inception: 742.0 },
@@ -5200,45 +4556,10 @@
  let showAllMobileFunds = false;
  const MOBILE_INITIAL_LIMIT = 10;
 
- const WATCHLIST_STORAGE_KEY = 'fsip365_watchlist_v1';
- let watchlistCodes = [];
- try {
- const savedWl = JSON.parse(localStorage.getItem(WATCHLIST_STORAGE_KEY) || '[]');
- if (Array.isArray(savedWl)) watchlistCodes = savedWl;
- } catch (e) {
- watchlistCodes = [];
- }
-
- function saveWatchlist() {
- try {
- localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(watchlistCodes));
- } catch (e) {}
- }
-
- function toggleWatchlist(code, evt) {
- if (evt) evt.stopPropagation();
- const idx = watchlistCodes.indexOf(code);
- if (idx > -1) {
- watchlistCodes.splice(idx, 1);
- showFsipToast(`Đã bỏ ${code} khỏi danh sách Yêu thích.`);
- } else {
- watchlistCodes.push(code);
- showFsipToast(`⭐ Đã ghim quỹ ${code} lên đầu bảng theo dõi!`);
- }
- saveWatchlist();
- updateFilterCounts();
- renderFunds();
- }
-
  function updateFilterCounts() {
  const btns = document.querySelectorAll('.filter-btn');
  btns.forEach(btn => {
  const t = btn.getAttribute('data-type');
- if (t === 'WATCHLIST') {
- const validWlCount = watchlistCodes.filter(c => liveData.funds.some(f => f.code === c)).length;
- btn.innerText = `⭐ Yêu thích (${validWlCount})`;
- return;
- }
  const count = t === 'ALL'
  ? liveData.funds.length
  : liveData.funds.filter(f => f.type === t).length;
@@ -5246,7 +4567,7 @@
  btn.innerText = `${label} (${count})`;
  });
  document.getElementById('data-status').innerText =
- `Nguồn dữ liệu: Fmarket • Tổng cộng ${liveData.funds.length} quỹ mở • Bấm ⭐ để ghim quỹ yêu thích hoặc tick chọn 2–3 quỹ đối chiếu • Cập nhật lúc: ${liveData.updated_at}`;
+ `Nguồn dữ liệu: Fmarket • Tổng cộng ${liveData.funds.length} quỹ mở • Tick chọn 2–3 quỹ bất kỳ để đối chiếu trực tiếp • Cập nhật lúc: ${liveData.updated_at}`;
  }
 
  function setType(type, btn) {
@@ -5440,9 +4761,7 @@
  const sortBy = document.getElementById('sort-select').value;
 
  let list = liveData.funds.filter(f => {
- const matchType = currentType === 'ALL'
- ? true
- : (currentType === 'WATCHLIST' ? watchlistCodes.includes(f.code) : f.type === currentType);
+ const matchType = currentType === 'ALL' || f.type === currentType;
  const matchKey = !keyword ||
  (f.code && f.code.toLowerCase().includes(keyword)) ||
  (f.name && f.name.toLowerCase().includes(keyword)) ||
@@ -5450,23 +4769,7 @@
  return matchType && matchKey;
  });
 
- // Ghim quỹ yêu thích (Watchlist) lên đầu bảng, sau đó sắp xếp theo tiêu chí đã chọn
- list.sort((a, b) => {
- const wa = watchlistCodes.includes(a.code) ? 1 : 0;
- const wb = watchlistCodes.includes(b.code) ? 1 : 0;
- if (wa !== wb) return wb - wa;
- return (Number(b[sortBy]) || -9999) - (Number(a[sortBy]) || -9999);
- });
-
- const tbody = document.getElementById('fund-tbody');
- if (list.length === 0) {
- const emptyMsg = currentType === 'WATCHLIST'
- ? 'Bạn chưa ghim quỹ yêu thích nào. Hãy bấm biểu tượng ngôi sao ☆ cạnh mã quỹ để lưu danh sách theo dõi tại đây!'
- : 'Không tìm thấy quỹ mở nào phù hợp với từ khóa tìm kiếm.';
- tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--muted);">${emptyMsg}</td></tr>`;
- document.getElementById('mobile-more-wrap').classList.remove('has-more');
- return;
- }
+ list.sort((a, b) => (Number(b[sortBy]) || -9999) - (Number(a[sortBy]) || -9999));
 
  const isMobile = window.innerWidth <= 768;
  const moreWrap = document.getElementById('mobile-more-wrap');
@@ -5486,17 +4789,16 @@
  }
 
  const maxReached = selectedCodes.length >= 3;
+ const tbody = document.getElementById('fund-tbody');
  tbody.innerHTML = visibleList.map(f => {
  const isChecked = selectedCodes.includes(f.code);
- const isStarred = watchlistCodes.includes(f.code);
  const disabledAttr = (!isChecked && maxReached) ? 'disabled' : '';
  const hasHist = Boolean(histData.assets && histData.assets[f.code]);
  const btBtnHtml = hasHist
  ? `<button type="button" class="btn-mini-bt" onclick="backtestSingleFund('${f.code}')" title="Chạy giả lập DCA lịch sử cho quỹ ${f.code}">🧪 Backtest</button>`
  : '';
- const rowClasses = [isChecked ? 'selected-row' : '', isStarred ? 'watchlist-row' : ''].filter(Boolean).join(' ');
  return `
- <tr class="${rowClasses}">
+ <tr class="${isChecked ? 'selected-row' : ''}">
  <td class="chk-cell">
  <input
  type="checkbox"
@@ -5508,8 +4810,7 @@
  />
  </td>
  <td>
- <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
- <button type="button" class="btn-star ${isStarred ? 'starred' : ''}" onclick="toggleWatchlist('${f.code}', event)" title="${isStarred ? 'Bỏ yêu thích' : 'Ghim quỹ yêu thích'}">${isStarred ? '★' : '☆'}</button>
+ <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
  <strong>${f.code}</strong>
  ${btBtnHtml}
  </div>
@@ -5844,8 +5145,7 @@
  );
  });
  lines.push(`👉 Tự chạy thử miễn phí tại: https://fsip365.com/#gia-lap-dca`);
- copyTextToClipboard(lines.join('
-'), '📋 Đã copy tóm tắt kết quả! Bạn có thể dán ngay vào Zalo hoặc Facebook.');
+ copyTextToClipboard(lines.join('\n'), '📋 Đã copy tóm tắt kết quả! Bạn có thể dán ngay vào Zalo hoặc Facebook.');
  }
 
  function applyUrlParamsIfAny() {
@@ -5938,7 +5238,7 @@
  showFsipToast(`🧪 Đã chuyển nhóm ${valid.join(', ')} lên Backtest đối chiếu!`);
  }
 
- /* --- La bàn Phân bổ Danh mục (Mini Quiz 4 câu — khởi tạo 0/4 câu chưa chọn) --- */
+ /* --- La bàn Phân bổ Danh mục (Mini Quiz 4 câu) --- */
  const COMPASS_QUESTIONS = [
  {
  id: 'q1',
@@ -5978,7 +5278,7 @@
  }
  ];
 
- let compassAnswers = { q1: null, q2: null, q3: null, q4: null };
+ let compassAnswers = { q1: 2, q2: 2, q3: 2, q4: 2 };
  let compassOpen = true;
 
  function toggleCompassCard() {
@@ -5995,15 +5295,14 @@
  }
 
  function getCompassRecommendation() {
- const total = (compassAnswers.q1 || 0) + (compassAnswers.q2 || 0) + (compassAnswers.q3 || 0) + (compassAnswers.q4 || 0);
+ const total = compassAnswers.q1 + compassAnswers.q2 + compassAnswers.q3 + compassAnswers.q4;
  if (total <= 6) {
  return {
  tag: 'Nhóm Thận trọng • Ưu tiên êm ái',
  title: 'Gợi ý: 30% Quỹ Cổ phiếu / 70% Quỹ Trái phiếu',
  desc: 'Phù hợp khi thời gian đầu tư chưa dài hoặc bạn ưu tiên giữ tâm lý ổn định, hạn chế tối đa biên độ sụt giảm mạnh khi thị trường biến động.',
  stockW: 30,
- bondW: 70,
- expectedRate: 7
+ bondW: 70
  };
  }
  if (total <= 8) {
@@ -6012,8 +5311,7 @@
  title: 'Gợi ý: 50% Quỹ Cổ phiếu / 50% Quỹ Trái phiếu',
  desc: 'Sự kết hợp hài hòa giúp danh mục vừa hưởng đà tăng trưởng của cổ phiếu, vừa có lớp đệm trái phiếu giảm xóc và tái cân bằng mỗi năm.',
  stockW: 50,
- bondW: 50,
- expectedRate: 10
+ bondW: 50
  };
  }
  if (total <= 10) {
@@ -6022,8 +5320,7 @@
  title: 'Gợi ý: 70% Quỹ Cổ phiếu / 30% Quỹ Trái phiếu',
  desc: 'Tỷ trọng "ngủ ngon 70/30" kinh điển cho người đi làm tích sản trung và dài hạn: tối ưu hiệu suất lãi kép nhưng vẫn có 30% quỹ phòng thủ để tái cân bằng khi thị trường chiết khấu.',
  stockW: 70,
- bondW: 30,
- expectedRate: 13
+ bondW: 30
  };
  }
  return {
@@ -6031,8 +5328,7 @@
  title: 'Gợi ý: 85% Quỹ Cổ phiếu / 15% Quỹ Trái phiếu',
  desc: 'Dành cho nhà đầu tư có tầm nhìn trên 5–10 năm, tâm lý vững vàng qua các nhịp điều chỉnh sâu và sẵn sàng tận dụng biến động để tích lũy số lượng chứng chỉ quỹ tối đa.',
  stockW: 85,
- bondW: 15,
- expectedRate: 13
+ bondW: 15
  };
  }
 
@@ -6040,8 +5336,6 @@
  const grid = document.getElementById('compass-questions-grid');
  const resBox = document.getElementById('compass-result-box');
  if (!grid || !resBox) return;
-
- const answeredCount = Object.values(compassAnswers).filter(v => v !== null).length;
 
  grid.innerHTML = COMPASS_QUESTIONS.map(q => `
  <div class="compass-q">
@@ -6056,17 +5350,6 @@
  </div>
  `).join('');
 
- if (answeredCount < 4) {
- resBox.innerHTML = `
- <div class="compass-res-info">
- <span class="compass-res-tag" style="background:#475569;">Đã hoàn thành ${answeredCount}/4 câu hỏi</span>
- <div class="compass-res-title">Hãy chọn đủ 4 câu trả lời ở trên để nhận gợi ý tỷ trọng danh mục</div>
- <div class="compass-res-desc">La bàn sẽ tự động tính khẩu vị rủi ro của bạn và đề xuất tỷ lệ Quỹ Cổ phiếu / Quỹ Trái phiếu phù hợp để chạy thử trên cả Công cụ Lãi kép lẫn Dữ liệu Lịch sử.</div>
- </div>
- `;
- return;
- }
-
  const rec = getCompassRecommendation();
  resBox.innerHTML = `
  <div class="compass-res-info">
@@ -6074,25 +5357,10 @@
  <div class="compass-res-title">${rec.title}</div>
  <div class="compass-res-desc">${rec.desc}</div>
  </div>
- <div style="display:flex; flex-direction:column; gap:8px; flex:0 1 auto;">
  <button type="button" class="btn btn-gold" onclick="applyCompassToBacktest(${rec.stockW}, ${rec.bondW})">
  🚀 Chạy thử tỷ trọng ${rec.stockW}/${rec.bondW} trên dữ liệu lịch sử →
  </button>
- <button type="button" class="btn btn-primary" style="font-size:0.86rem; padding:8px 16px;" onclick="applyCompassToSipTool(${rec.expectedRate})">
- 🧮 Áp dụng tỷ suất ${rec.expectedRate}%/năm sang Tính lãi kép ↑
- </button>
- </div>
  `;
- }
-
- function applyCompassToSipTool(rateVal) {
- const rateSelect = document.getElementById('rate');
- if (rateSelect) {
- rateSelect.value = String(rateVal);
- }
- switchToolTab('sip', document.querySelectorAll('.tool-tab-btn')[0]);
- document.getElementById('cong-cu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
- showFsipToast(`🧮 Đã áp dụng tỷ suất kỳ vọng ${rateVal}%/năm vào Công cụ Tính lãi kép!`);
  }
 
  function applyCompassToBacktest(stockW, bondW) {
@@ -6121,170 +5389,13 @@
  showFsipToast(`🧭 Đã áp dụng danh mục ${stockFund} (${stockW}%) + ${bondFund} (${bondW}%) vào Backtest!`);
  }
 
- /* ================= 6. KNOWLEDGE QUICK-READ MODAL ================= */
- const KNOWLEDGE_ARTICLES = [
- {
- tag: 'Chuyên đề 1 • Pháp lý & An toàn tài sản',
- title: '🛡️ Pháp lý & Cơ chế "Kiềng 3 chân" của Quỹ mở',
- html: `
- <p>Khác với các ứng dụng tích lũy "vùng xám" tự nhận tiền gửi và hứa trả lãi cố định, <strong>Quỹ mở</strong> tại Việt Nam hoạt động theo Luật Chứng khoán và chịu sự giám sát trực tiếp của Ủy ban Chứng khoán Nhà nước (UBCKNN) thông qua cơ chế <strong>Kiềng 3 chân độc lập</strong>:</p>
- <p>• <strong>Chân 1 — Công ty Quản lý Quỹ (VinaCapital, Dragon Capital, SSIAM...):</strong> Chỉ được quyền ra quyết định phân tích và đặt lệnh mua/bán cổ phiếu, trái phiếu theo điều lệ quỹ; <em>không được cầm tiền mặt</em> của nhà đầu tư.<br>
- • <strong>Chân 2 — Ngân hàng Giám sát (BIDV, Vietcombank, Standard Chartered...):</strong> Lưu ký toàn bộ tiền và chứng khoán của quỹ; kiểm soát từng lệnh chi để đảm bảo đúng pháp luật.<br>
- • <strong>Chân 3 — Trung tâm Lưu ký Chứng khoán Việt Nam (VSDC):</strong> Ghi nhận quyền sở hữu chứng chỉ quỹ trực tiếp trên tên của chính bạn.</p>
- <div class="modal-example-box">
- <strong>💡 Ví dụ thực tế:</strong> Ngay cả trong kịch bản xấu nhất là Công ty Quản lý Quỹ ngừng hoạt động, toàn bộ tài sản của quỹ vẫn nằm nguyên vẹn tại Ngân hàng Giám sát và được chuyển giao sang đơn vị khác quản lý hoặc thanh lý hoàn trả cho nhà đầu tư theo đúng tỷ lệ sở hữu tại VSDC.
- </div>
- `
- },
- {
- tag: 'Chuyên đề 2 • Định giá & Chi phí',
- title: '📊 Bản chất NAV & Biểu phí bán bậc thang',
- html: `
- <p>Nhiều người mới thường nhầm lẫn rằng quỹ có giá <strong>NAV 12.000đ/CCQ</strong> "rẻ hơn" và dễ tăng hơn quỹ có giá <strong>NAV 85.000đ/CCQ</strong>. Thực tế, giá NAV chỉ phản ánh tổng giá trị tài sản ròng chia cho số lượng chứng chỉ quỹ tại thời điểm hiện tại — quỹ lâu năm tăng trưởng tốt thì NAV tích lũy cao.</p>
- <p>Hiệu suất đầu tư của bạn phụ thuộc vào <strong>tỷ lệ % tăng trưởng của danh mục cổ phiếu bên trong quỹ</strong>, hoàn toàn không phụ thuộc vào thị giá NAV cao hay thấp.</p>
- <div class="modal-example-box">
- <strong>💡 Ví dụ số minh họa:</strong> Bạn bỏ <strong>10.000.000đ</strong> mua Quỹ A (NAV 10.000đ → được 1.000 CCQ) và <strong>10.000.000đ</strong> mua Quỹ B (NAV 50.000đ → được 200 CCQ). Nếu cả hai danh mục cùng tăng <strong>+15%</strong> sau 1 năm, tài khoản của bạn ở cả hai quỹ đều đạt đúng <strong>11.500.000đ</strong>!<br>
- <em>Lưu ý biểu phí:</em> Quỹ mở thường miễn phí mua (0%) nhưng áp dụng phí bán bậc thang (VD: 1,5% nếu bán dưới 6 tháng; 0,5% dưới 24 tháng; và <strong>0% miễn phí</strong> sau 24 tháng) nhằm khuyến khích kỷ luật đầu tư dài hạn.
- </div>
- `
- },
- {
- tag: 'Chuyên đề 3 • Chiến lược giải ngân',
- title: '⚙️ 3 Phương pháp Tích sản Thực chiến',
- html: `
- <p>Tùy vào dòng tiền sẵn có và thu nhập hàng tháng, nhà đầu tư cá nhân có thể vận hành 1 trong 3 phương pháp tích sản chuẩn mực:</p>
- <p>• <strong>1. DCA Định kỳ (Dollar-Cost Averaging):</strong> Trích một khoản cố định từ lương hàng tháng (VD: 3–5 triệu/tháng) mua đều đặn bất kể thị trường xanh hay đỏ. Khi giá giảm, cùng số tiền đó tự động mua được nhiều CCQ hơn.<br>
- • <strong>2. All-in (Giải ngân 1 lần):</strong> Dành cho khoản tiền nhàn rỗi lớn sẵn có trong tầm nhìn trên 5 năm; lợi nhuận kỳ vọng cao nhất nếu gặp xu hướng tăng dài hạn nhưng chịu biến động tâm lý mạnh nhất.<br>
- • <strong>3. Duy trì tỷ trọng & Tái cân bằng (70/30):</strong> Chia danh mục thành 70% Quỹ Cổ phiếu + 30% Quỹ Trái phiếu, định kỳ 6–12 tháng cân đối lại để tự động "bán cao ở phần tăng nóng, mua thấp ở phần chiết khấu".</p>
- <div class="modal-example-box">
- <strong>💡 Ví dụ kiểm chứng ngay trên web:</strong> Bạn có thể lên <strong>Mục 2 (Backtest)</strong>, tick chọn <em>"So sánh Đầu tư 1 cục (All-in)"</em> để đối chiếu trực tiếp hai đường này trên dữ liệu thực tế giai đoạn 2022–2025!
- </div>
- `
- },
- {
- tag: 'Chuyên đề 4 • Quản trị đầu ra',
- title: '🎯 Nguyên tắc Rút vốn & Khóa lãi',
- html: `
- <p>Mua quỹ mở rất dễ, nhưng biết <strong>khi nào nên rút tiền</strong> mới quyết định thành quả cuối cùng. Dưới đây là 4 tín hiệu rút vốn/khóa lãi chuẩn mực:</p>
- <p>• <strong>Tín hiệu 1 — Đạt mục tiêu tài chính đã định:</strong> Đã chạm mốc tiền mua nhà, quỹ học vấn cho con hoặc đến sát thời điểm cần dùng tiền mặt trong 6–12 tháng tới.<br>
- • <strong>Tín hiệu 2 — Tái cân bằng khi vượt tỷ trọng:</strong> Quỹ cổ phiếu tăng mạnh đẩy tỷ trọng từ 70% lên 85%, bạn chốt bớt 15% phần lãi chuyển sang quỹ trái phiếu an toàn.<br>
- • <strong>Tín hiệu 3 — Thay đổi nền tảng của quỹ:</strong> Quỹ thay đổi ban điều hành cốt lõi hoặc hiệu suất tụt hậu liên tục 6–8 quý so với nhóm cùng phân khúc.<br>
- • <strong>Tín hiệu 4 — Thoát bẫy "chờ hồi xanh mới cơ cấu":</strong> Nếu lỡ chọn sai quỹ kém hiệu quả, hãy chuyển đổi ngay sang quỹ tốt hơn thay vì ôm lỗ chờ về bờ.</p>
- <div class="modal-example-box">
- <strong>💡 Ví dụ minh họa:</strong> Nếu Quỹ X đang lỗ -20% và mất 3 năm mới hồi về hòa vốn, trong khi Quỹ Y chất lượng cao tăng +15%/năm, việc mạnh dạn cơ cấu sang Quỹ Y giúp bạn về bờ chỉ sau <strong>~1,6 năm</strong> thay vì chôn vốn 3 năm.
- </div>
- `
- },
- {
- tag: 'Chuyên đề 5 • Tâm lý học Hành vi',
- title: '🧠 Tâm lý qua các cú sập thị trường',
- html: `
- <p>Trong lịch sử hơn 20 năm của TTCK Việt Nam (2008, 2018, 03/2020 hay 04–11/2022), thị trường luôn xuất hiện những nhịp điều chỉnh <strong>-25% đến -40%</strong>. Đây chính là bộ lọc khắc nghiệt nhất giữa người tích sản kỷ luật và đám đông lướt sóng.</p>
- <p>Khi thị trường giảm sâu, 90% nhà đầu tư cá nhân thường ngừng nạp tiền hoặc bán cắt lỗ đúng vùng đáy vì sợ hãi — vô tình đánh mất giai đoạn tích lũy được nhiều chứng chỉ quỹ giá rẻ nhất.</p>
- <div class="modal-example-box">
- <strong>💡 Ví dụ số minh họa (Đỉnh 04/2022):</strong> Một nhà đầu tư bắt đầu tích sản 3 triệu/tháng đúng ngay đỉnh tháng 04/2022 trải qua 7 tháng đầu tài khoản tạm âm tới -22%. Nhưng nhờ kiên trì nạp đều qua vùng đáy tháng 11/2022 (lúc mua được lượng CCQ gấp 1,4 lần lúc đỉnh), toàn bộ danh mục đã xanh lãi trở lại ngay khi VN-Index mới chỉ hồi phục được một nửa quãng đường!
- </div>
- `
- },
- {
- tag: 'Chuyên đề 6 • Lộ trình Hệ thống hóa',
- title: '📘 Cẩm nang Nhập môn 20 chuyên đề & Bộ lọc 60+ Quỹ',
- html: `
- <p>Thay vì đọc tin tức rời rạc trên mạng xã hội dễ gây nhiễu loạn tâm lý, chương trình <strong>Đồng hành 199</strong> hệ thống hóa toàn bộ kiến thức đầu tư chứng chỉ quỹ thành một lộ trình tinh gọn từ con số 0:</p>
- <p>• <strong>Cẩm nang 20 chuyên đề cốt lõi:</strong> Từ tư duy quản lý tài chính cá nhân, quỹ dự phòng khẩn cấp, đọc vị báo cáo hoạt động quỹ đến kỹ thuật phân bổ danh mục.<br>
- • <strong>12 Nguyên tắc Tích sản & 250+ bài phân tích chuyên sâu:</strong> Cập nhật góc nhìn thực chiến theo từng chu kỳ kinh tế.<br>
- • <strong>File Excel so sánh chuyên sâu 60+ Quỹ mở:</strong> Phân loại rõ phong cách đầu tư, danh mục cổ phiếu Top 10, độ biến động và biểu phí từng quỹ.</p>
- <div class="modal-example-box">
- <strong>💡 Cách tiếp cận minh bạch:</strong> Bạn có thể tham gia trọn đời chỉ với <strong>199.000đ</strong> (bằng 4 ly trà sữa) hoặc nhận <strong>Miễn phí 100%</strong> khi mở tài khoản giao dịch quỹ mở chính thống trên Fmarket qua mã đối tác của Admin.
- </div>
- `
- }
- ];
-
- function openKnowledgeModal(idx) {
- const item = KNOWLEDGE_ARTICLES[idx];
- const modal = document.getElementById('knowledge-modal');
- if (!item || !modal) return;
- document.getElementById('km-tag').innerText = item.tag;
- document.getElementById('km-title').innerText = item.title;
- document.getElementById('km-body').innerHTML = item.html;
- modal.classList.add('open');
- document.body.style.overflow = 'hidden';
- }
-
- function closeKnowledgeModal() {
- const modal = document.getElementById('knowledge-modal');
- if (!modal) return;
- modal.classList.remove('open');
- document.body.style.overflow = '';
- }
-
- document.addEventListener('keydown', (e) => {
- if (e.key === 'Escape') closeKnowledgeModal();
- });
-
- /* ================= 7. VISITOR & SIMULATION COUNTER (FOOTER) ================= */
- function initVisitorCounter() {
- const visitsEl = document.getElementById('vc-visits');
- const simsEl = document.getElementById('vc-sims');
- if (!visitsEl || !simsEl) return;
-
- const BASE_VISITS = 14820;
- const BASE_SIMS = 38450;
- const VISIT_KEY = 'fsip365_local_visits_v1';
- const SIM_KEY = 'fsip365_local_sims_v1';
- const SESSION_FLAG = 'fsip365_session_counted_v1';
-
- let localVisits = 0;
- let localSims = 0;
- try {
- localVisits = parseInt(localStorage.getItem(VISIT_KEY) || '0', 10) || 0;
- localSims = parseInt(localStorage.getItem(SIM_KEY) || '0', 10) || 0;
- if (!sessionStorage.getItem(SESSION_FLAG)) {
- localVisits += 1;
- localStorage.setItem(VISIT_KEY, String(localVisits));
- sessionStorage.setItem(SESSION_FLAG, '1');
- }
- } catch (e) {
- localVisits = 1;
- }
-
- visitsEl.innerText = (BASE_VISITS + localVisits).toLocaleString('vi-VN');
- simsEl.innerText = (BASE_SIMS + localSims).toLocaleString('vi-VN');
- }
-
- function incrementSimCounter() {
- const simsEl = document.getElementById('vc-sims');
- if (!simsEl) return;
- const BASE_SIMS = 38450;
- const SIM_KEY = 'fsip365_local_sims_v1';
- let localSims = 0;
- try {
- localSims = (parseInt(localStorage.getItem(SIM_KEY) || '0', 10) || 0) + 1;
- localStorage.setItem(SIM_KEY, String(localSims));
- } catch (e) {
- localSims = 1;
- }
- simsEl.innerText = (BASE_SIMS + localSims).toLocaleString('vi-VN');
- }
-
- /* ================= INITIALIZATION (SINGLE CHART RENDER ON SHARE URL) ================= */
  calcSIP();
  calcGoal();
  calcCompareChannels();
  calcDip();
  renderCompassQuiz();
- initVisitorCounter();
-
- const hasUrlParams = new URLSearchParams(window.location.search).has('assets');
- initDcaSimulator(hasUrlParams);
- if (hasUrlParams) {
- const applied = applyUrlParamsIfAny();
- if (!applied) {
- runDcaSimulation();
- }
- }
-
+ initDcaSimulator();
+ applyUrlParamsIfAny();
  updateFilterCounts();
  renderComparison();
  renderFunds();
