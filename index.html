@@ -173,9 +173,76 @@
  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
  section {
- padding: 48px 0;
+ padding: 28px 0;
  scroll-margin-top: 76px;
  }
+
+ /* Distinct Colored Frames for Each of the 6 Sections */
+ .section-frame {
+ border-radius: 18px;
+ padding: 32px 28px;
+ border: 1.5px solid var(--border);
+ border-top-width: 5px;
+ box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+ min-width: 0;
+ }
+ .sec-pill {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ font-size: 0.76rem;
+ font-weight: 700;
+ text-transform: uppercase;
+ letter-spacing: 0.5px;
+ padding: 4px 11px;
+ border-radius: 999px;
+ margin-bottom: 10px;
+ }
+
+ /* Phần 1: Emerald Green */
+ .section-frame.theme-emerald {
+ background: linear-gradient(180deg, #ecfdf5 0%, #f8fefb 100%);
+ border-color: #a7f3d0;
+ border-top-color: #059669;
+ }
+ .section-frame.theme-emerald .sec-pill { background: #d1fae5; color: #065f46; }
+ .section-frame.theme-emerald .section-title { color: #064e3b; }
+
+ /* Phần 2: Royal Blue */
+ .section-frame.theme-blue {
+ background: linear-gradient(180deg, #eff6ff 0%, #f8fbff 100%);
+ border-color: #bfdbfe;
+ border-top-color: #2563eb;
+ }
+ .section-frame.theme-blue .sec-pill { background: #dbeafe; color: #1e40af; }
+ .section-frame.theme-blue .section-title { color: #1e3a8a; }
+
+ /* Phần 3: Teal / Cyan */
+ .section-frame.theme-teal {
+ background: linear-gradient(180deg, #f0fdfa 0%, #f8fefd 100%);
+ border-color: #99f6e4;
+ border-top-color: #0d9488;
+ }
+ .section-frame.theme-teal .sec-pill { background: #ccfbf1; color: #115e59; }
+ .section-frame.theme-teal .section-title { color: #134e4a; }
+
+ /* Phần 4: Warm Amber / Gold */
+ .section-frame.theme-amber {
+ background: linear-gradient(180deg, #fffbeb 0%, #fefdf7 100%);
+ border-color: #fde68a;
+ border-top-color: #d97706;
+ }
+ .section-frame.theme-amber .sec-pill { background: #fef3c7; color: #92400e; }
+ .section-frame.theme-amber .section-title { color: #78350f; }
+
+ /* Phần 5: Indigo */
+ .section-frame.theme-indigo {
+ background: linear-gradient(180deg, #eef2ff 0%, #f8f9ff 100%);
+ border-color: #c7d2fe;
+ border-top-color: #4f46e5;
+ }
+ .section-frame.theme-indigo .sec-pill { background: #e0e7ff; color: #3730a3; }
+ .section-frame.theme-indigo .section-title { color: #312e81; }
  .section-title { font-size: 1.6rem; margin-bottom: 8px; }
  .section-sub { color: var(--muted); margin-bottom: 24px; }
 
@@ -988,6 +1055,9 @@
  color: #fff;
  border-radius: 18px;
  padding: 40px;
+ border: 2px solid #f59e0b;
+ border-top: 5px solid #fbbf24;
+ box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
  }
  .course-header { margin-bottom: 28px; }
  .course-header h2 { font-size: 1.8rem; margin-bottom: 10px; line-height: 1.3; }
@@ -1117,7 +1187,8 @@
  .mobile-nav-wrap { display: block; }
  .nav { height: 56px; }
  .nav .btn { padding: 7px 13px; font-size: 0.84rem; }
- section { scroll-margin-top: 112px; padding: 36px 0; }
+ section { scroll-margin-top: 112px; padding: 20px 0; }
+ .section-frame { padding: 20px 14px; border-radius: 14px; }
  .hero { padding: 40px 0 32px; }
  .hero h1 { font-size: 1.7rem; }
  .chart-container { height: 260px; }
@@ -1434,7 +1505,9 @@
 <!-- MỤC 1: BỘ 4 CÔNG CỤ TÀI CHÍNH THỰC CHIẾN -->
 <section id="cong-cu">
  <div class="container">
- <h2 class="section-title">1. Thiết lập mục tiêu, Tích sản & Quản trị Danh mục</h2>
+ <div class="section-frame theme-emerald">
+ <span class="sec-pill">🧮 Công cụ Tích sản & Lãi kép</span>
+ <h2 class="section-title">Thiết lập mục tiêu, Tích sản & Quản trị Danh mục</h2>
  <p class="section-sub">Chuyển đổi linh hoạt giữa 4 công cụ thực chiến để tự tính toán trên số liệu thực tế của chính bạn.</p>
 
  <div class="card">
@@ -1442,7 +1515,7 @@
  <div class="tool-tabs" role="tablist">
  <button class="tool-tab-btn active" onclick="switchToolTab('sip', this)">📈 Tích sản định kỳ</button>
  <button class="tool-tab-btn" onclick="switchToolTab('goal', this)">🎯 Thiết lập mục tiêu</button>
- <button class="tool-tab-btn" onclick="switchToolTab('compare', this)">⚖️ 3. Quỹ mở vs Tiết kiệm</button>
+ <button class="tool-tab-btn" onclick="switchToolTab('compare', this)">⚖️ Quỹ mở vs Tiết kiệm</button>
  <button class="tool-tab-btn" onclick="switchToolTab('dip', this)">🛡️ Khả năng về bờ</button>
  </div>
 
@@ -1661,11 +1734,14 @@
  </div>
  </div>
  </div>
+ </div>
 </section>
 
 <!-- MỤC 2: PHÒNG THÍ NGHIỆM DANH MỤC & BACKTEST KỶ LUẬT TÍCH SẢN -->
 <section id="gia-lap-dca">
  <div class="container">
+ <div class="section-frame theme-blue">
+ <span class="sec-pill">📉 Phòng thí nghiệm Dữ liệu Lịch sử</span>
  <h2 class="section-title">Backtest hiệu quả đầu tư</h2>
  <p class="section-sub" id="dca-data-status">Đang tải chuỗi dữ liệu NAV & giá lịch sử...</p>
 
@@ -1830,11 +1906,14 @@
  <div class="dca-log-wrap" id="dca-log-wrap"></div>
  </div>
  </div>
+ </div>
 </section>
 
 <!-- MỤC 3: DỮ LIỆU QUỸ MỞ -->
 <section id="bang-quy">
  <div class="container">
+ <div class="section-frame theme-teal">
+ <span class="sec-pill">📊 Dữ liệu Quỹ mở Minh bạch</span>
  <h2 class="section-title">Theo dõi & So sánh Thị trường Quỹ mở</h2>
  <p class="section-sub" id="data-status">Đang tải dữ liệu quỹ mở...</p>
 
@@ -1881,14 +1960,17 @@
  </div>
  </div>
  </div>
+ </div>
 </section>
 
 <!-- MỤC 4: THỊ TRƯỜNG & GIÁ VÀNG -->
 <section id="thi-truong">
  <div class="container">
+ <div class="section-frame theme-amber">
+ <span class="sec-pill">🥇 Bảng giá Vàng & Vĩ mô</span>
  <div class="market-header">
  <div>
- <h2 class="section-title">4. Theo dõi Chỉ số thị trường</h2>
+ <h2 class="section-title">Theo dõi Chỉ số thị trường</h2>
  <p class="section-sub" style="margin-bottom:0;">Đối chiếu Giá vàng (Thế giới, SJC, DOJI, PNJ, Ngọc Thẩm), VN-Index, Tỷ giá USD, Bitcoin và Dầu thô.</p>
  </div>
  <div class="live-controls">
@@ -1983,12 +2065,15 @@
  <span id="last-sync">Đang đồng bộ dữ liệu trực tuyến...</span>
  </div>
  </div>
+ </div>
 </section>
 
 <!-- MỤC 5: THƯ VIỆN KIẾN THỨC & KÊNH VIDEO -->
 <section id="kien-thuc">
  <div class="container">
- <h2 class="section-title">5. Thư viện Kiến thức (Member Only)</h2>
+ <div class="section-frame theme-indigo">
+ <span class="sec-pill">📚 Hệ thống Kiến thức Nền tảng</span>
+ <h2 class="section-title">Thư viện Kiến thức (Member Only)</h2>
  <p class="section-sub">Hệ thống hóa từ nền tảng pháp lý đến kỷ luật vận hành danh mục thực tế qua bài viết và video chia sẻ thường xuyên.</p>
  <div class="grid-3">
  <div class="card topic-card">
@@ -2026,6 +2111,7 @@
  <div class="media-actions">
  <a href="https://www.youtube.com/@Openmindsethcn" target="_blank" rel="noopener" class="btn btn-yt">▶ Kênh YouTube @Openmindsethcn</a>
  <a href="https://www.facebook.com/openmindsethcn" target="_blank" rel="noopener" class="btn btn-fb">📘 Kênh Facebook Open Mindset</a>
+ </div>
  </div>
  </div>
  </div>
