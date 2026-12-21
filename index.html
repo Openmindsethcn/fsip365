@@ -336,12 +336,13 @@
 
  /* Portfolio Allocation Compass (Quiz 4 câu) */
  .compass-card {
- margin-top: 22px;
+ margin-top: 0;
+ margin-bottom: 22px;
  background: #ffffff;
- border: 1.5px solid #6ee7b7;
+ border: 1.5px solid #93c5fd;
  border-radius: 14px;
  padding: 22px 24px;
- box-shadow: 0 4px 16px rgba(5, 150, 105, 0.06);
+ box-shadow: 0 4px 16px rgba(37, 99, 235, 0.06);
  }
  .compass-header {
  display: flex;
@@ -352,7 +353,7 @@
  }
  .compass-header h3 {
  font-size: 1.08rem;
- color: #064e3b;
+ color: #1e3a8a;
  display: flex;
  align-items: center;
  gap: 8px;
@@ -360,7 +361,7 @@
  .compass-body {
  margin-top: 18px;
  padding-top: 18px;
- border-top: 1px dashed #a7f3d0;
+ border-top: 1px dashed #bfdbfe;
  }
  .compass-grid {
  display: grid;
@@ -1247,7 +1248,7 @@
  .topic-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
  .topic-card p { font-size: 0.9rem; color: var(--muted); }
  .media-banner {
- margin-top: 24px;
+ margin-top: 16px;
  background: var(--surface);
  border: 1.5px solid #fcd34d;
  border-radius: 14px;
@@ -1696,11 +1697,11 @@
  <div class="container nav">
  <a href="#" class="logo">FSIP<span>365</span>.com</a>
  <nav class="nav-links">
- <a href="#cong-cu">Tính lãi kép</a>
- <a href="#gia-lap-dca">Backtest hiệu quả đầu tư</a>
+ <a href="#gia-lap-dca">La bàn & Backtest</a>
+ <a href="#cong-cu">Bộ 4 Công cụ</a>
  <a href="#bang-quy">Dữ liệu Quỹ mở</a>
  <a href="#thi-truong">Thị trường & Vàng</a>
- <a href="#kien-thuc">Kiến thức</a>
+ <a href="#kenh-video">Kênh Video</a>
  <a href="#dong-hanh">Đồng hành</a>
  </nav>
  <a href="https://zalo.me/g/tppkqp666" target="_blank" rel="noopener" class="btn btn-primary">Liên hệ</a>
@@ -1709,11 +1710,11 @@
  <!-- Thanh Tab vuốt ngang cố định dưới Header cho Mobile -->
  <div class="mobile-nav-wrap">
  <nav class="mobile-nav-bar" id="mobile-nav-bar" aria-label="Điều hướng nhanh">
- <a href="#cong-cu" class="m-nav-pill active" data-target="cong-cu">🧮 Tính lãi kép</a>
- <a href="#gia-lap-dca" class="m-nav-pill" data-target="gia-lap-dca">📉 Backtest hiệu quả đầu tư</a>
+ <a href="#gia-lap-dca" class="m-nav-pill active" data-target="gia-lap-dca">🧭 La bàn & Backtest</a>
+ <a href="#cong-cu" class="m-nav-pill" data-target="cong-cu">🧮 Bộ 4 Công cụ</a>
  <a href="#bang-quy" class="m-nav-pill" data-target="bang-quy">📊 Dữ liệu Quỹ mở</a>
  <a href="#thi-truong" class="m-nav-pill" data-target="thi-truong">🥇 Vàng & Thị trường</a>
- <a href="#kien-thuc" class="m-nav-pill" data-target="kien-thuc">📚 Kiến thức</a>
+ <a href="#kenh-video" class="m-nav-pill" data-target="kenh-video">🎬 Kênh Video</a>
  <a href="#dong-hanh" class="m-nav-pill" data-target="dong-hanh">🤝 Đồng hành 199</a>
  </nav>
  </div>
@@ -1725,18 +1726,205 @@
  <h1>Công cụ mô phỏng tích sản - Xây lộ trình tích sản an toàn từ con số 0</h1>
  <p>Nền tảng tra cứu dữ liệu NAV quỹ mở, bộ công cụ mô phỏng tích sản định kỳ (SIP/DCA) theo dữ liệu lịch sử thực tế và hệ thống hóa kiến thức quản trị rủi ro chuẩn pháp lý tại Việt Nam.</p>
  <div class="hero-actions">
- <a href="#gia-lap-dca" class="btn btn-gold">Backtest hiệu quả đầu tư →</a>
+ <a href="#gia-lap-dca" class="btn btn-gold">La bàn Phân bổ & Backtest →</a>
  <a href="#bang-quy" class="btn btn-primary">Xem dữ liệu Quỹ mở</a>
  </div>
  </div>
 </div>
 
-<!-- MỤC 1: BỘ 4 CÔNG CỤ TÀI CHÍNH THỰC CHIẾN -->
+<!-- MỤC 1: LA BÀN PHÂN BỔ & PHÒNG THÍ NGHIỆM DỮ LIỆU LỊCH SỬ -->
+<section id="gia-lap-dca">
+ <div class="container">
+ <div class="section-frame theme-blue">
+ <span class="sec-pill">🧭 La bàn Phân bổ & Dữ liệu Lịch sử</span>
+ <h2 class="section-title">La bàn Phân bổ & Phòng thí nghiệm Dữ liệu Lịch sử</h2>
+ <p class="section-sub" id="dca-data-status">Đang tải chuỗi dữ liệu NAV & giá lịch sử...</p>
+
+<!-- LA BÀN PHÂN BỔ DANH MỤC (MINI QUIZ 4 CÂU HỎI CHO NGƯỜI MỚI) -->
+ <div class="compass-card" id="compass-card">
+ <div class="compass-header">
+ <div>
+ <h3>🧭 La bàn Phân bổ Danh mục (Trắc nghiệm 4 câu cho người mới)</h3>
+ <p style="font-size:0.86rem; color:#475569; margin-top:2px;">Chưa biết nên chia tỷ trọng Quỹ Cổ phiếu & Trái phiếu bao nhiêu? Chọn 4 đáp án bên dưới để nhận gợi ý phù hợp khẩu vị rủi ro.</p>
+ </div>
+ <button type="button" class="btn-clear" id="btn-toggle-compass" onclick="toggleCompassCard()">Thu gọn ↑</button>
+ </div>
+ <div class="compass-body" id="compass-body">
+ <div class="compass-grid" id="compass-questions-grid"></div>
+ <div class="compass-result-box" id="compass-result-box"></div>
+ </div>
+ </div>
+
+ <div class="card">
+ <!-- 4 Bài Kiểm tra Sức bền Lịch sử (Stress-Test) -->
+ <div class="dca-presets">
+ <span class="dca-presets-label">🧪 Bài test sức bền:</span>
+ <button type="button" class="preset-btn" onclick="applyStressTest('peak2022')">🔥 Thử thách "Đu đỉnh 04/2022"</button>
+ <button type="button" class="preset-btn" onclick="applyStressTest('covid2020')">🌊 Vượt bão Covid 03/2020</button>
+ <button type="button" class="preset-btn" onclick="applyStressTest('sleep7030')">⚖️ Danh mục "Ngủ ngon 70/30"</button>
+ <button type="button" class="preset-btn" onclick="applyStressTest('smartdip')">🚀 Smart DCA Bắt đáy -15%</button>
+ </div>
+
+ <div class="dca-layout">
+ <!-- CỘT TRÁI: CHỌN TÀI SẢN & CHẾ ĐỘ DANH MỤC -->
+ <div class="dca-box">
+ <div class="dca-box-title">
+ <span>Bước 1: Chọn Quỹ / Kênh & Chế độ chạy</span>
+ <span style="font-size:0.8rem; color:var(--muted);" id="dca-picked-count">Đã chọn 2/3</span>
+ </div>
+
+ <!-- Chuyển đổi So sánh độc lập vs Phối trộn Danh mục -->
+ <div class="dca-mode-bar" role="tablist">
+ <button type="button" class="dca-mode-btn active" id="btn-mode-compare" onclick="setDcaMode('compare')">📊 So sánh độc lập (1–3 Kênh)</button>
+ <button type="button" class="dca-mode-btn" id="btn-mode-portfolio" onclick="setDcaMode('portfolio')">🧩 Phối trộn 1 Danh mục (%)</button>
+ </div>
+
+ <div class="dca-selected-bar" id="dca-selected-bar"></div>
+
+ <!-- Khung phân bổ tỷ trọng % & tái cân bằng (chỉ hiện ở chế độ Danh mục) -->
+ <div class="dca-portfolio-box" id="dca-portfolio-box" style="display:none;"></div>
+
+ <div class="dca-group-pills" id="dca-group-pills">
+ <button type="button" class="dca-grp-btn active" onclick="setDcaGroup('ALL', this)">Tất cả</button>
+ <button type="button" class="dca-grp-btn" onclick="setDcaGroup('Quỹ mở', this)">Quỹ mở</button>
+ <button type="button" class="dca-grp-btn" onclick="setDcaGroup('ETF & Chỉ số', this)">ETF & Chỉ số</button>
+ <button type="button" class="dca-grp-btn" onclick="setDcaGroup('Bluechip VN', this)">Bluechip VN</button>
+ <button type="button" class="dca-grp-btn" onclick="setDcaGroup('Quốc tế (VNĐ)', this)">Quốc tế (VNĐ)</button>
+ </div>
+
+ <input type="text" id="dca-search" placeholder="Gõ mã quỹ hoặc kênh (VD: VESAF, DCDS, SP500, FPT...)" oninput="renderDcaAssetPool()" style="width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-family:inherit; font-size:0.88rem; background:#fff;">
+
+ <div class="dca-pool-grid" id="dca-pool-grid"></div>
+ </div>
+
+ <!-- CỘT PHẢI: THIẾT LẬP KỶ LUẬT GIẢI NGÂN & THỜI GIAN -->
+ <div class="dca-box">
+ <div class="dca-box-title">
+ <span>Bước 2: Thiết lập Kỷ luật giải ngân</span>
+ </div>
+
+ <div class="dca-form-row">
+ <div class="form-group">
+ <label>Vốn ban đầu (VNĐ)</label>
+ <input type="number" id="dca-initial" value="0" step="1000000" oninput="runDcaSimulation()">
+ <div class="quick-pills">
+ <button type="button" class="quick-pill" onclick="setVal('dca-initial', 0, runDcaSimulation)">0 đ</button>
+ <button type="button" class="quick-pill" onclick="setVal('dca-initial', 10000000, runDcaSimulation)">10 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('dca-initial', 50000000, runDcaSimulation)">50 Tr</button>
+ </div>
+ </div>
+ <div class="form-group">
+ <label>Số tiền nạp mỗi kỳ (VNĐ)</label>
+ <input type="number" id="dca-periodic" value="3000000" step="500000" oninput="runDcaSimulation()">
+ <div class="quick-pills">
+ <button type="button" class="quick-pill" onclick="setVal('dca-periodic', 1000000, runDcaSimulation)">1 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('dca-periodic', 3000000, runDcaSimulation)">3 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('dca-periodic', 5000000, runDcaSimulation)">5 Tr</button>
+ <button type="button" class="quick-pill" onclick="setVal('dca-periodic', 10000000, runDcaSimulation)">10 Tr</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- Chiến lược giải ngân thông minh -->
+ <div class="form-group">
+ <label>Chiến lược kỷ luật giải ngân</label>
+ <select id="dca-strategy" onchange="renderStrategyExtra(); runDcaSimulation();">
+ <option value="standard" selected>DCA Đều đặn (Cơ bản — Góp cố định mỗi kỳ)</option>
+ <option value="smart_dip">Smart DCA — Tăng tốc bơm thêm vốn khi giảm sâu</option>
+ <option value="step_up">Step-up DCA — Tăng dần mức góp mỗi năm theo lương</option>
+ </select>
+ </div>
+
+ <div id="dca-strategy-extra"></div>
+
+ <div class="dca-form-row">
+ <div class="form-group">
+ <label>Tần suất đầu tư</label>
+ <select id="dca-freq" onchange="toggleDcaDayField(); runDcaSimulation();">
+ <option value="monthly" selected>Hàng tháng (Định kỳ)</option>
+ <option value="quarterly">Hàng quý (3 tháng/lần)</option>
+ <option value="weekly">Hàng tuần (7 ngày/lần)</option>
+ </select>
+ </div>
+ <div class="form-group" id="dca-day-group">
+ <label>Ngày giải ngân trong tháng</label>
+ <input type="number" id="dca-day" value="10" min="1" max="28" oninput="runDcaSimulation()">
+ </div>
+ </div>
+
+ <div class="dca-form-row">
+ <div class="form-group" style="margin-bottom:8px;">
+ <label>Từ ngày</label>
+ <input type="date" id="dca-start" onchange="runDcaSimulation()">
+ </div>
+ <div class="form-group" style="margin-bottom:8px;">
+ <label>Đến ngày</label>
+ <input type="date" id="dca-end" onchange="runDcaSimulation()">
+ </div>
+ </div>
+
+ <div class="quick-pills" style="margin-bottom:10px;">
+ <button type="button" class="quick-pill" onclick="setDcaTimeRange('1y')">1 năm</button>
+ <button type="button" class="quick-pill" onclick="setDcaTimeRange('3y')">3 năm</button>
+ <button type="button" class="quick-pill" onclick="setDcaTimeRange('5y')">5 năm</button>
+ <button type="button" class="quick-pill" onclick="setDcaTimeRange('covid')">Từ đáy 04/2020</button>
+ <button type="button" class="quick-pill" onclick="setDcaTimeRange('peak2022')">Qua đỉnh 01/2022</button>
+ <button type="button" class="quick-pill" onclick="setDcaTimeRange('max')">Tối đa</button>
+ </div>
+
+ <label class="dca-sync-check">
+ <input type="checkbox" id="dca-sync-start" checked onchange="runDcaSimulation()">
+ <span><strong>Đồng bộ ngày bắt đầu chung:</strong> Tự động lấy mốc ngày mà tất cả quỹ/kênh đã chọn đều có dữ liệu để đối chiếu công bằng.</span>
+ </label>
+ <label class="dca-sync-check">
+ <input type="checkbox" id="dca-show-bank" checked onchange="runDcaSimulation()">
+ <span><strong>So sánh với Sổ tiết kiệm 6%/năm:</strong> Vẽ đường tham chiếu gửi tiết kiệm với cùng dòng tiền và ngày nộp thực tế.</span>
+ </label>
+ </div>
+ </div>
+
+ <!-- BẢNG KPI ĐỐI CHIẾU & SỨC CHỊU ĐỰNG TÂM LÝ -->
+ <div id="dca-summary-wrap" style="margin-bottom:20px;"></div>
+
+ <!-- HỘP CHẨN ĐOÁN & BÀI HỌC TỰ ĐỘNG (OPEN MINDSET) -->
+ <div id="dca-insight-wrap"></div>
+
+ <!-- BIỂU ĐỒ KÉP 2 TẦNG: TĂNG TRƯỞNG TÀI SẢN + ĐỘ SÂU SỤT GIẢM TÂM LÝ -->
+ <div class="chart-section" style="margin-top:0; padding-top:16px;">
+ <div class="chart-header">
+ <h3>Tầng 1: Biểu đồ tăng trưởng tài sản thực tế vs. Vốn gốc & Tiết kiệm (VNĐ)</h3>
+ <span class="chart-hint">Nếu ngày giải ngân rơi vào cuối tuần/ngày lễ, hệ thống tự khớp phiên kế tiếp</span>
+ </div>
+ <div class="chart-container">
+ <canvas id="dcaHistoryChart"></canvas>
+ </div>
+
+ <div class="chart-header" style="margin-top:24px; padding-top:18px; border-top:1px dashed var(--border);">
+ <h3>Tầng 2: Biểu đồ đo "Sức chịu đựng tâm lý" — Độ sâu sụt giảm từ đỉnh (%)</h3>
+ <span class="chart-hint">Vùng trũng âm càng sâu là lúc mua được nhiều CCQ chiết khấu nhất</span>
+ </div>
+ <div class="dca-dd-chart-wrap">
+ <canvas id="dcaDrawdownChart"></canvas>
+ </div>
+ </div>
+
+ <!-- NHẬT KÝ GIAO DỊCH TỪNG KỲ (ĐÓNG/MỞ) -->
+ <div style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+ <button type="button" class="btn-clear" id="btn-toggle-dca-log" onclick="toggleDcaLog()">📋 Xem chi tiết nhật ký từng kỳ giải ngân ↓</button>
+ <span style="font-size:0.82rem; color:var(--muted);">* Phí bán & thuế TNCN 0,1% ước tính theo biểu phí phổ biến của quỹ mở Việt Nam; dữ liệu quá khứ không cam kết tương lai.</span>
+ </div>
+ <div class="dca-log-wrap" id="dca-log-wrap"></div>
+ </div>
+ </div>
+ </div>
+</section>
+
+<!-- MỤC 2: BỘ 4 CÔNG CỤ TÍCH SẢN -->
 <section id="cong-cu">
  <div class="container">
  <div class="section-frame theme-emerald">
- <span class="sec-pill">🧮 Công cụ Tích sản & Lãi kép</span>
- <h2 class="section-title">Thiết lập mục tiêu, Tích sản & Quản trị Danh mục</h2>
+ <span class="sec-pill">🧮 Bộ 4 Công cụ Tích sản</span>
+ <h2 class="section-title">Bộ 4 Công cụ Tính toán & Tích sản Thực chiến</h2>
  <p class="section-sub">Chuyển đổi linh hoạt giữa 4 công cụ thực chiến để tự tính toán trên số liệu thực tế của chính bạn.</p>
 
  <div class="card">
@@ -1983,192 +2171,7 @@
  </div>
  </div>
 
- <!-- LA BÀN PHÂN BỔ DANH MỤC (MINI QUIZ 4 CÂU HỎI CHO NGƯỜI MỚI) -->
- <div class="compass-card" id="compass-card">
- <div class="compass-header">
- <div>
- <h3>🧭 La bàn Phân bổ Danh mục (Trắc nghiệm 4 câu cho người mới)</h3>
- <p style="font-size:0.86rem; color:#475569; margin-top:2px;">Chưa biết nên chia tỷ trọng Quỹ Cổ phiếu & Trái phiếu bao nhiêu? Chọn 4 đáp án bên dưới để nhận gợi ý phù hợp khẩu vị rủi ro.</p>
- </div>
- <button type="button" class="btn-clear" id="btn-toggle-compass" onclick="toggleCompassCard()">Thu gọn ↑</button>
- </div>
- <div class="compass-body" id="compass-body">
- <div class="compass-grid" id="compass-questions-grid"></div>
- <div class="compass-result-box" id="compass-result-box"></div>
- </div>
- </div>
- </div>
- </div>
-</section>
-
-<!-- MỤC 2: PHÒNG THÍ NGHIỆM DANH MỤC & BACKTEST KỶ LUẬT TÍCH SẢN -->
-<section id="gia-lap-dca">
- <div class="container">
- <div class="section-frame theme-blue">
- <span class="sec-pill">📉 Phòng thí nghiệm Dữ liệu Lịch sử</span>
- <h2 class="section-title">Backtest hiệu quả đầu tư</h2>
- <p class="section-sub" id="dca-data-status">Đang tải chuỗi dữ liệu NAV & giá lịch sử...</p>
-
- <div class="card">
- <!-- 4 Bài Kiểm tra Sức bền Lịch sử (Stress-Test) -->
- <div class="dca-presets">
- <span class="dca-presets-label">🧪 Bài test sức bền:</span>
- <button type="button" class="preset-btn" onclick="applyStressTest('peak2022')">🔥 Thử thách "Đu đỉnh 04/2022"</button>
- <button type="button" class="preset-btn" onclick="applyStressTest('covid2020')">🌊 Vượt bão Covid 03/2020</button>
- <button type="button" class="preset-btn" onclick="applyStressTest('sleep7030')">⚖️ Danh mục "Ngủ ngon 70/30"</button>
- <button type="button" class="preset-btn" onclick="applyStressTest('smartdip')">🚀 Smart DCA Bắt đáy -15%</button>
- </div>
-
- <div class="dca-layout">
- <!-- CỘT TRÁI: CHỌN TÀI SẢN & CHẾ ĐỘ DANH MỤC -->
- <div class="dca-box">
- <div class="dca-box-title">
- <span>Bước 1: Chọn Quỹ / Kênh & Chế độ chạy</span>
- <span style="font-size:0.8rem; color:var(--muted);" id="dca-picked-count">Đã chọn 2/3</span>
- </div>
-
- <!-- Chuyển đổi So sánh độc lập vs Phối trộn Danh mục -->
- <div class="dca-mode-bar" role="tablist">
- <button type="button" class="dca-mode-btn active" id="btn-mode-compare" onclick="setDcaMode('compare')">📊 So sánh độc lập (1–3 Kênh)</button>
- <button type="button" class="dca-mode-btn" id="btn-mode-portfolio" onclick="setDcaMode('portfolio')">🧩 Phối trộn 1 Danh mục (%)</button>
- </div>
-
- <div class="dca-selected-bar" id="dca-selected-bar"></div>
-
- <!-- Khung phân bổ tỷ trọng % & tái cân bằng (chỉ hiện ở chế độ Danh mục) -->
- <div class="dca-portfolio-box" id="dca-portfolio-box" style="display:none;"></div>
-
- <div class="dca-group-pills" id="dca-group-pills">
- <button type="button" class="dca-grp-btn active" onclick="setDcaGroup('ALL', this)">Tất cả</button>
- <button type="button" class="dca-grp-btn" onclick="setDcaGroup('Quỹ mở', this)">Quỹ mở</button>
- <button type="button" class="dca-grp-btn" onclick="setDcaGroup('ETF & Chỉ số', this)">ETF & Chỉ số</button>
- <button type="button" class="dca-grp-btn" onclick="setDcaGroup('Bluechip VN', this)">Bluechip VN</button>
- <button type="button" class="dca-grp-btn" onclick="setDcaGroup('Quốc tế (VNĐ)', this)">Quốc tế (VNĐ)</button>
- </div>
-
- <input type="text" id="dca-search" placeholder="Gõ mã quỹ hoặc kênh (VD: VESAF, DCDS, SP500, FPT...)" oninput="renderDcaAssetPool()" style="width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-family:inherit; font-size:0.88rem; background:#fff;">
-
- <div class="dca-pool-grid" id="dca-pool-grid"></div>
- </div>
-
- <!-- CỘT PHẢI: THIẾT LẬP KỶ LUẬT GIẢI NGÂN & THỜI GIAN -->
- <div class="dca-box">
- <div class="dca-box-title">
- <span>Bước 2: Thiết lập Kỷ luật giải ngân</span>
- </div>
-
- <div class="dca-form-row">
- <div class="form-group">
- <label>Vốn ban đầu (VNĐ)</label>
- <input type="number" id="dca-initial" value="0" step="1000000" oninput="runDcaSimulation()">
- <div class="quick-pills">
- <button type="button" class="quick-pill" onclick="setVal('dca-initial', 0, runDcaSimulation)">0 đ</button>
- <button type="button" class="quick-pill" onclick="setVal('dca-initial', 10000000, runDcaSimulation)">10 Tr</button>
- <button type="button" class="quick-pill" onclick="setVal('dca-initial', 50000000, runDcaSimulation)">50 Tr</button>
- </div>
- </div>
- <div class="form-group">
- <label>Số tiền nạp mỗi kỳ (VNĐ)</label>
- <input type="number" id="dca-periodic" value="3000000" step="500000" oninput="runDcaSimulation()">
- <div class="quick-pills">
- <button type="button" class="quick-pill" onclick="setVal('dca-periodic', 1000000, runDcaSimulation)">1 Tr</button>
- <button type="button" class="quick-pill" onclick="setVal('dca-periodic', 3000000, runDcaSimulation)">3 Tr</button>
- <button type="button" class="quick-pill" onclick="setVal('dca-periodic', 5000000, runDcaSimulation)">5 Tr</button>
- <button type="button" class="quick-pill" onclick="setVal('dca-periodic', 10000000, runDcaSimulation)">10 Tr</button>
- </div>
- </div>
- </div>
-
- <!-- Chiến lược giải ngân thông minh -->
- <div class="form-group">
- <label>Chiến lược kỷ luật giải ngân</label>
- <select id="dca-strategy" onchange="renderStrategyExtra(); runDcaSimulation();">
- <option value="standard" selected>DCA Đều đặn (Cơ bản — Góp cố định mỗi kỳ)</option>
- <option value="smart_dip">Smart DCA — Tăng tốc bơm thêm vốn khi giảm sâu</option>
- <option value="step_up">Step-up DCA — Tăng dần mức góp mỗi năm theo lương</option>
- </select>
- </div>
-
- <div id="dca-strategy-extra"></div>
-
- <div class="dca-form-row">
- <div class="form-group">
- <label>Tần suất đầu tư</label>
- <select id="dca-freq" onchange="toggleDcaDayField(); runDcaSimulation();">
- <option value="monthly" selected>Hàng tháng (Định kỳ)</option>
- <option value="quarterly">Hàng quý (3 tháng/lần)</option>
- <option value="weekly">Hàng tuần (7 ngày/lần)</option>
- </select>
- </div>
- <div class="form-group" id="dca-day-group">
- <label>Ngày giải ngân trong tháng</label>
- <input type="number" id="dca-day" value="10" min="1" max="28" oninput="runDcaSimulation()">
- </div>
- </div>
-
- <div class="dca-form-row">
- <div class="form-group" style="margin-bottom:8px;">
- <label>Từ ngày</label>
- <input type="date" id="dca-start" onchange="runDcaSimulation()">
- </div>
- <div class="form-group" style="margin-bottom:8px;">
- <label>Đến ngày</label>
- <input type="date" id="dca-end" onchange="runDcaSimulation()">
- </div>
- </div>
-
- <div class="quick-pills" style="margin-bottom:10px;">
- <button type="button" class="quick-pill" onclick="setDcaTimeRange('1y')">1 năm</button>
- <button type="button" class="quick-pill" onclick="setDcaTimeRange('3y')">3 năm</button>
- <button type="button" class="quick-pill" onclick="setDcaTimeRange('5y')">5 năm</button>
- <button type="button" class="quick-pill" onclick="setDcaTimeRange('covid')">Từ đáy 04/2020</button>
- <button type="button" class="quick-pill" onclick="setDcaTimeRange('peak2022')">Qua đỉnh 01/2022</button>
- <button type="button" class="quick-pill" onclick="setDcaTimeRange('max')">Tối đa</button>
- </div>
-
- <label class="dca-sync-check">
- <input type="checkbox" id="dca-sync-start" checked onchange="runDcaSimulation()">
- <span><strong>Đồng bộ ngày bắt đầu chung:</strong> Tự động lấy mốc ngày mà tất cả quỹ/kênh đã chọn đều có dữ liệu để đối chiếu công bằng.</span>
- </label>
- <label class="dca-sync-check">
- <input type="checkbox" id="dca-show-bank" checked onchange="runDcaSimulation()">
- <span><strong>So sánh với Sổ tiết kiệm 6%/năm:</strong> Vẽ đường tham chiếu gửi tiết kiệm với cùng dòng tiền và ngày nộp thực tế.</span>
- </label>
- </div>
- </div>
-
- <!-- BẢNG KPI ĐỐI CHIẾU & SỨC CHỊU ĐỰNG TÂM LÝ -->
- <div id="dca-summary-wrap" style="margin-bottom:20px;"></div>
-
- <!-- HỘP CHẨN ĐOÁN & BÀI HỌC TỰ ĐỘNG (OPEN MINDSET) -->
- <div id="dca-insight-wrap"></div>
-
- <!-- BIỂU ĐỒ KÉP 2 TẦNG: TĂNG TRƯỞNG TÀI SẢN + ĐỘ SÂU SỤT GIẢM TÂM LÝ -->
- <div class="chart-section" style="margin-top:0; padding-top:16px;">
- <div class="chart-header">
- <h3>Tầng 1: Biểu đồ tăng trưởng tài sản thực tế vs. Vốn gốc & Tiết kiệm (VNĐ)</h3>
- <span class="chart-hint">Nếu ngày giải ngân rơi vào cuối tuần/ngày lễ, hệ thống tự khớp phiên kế tiếp</span>
- </div>
- <div class="chart-container">
- <canvas id="dcaHistoryChart"></canvas>
- </div>
-
- <div class="chart-header" style="margin-top:24px; padding-top:18px; border-top:1px dashed var(--border);">
- <h3>Tầng 2: Biểu đồ đo "Sức chịu đựng tâm lý" — Độ sâu sụt giảm từ đỉnh (%)</h3>
- <span class="chart-hint">Vùng trũng âm càng sâu là lúc mua được nhiều CCQ chiết khấu nhất</span>
- </div>
- <div class="dca-dd-chart-wrap">
- <canvas id="dcaDrawdownChart"></canvas>
- </div>
- </div>
-
- <!-- NHẬT KÝ GIAO DỊCH TỪNG KỲ (ĐÓNG/MỞ) -->
- <div style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
- <button type="button" class="btn-clear" id="btn-toggle-dca-log" onclick="toggleDcaLog()">📋 Xem chi tiết nhật ký từng kỳ giải ngân ↓</button>
- <span style="font-size:0.82rem; color:var(--muted);">* Phí bán & thuế TNCN 0,1% ước tính theo biểu phí phổ biến của quỹ mở Việt Nam; dữ liệu quá khứ không cam kết tương lai.</span>
- </div>
- <div class="dca-log-wrap" id="dca-log-wrap"></div>
- </div>
+ 
  </div>
  </div>
 </section>
@@ -2332,45 +2335,17 @@
  </div>
 </section>
 
-<!-- MỤC 5: THƯ VIỆN KIẾN THỨC & KÊNH VIDEO -->
-<section id="kien-thuc">
+<!-- MỤC 5: KÊNH VIDEO & CỘNG ĐỒNG CHIA SẺ -->
+<section id="kenh-video">
  <div class="container">
  <div class="section-frame theme-indigo">
- <span class="sec-pill">📚 Hệ thống Kiến thức Nền tảng</span>
- <h2 class="section-title">Thư viện Kiến thức (Member Only)</h2>
- <p class="section-sub">Hệ thống hóa từ nền tảng pháp lý đến kỷ luật vận hành danh mục thực tế qua bài viết và video chia sẻ thường xuyên.</p>
- <div class="grid-3">
- <div class="card topic-card">
- <h3>🛡️ Pháp lý & Cơ chế "Kiềng 3 chân"</h3>
- <p>Tiền của nhà đầu tư đi đâu? Cách phân biệt quỹ mở UBCKNN cấp phép với các app Fintech vùng xám.</p>
- </div>
- <div class="card topic-card">
- <h3>📊 Bản chất NAV & Biểu phí</h3>
- <p>Vì sao quỹ giá NAV 100.000đ không hề đắt hơn quỹ 10.000đ và cách soi biểu phí bán qua từng mốc thời gian.</p>
- </div>
- <div class="card topic-card">
- <h3>⚙️ 3 Phương pháp Tích sản</h3>
- <p>So sánh ưu nhược điểm thực tế của DCA định kỳ hàng tháng, All-in và phương pháp duy trì tỷ trọng.</p>
- </div>
- <div class="card topic-card">
- <h3>🎯 Nguyên tắc Rút vốn & Khóa lãi</h3>
- <p>4 tín hiệu rút vốn chuẩn mực và cách thoát bẫy tâm lý "chờ quỹ hồi xanh mới cơ cấu".</p>
- </div>
- <div class="card topic-card">
- <h3>🧠 Tâm lý qua các cú sập</h3>
- <p>Dữ liệu lịch sử thị trường chứng khoán Việt Nam và cách quản trị dòng tiền nhàn rỗi khi chiết khấu sâu.</p>
- </div>
- <div class="card topic-card">
- <h3>📘 Cẩm nang Nhập môn 20 chuyên đề</h3>
- <p>Lộ trình từ con số 0 kèm bộ file Excel hệ thống hơn 60 quỹ mở dành riêng cho thành viên DONGHANH199.</p>
- </div>
- </div>
-
+ <span class="sec-pill">🎬 Kênh Video Chia sẻ Kiến thức</span>
+ <h2 class="section-title">Kênh YouTube & Facebook Chính thức</h2>
  <div class="media-banner">
  <div class="media-info">
  <span class="media-badge">🎬 Video Short & Video Dài cập nhật thường xuyên</span>
  <h3>Theo dõi Kênh Video Chia sẻ Kiến thức Tài chính Thực chiến</h3>
- <p>Bên cạnh kho bài viết, hệ thống <strong>video ngắn (Shorts/Reels)</strong> cô đọng dễ hiểu và các <strong>video dài phân tích chuyên sâu</strong> về chứng chỉ quỹ, quản trị rủi ro, tư duy tích sản được cập nhật thường xuyên trên 2 kênh chính thức. Mời mọi người bấm theo dõi để cùng đồng hành!</p>
+ <p>Hệ thống <strong>video ngắn (Shorts/Reels)</strong> cô đọng dễ hiểu và các <strong>video dài phân tích chuyên sâu</strong> về chứng chỉ quỹ, quản trị rủi ro, tư duy tích sản được cập nhật thường xuyên trên 2 kênh chính thức. Mời mọi người bấm theo dõi để cùng đồng hành!</p>
  </div>
  <div class="media-actions">
  <a href="https://www.youtube.com/@Openmindsethcn" target="_blank" rel="noopener" class="btn btn-yt">▶ Kênh YouTube @Openmindsethcn</a>
