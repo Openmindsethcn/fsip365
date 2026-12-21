@@ -2019,6 +2019,86 @@
     @media (max-width: 560px) {
       .dip-nav-grid { grid-template-columns: 1fr; }
     }
+  
+    /* DARKMODE_DCA_AND_MARKET_V3 */
+    #thi-truong .section-frame {
+      background: linear-gradient(180deg, #12151c 0%, #090b0f 100%) !important;
+      border: 1.5px solid #262b36 !important;
+      border-top: 5px solid #10b981 !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3) !important;
+      color: #e5e7eb !important;
+    }
+    #thi-truong .sec-pill {
+      background: rgba(16, 185, 129, 0.14) !important;
+      color: #6ee7b7 !important;
+      border: 1px solid rgba(16, 185, 129, 0.35) !important;
+    }
+    #thi-truong .section-title { color: #f8fafc !important; }
+    #thi-truong .section-sub { color: #9ca3af !important; }
+    #thi-truong .card {
+      background: #171b24 !important;
+      border: 1px solid #2a303d !important;
+      color: #e5e7eb !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+    }
+    #thi-truong h3, #thi-truong h4 { color: #f8fafc !important; }
+    #thi-truong .live-pill, #thi-truong .live-mini {
+      background: rgba(16, 185, 129, 0.14) !important;
+      color: #6ee7b7 !important;
+      border: 1px solid rgba(16, 185, 129, 0.3) !important;
+    }
+    #thi-truong .btn-refresh {
+      background: #1f2532 !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #374151 !important;
+    }
+    #thi-truong .btn-refresh:hover {
+      background: #10b981 !important;
+      color: #052e16 !important;
+      border-color: #34d399 !important;
+    }
+    #thi-truong .unit-switch {
+      background: #0f1218 !important;
+      border: 1px solid #2d3442 !important;
+    }
+    #thi-truong .unit-btn {
+      color: #9ca3af !important;
+      background: transparent !important;
+    }
+    #thi-truong .unit-btn.active {
+      background: #10b981 !important;
+      color: #042f2e !important;
+      font-weight: 700 !important;
+    }
+    #thi-truong .gold-table th {
+      background: #10131a !important;
+      color: #9ca3af !important;
+      border-bottom: 1px solid #2d3442 !important;
+    }
+    #thi-truong .gold-table td {
+      color: #e5e7eb !important;
+      border-bottom: 1px solid #222733 !important;
+    }
+    #thi-truong .gold-table tr:hover td {
+      background: rgba(255, 255, 255, 0.03) !important;
+    }
+    #thi-truong .price-strong { color: #f8fafc !important; }
+    #thi-truong .sub-note, #thi-truong .gold-updated-note, #thi-truong .market-footer-note {
+      color: #9ca3af !important;
+    }
+    #thi-truong .spread-tag {
+      background: #222836 !important;
+      color: #cbd5e1 !important;
+      border: 1px solid #323a4d !important;
+    }
+    #thi-truong .macro-card {
+      background: #171b24 !important;
+      border: 1px solid #2a303d !important;
+      color: #f1f5f9 !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25) !important;
+    }
+    #thi-truong .macro-label, #thi-truong .macro-sub { color: #9ca3af !important; }
+    #thi-truong .macro-val { color: #f8fafc !important; }
   </style>
 </head>
 <body>
@@ -5252,6 +5332,16 @@
       ctx.drawImage(mainChartCanvas, chartBoxX + 16, chartBoxY + 14, chartBoxW - 32, chartBoxH - 28);
     }
 
+    ctx.save();
+    ctx.translate(chartBoxX + chartBoxW / 2, chartBoxY + chartBoxH / 2 + 12);
+    ctx.rotate(-0.12);
+    ctx.font = '800 72px "Be Vietnam Pro", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
+    ctx.fillText('fsip365.com', 0, 0);
+    ctx.restore();
+
     ctx.fillStyle = '#94A3B8';
     ctx.font = '500 15px "Be Vietnam Pro", sans-serif';
     ctx.fillText('Tự tính, tự hiểu, tự quyết • Dữ liệu thực tế tại https://fsip365.com', 52, H - 38);
@@ -6334,11 +6424,10 @@
     try {
       localVisits = parseInt(localStorage.getItem(VISIT_KEY) || '0', 10) || 0;
       localSims = parseInt(localStorage.getItem(SIM_KEY) || '0', 10) || 0;
-      if (!sessionStorage.getItem(SESSION_FLAG)) {
-        localVisits += 1;
-        localStorage.setItem(VISIT_KEY, String(localVisits));
-        sessionStorage.setItem(SESSION_FLAG, '1');
-      }
+      localVisits += 1;
+      localSims += 1;
+      localStorage.setItem(VISIT_KEY, String(localVisits));
+      localStorage.setItem(SIM_KEY, String(localSims));
     } catch (e) {
       localVisits = 1;
     }
