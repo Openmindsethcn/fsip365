@@ -2105,6 +2105,7 @@
 
 
 
+
 <style id="fsip-upgrade-v2-styles">
 .fsip-gold-section-wrap, [data-fsip-gold-section] { background: transparent !important; color: #F8FAFC !important; padding-top: 10px !important; }
 .fsip-gold-section-title { color: #F8FAFC !important; font-size: 1.15rem !important; font-weight: 800 !important; margin-bottom: 10px !important; }
@@ -6541,6 +6542,7 @@
 
 
 
+
 <script id="fsip-upgrade-v2-script">
 (function () {
   "use strict";
@@ -6759,121 +6761,105 @@
   }
 
   /* =========================================================
-     MỤC 4: QUÉT SÂU CHUỖI PHIÊN GIAO DỊCH THỰC TẾ (600-700+ PHIÊN)
+     MỤC 4: LUÔN CHỌN MẢNG PHIÊN GIAO DỊCH NGÀY DÀI NHẤT (~3000+ PHIÊN)
+            THAY VÌ MẢNG KỲ DCA THÁNG (156 THÁNG) + TÍNH NĂM CHÍNH XÁC
      ========================================================= */
-  function findLongArrayInObject(obj, depth) {
-    if (!obj || typeof obj !== "object" || depth > 3) return null;
-    if (Array.isArray(obj) && obj.length >= 25) return obj;
-    const priorityKeys = [
-      "dailyReturns", "returns", "pnlSeries", "pctSeries", "returnSeries",
-      "history", "series", "points", "curve", "daily", "navSeries", "values", "timeline", "data"
-    ];
-    for (const k of priorityKeys) {
-      if (Array.isArray(obj[k]) && obj[k].length >= 25) return obj[k];
-    }
-    for (const val of Object.values(obj)) {
-      if (Array.isArray(val) && val.length >= 25) return val;
-    }
-    for (const val of Object.values(obj)) {
-      if (val && typeof val === "object" && !Array.isArray(val)) {
-        const nested = findLongArrayInObject(val, depth + 1);
-        if (nested) return nested;
-      }
-    }
+  function parseAnyDate(s) {
+    if (!s) return null;
+    const str = String(s).trim();
+    let m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    m = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
     return null;
   }
 
-  function extractDailyReturnsFromBtItem(item) {
-    const seriesArr = findLongArrayInObject(item, 0);
-    if (!seriesArr || !seriesArr.length) return [];
+  function collectAllArrays(obj, depth, seen, out, path) {
+    if (!obj || typeof obj !== "object" || depth > 4 || seen.has(obj)) return;
+    seen.add(obj);
+    if (Array.isArray(obj)) {
+      if (obj.length >= 20) out.push({ arr: obj, path: path, len: obj.length });
+      return;
+    }
+    for (const [k, v] of Object.entries(obj)) {
+      if (v && typeof v === "object") {
+        collectAllArrays(v, depth + 1, seen, out, path ? path + "." + k : k);
+      }
+    }
+  }
 
+  function extractDailyDataFromBtItem(item) {
+    const allArrays = [];
+    collectAllArrays(item, 0, new WeakSet(), allArrays, "");
+    if (!allArrays.length) return { returns: [], firstDate: null, lastDate: null };
+
+    // Sắp xếp theo độ dài GIẢM DẦN để luôn chọn mảng phiên ngày (~3000+ điểm) thay vì mảng tháng (156 điểm)
+    allArrays.sort((a, b) => b.len - a.len);
+
+    // Ưu tiên mảng chứa dữ liệu số hoặc object (không phải mảng chỉ toàn chuỗi ngày)
+    const primary =
+      allArrays.find((c) => {
+        const first = c.arr[0];
+        if (typeof first === "number") return true;
+        if (first && typeof first === "object" && !Array.isArray(first)) {
+          return Object.values(first).some((v) => typeof v === "number" && !Number.isNaN(v));
+        }
+        return false;
+      }) || allArrays[0];
+
+    const seriesArr = primary.arr;
+    const targetLen = seriesArr.length;
+
+    // Tìm mốc ngày đầu - cuối từ object hoặc mảng ngày song song cùng độ dài
+    let firstDate = null, lastDate = null;
     if (typeof seriesArr[0] === "object" && seriesArr[0] !== null) {
-      return seriesArr.map((pt) => {
-        for (const pk of ["returnPct", "profitPct", "pnlPct", "pct", "gainPct", "roi", "growthPct", "changePct"]) {
+      const dKey = Object.keys(seriesArr[0]).find((k) => /^(date|d|time|t|day|ngay)$/i.test(k));
+      if (dKey) {
+        firstDate = parseAnyDate(seriesArr[0][dKey]);
+        lastDate = parseAnyDate(seriesArr[targetLen - 1][dKey]);
+      }
+    }
+    if (!firstDate) {
+      const dateArrCand = allArrays.find((c) => c.len === targetLen && typeof c.arr[0] === "string" && parseAnyDate(c.arr[0]));
+      if (dateArrCand) {
+        firstDate = parseAnyDate(dateArrCand.arr[0]);
+        lastDate = parseAnyDate(dateArrCand.arr[targetLen - 1]);
+      }
+    }
+
+    // Trường hợp 1: Mảng object từng phiên ngày
+    if (typeof seriesArr[0] === "object" && seriesArr[0] !== null) {
+      const returns = seriesArr.map((pt) => {
+        for (const pk of ["returnPct", "profitPct", "pnlPct", "pct", "gainPct", "roi", "growthPct", "changePct", "profitPercent", "returnPercent"]) {
           if (typeof pt[pk] === "number" && !Number.isNaN(pt[pk])) return pt[pk];
         }
-        const v = Number(pt.value ?? pt.nav ?? pt.portfolio ?? pt.total ?? pt.marketValue ?? pt.amount ?? pt.y);
-        const c = Number(pt.invested ?? pt.principal ?? pt.cost ?? pt.capital ?? pt.totalInvested ?? pt.base);
+        let v = Number(pt.value ?? pt.navValue ?? pt.portfolioValue ?? pt.totalValue ?? pt.portfolio ?? pt.total ?? pt.marketValue ?? pt.amount ?? pt.equity ?? pt.y);
+        if ((Number.isNaN(v) || v <= 0) && typeof pt.nav === "number") {
+          const u = Number(pt.units ?? pt.ccq ?? pt.shares ?? pt.volume ?? pt.qty);
+          v = !Number.isNaN(u) && u > 0 ? pt.nav * u : pt.nav;
+        }
+        const c = Number(pt.invested ?? pt.principal ?? pt.cost ?? pt.capital ?? pt.totalInvested ?? pt.totalCost ?? pt.principalValue ?? pt.base);
         if (!Number.isNaN(v) && !Number.isNaN(c) && c > 0) return ((v - c) / c) * 100;
         return Number.isNaN(v) ? 0 : v;
       });
+      return { returns, firstDate, lastDate };
     }
 
+    // Trường hợp 2: Mảng số (tìm mảng vốn gốc song song cùng độ dài nếu có)
     const nums = seriesArr.map(Number).filter((n) => !Number.isNaN(n));
-    if (!nums.length) return [];
-
-    let costArr = null;
-    if (item && typeof item === "object") {
-      for (const ck of ["costSeries", "investedSeries", "principalSeries", "capitalSeries", "costs", "invested", "principal"]) {
-        if (Array.isArray(item[ck]) && item[ck].length === nums.length) {
-          costArr = item[ck].map(Number);
-          break;
-        }
-      }
-    }
-    if (costArr) {
-      return nums.map((v, i) => (costArr[i] > 0 ? ((v - costArr[i]) / costArr[i]) * 100 : 0));
+    const costCand = allArrays.find(
+      (c) => c.len === nums.length && c !== primary && typeof c.arr[0] === "number" && /cost|invest|principal|capital|von/i.test(c.path)
+    );
+    if (costCand) {
+      const costs = costCand.arr.map(Number);
+      const returns = nums.map((v, i) => (costs[i] > 0 ? ((v - costs[i]) / costs[i]) * 100 : 0));
+      return { returns, firstDate, lastDate };
     }
 
-    const isAlreadyPct = Math.abs(nums[0]) < 5 && nums.every((v) => v >= -100 && v <= 3000);
-    if (isAlreadyPct) return nums;
-
+    const isAlreadyPct = Math.abs(nums[0]) < 5 && nums.every((v) => v >= -100 && v <= 5000);
     const base0 = nums[0] || 1;
-    return nums.map((v) => ((v - base0) / base0) * 100);
-  }
-
-  function extractSeriesFromBacktestSVG(mainTable, tableFunds) {
-    const tableTop = mainTable.getBoundingClientRect().top;
-    const svgs = Array.from(document.querySelectorAll("svg")).filter((s) => {
-      if (s.offsetParent === null) return false;
-      const r = s.getBoundingClientRect();
-      return r.width > 220 && r.height > 120 && r.top < tableTop;
-    });
-
-    for (const svg of svgs) {
-      const yLabels = [];
-      svg.querySelectorAll("text").forEach((t) => {
-        const txt = (t.textContent || "").trim();
-        const m = txt.match(/^([+-]?\d+(?:[.,]\d+)?)\s*%$/);
-        if (m) {
-          const val = parseFloat(m[1].replace(",", "."));
-          const yAttr = parseFloat(t.getAttribute("y") || "0");
-          if (!Number.isNaN(val) && yAttr > 0) yLabels.push({ val, y: yAttr });
-        }
-      });
-      if (yLabels.length < 2) continue;
-
-      yLabels.sort((a, b) => a.y - b.y);
-      const topTick = yLabels[0], botTick = yLabels[yLabels.length - 1];
-      if (Math.abs(botTick.y - topTick.y) < 10) continue;
-
-      const polylines = Array.from(svg.querySelectorAll("polyline, path")).filter((el) => {
-        const stroke = (el.getAttribute("stroke") || "").toLowerCase();
-        if (!stroke || stroke === "none" || stroke.includes("rgba(255") || stroke.includes("94a3b8") || stroke.includes("64748b")) return false;
-        const ptsAttr = el.getAttribute("points");
-        if (ptsAttr && ptsAttr.trim().split(/\s+/).length >= 25) return true;
-        const dAttr = el.getAttribute("d") || "";
-        return (dAttr.match(/[Ll]/g) || []).length >= 25;
-      });
-
-      if (polylines.length >= tableFunds.length) {
-        return tableFunds.map((tf, idx) => {
-          const el = polylines[idx];
-          let ys = [];
-          const ptsAttr = el.getAttribute("points");
-          if (ptsAttr) {
-            ys = ptsAttr.trim().split(/\s+/).map((p) => parseFloat(p.split(",")[1])).filter((n) => !Number.isNaN(n));
-          } else {
-            const dAttr = el.getAttribute("d") || "";
-            const pairs = dAttr.match(/[ML]\s*([-\d.]+)[,\s]+([-\d.]+)/gi) || [];
-            ys = pairs.map((seg) => parseFloat(seg.replace(/^[ML]\s*/i, "").split(/[,\s]+/)[1])).filter((n) => !Number.isNaN(n));
-          }
-          const returns = ys.map((y) => topTick.val + ((y - topTick.y) / (botTick.y - topTick.y)) * (botTick.val - topTick.val));
-          return { ...tf, returns };
-        }).filter((f) => f.returns.length >= 25);
-      }
-    }
-    return [];
+    const returns = isAlreadyPct ? nums : nums.map((v) => ((v - base0) / base0) * 100);
+    return { returns, firstDate, lastDate };
   }
 
   function updateSessionDistributionTable() {
@@ -6895,39 +6881,31 @@
     if (!tableFunds.length) return;
 
     const btItems = Array.isArray(window.__FSIP_BT_ITEMS__) ? window.__FSIP_BT_ITEMS__ : [];
-    let fundSeriesList = tableFunds.map((tf, idx) => {
+    const fundSeriesList = tableFunds.map((tf, idx) => {
       const matchedItem =
         btItems.find((it) => {
           const code = String(it?.code || it?.symbol || it?.id || it?.name || it?.fund?.code || "").toLowerCase();
           return code && (code === tf.name.toLowerCase() || code.includes(tf.name.toLowerCase()));
         }) || btItems[idx];
 
-      const returns = extractDailyReturnsFromBtItem(matchedItem);
-      return { ...tf, returns };
-    }).filter((f) => f.returns.length >= 25);
+      const extracted = extractDailyDataFromBtItem(matchedItem);
+      return { ...tf, ...extracted };
+    }).filter((f) => f.returns.length >= 20);
 
-    if (!fundSeriesList.length) {
-      fundSeriesList = extractSeriesFromBacktestSVG(mainTable, tableFunds);
+    if (!fundSeriesList.length) return;
+
+    const sample = fundSeriesList[0];
+    const totalSessions = sample.returns.length;
+
+    // Tính số năm thực tế từ ngày đầu - cuối (hoặc chia cho 248 phiên/năm)
+    let years = 0;
+    if (sample.firstDate && sample.lastDate && sample.lastDate > sample.firstDate) {
+      years = Math.round((sample.lastDate - sample.firstDate) / (365.25 * 24 * 3600 * 1000));
     }
-
-    const tableWrapper = mainTable.closest("div") || mainTable;
-    let box = document.getElementById("fsip-session-distribution-box");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "fsip-session-distribution-box";
-      tableWrapper.insertAdjacentElement("afterend", box);
+    if (!years || years < 1) {
+      years = Math.max(1, Math.round(totalSessions / 248));
     }
-
-    if (!fundSeriesList.length) {
-      box.innerHTML = `
-        <h4>📊 Thống kê Số Phiên (Ngày) & Tỷ Lệ % Theo Biên Độ Lãi / Lỗ</h4>
-        <div class="fsip-dist-sub" style="margin-bottom:0;">Đang đồng bộ chuỗi phiên giao dịch từ biểu đồ Backtest... Hãy bấm <strong>Chạy Backtest</strong> để cập nhật bảng phân bổ chi tiết.</div>
-      `;
-      return;
-    }
-
-    const totalSessions = fundSeriesList[0].returns.length;
-    const years = Math.max(1, Math.min(20, Math.round(totalSessions / 245)));
+    years = Math.min(30, years);
 
     const fundStats = fundSeriesList.map(({ name, dotColor, returns }) => {
       const total = returns.length || 1;
@@ -6951,6 +6929,14 @@
       };
     });
 
+    const tableWrapper = mainTable.closest("div") || mainTable;
+    let box = document.getElementById("fsip-session-distribution-box");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "fsip-session-distribution-box";
+      tableWrapper.insertAdjacentElement("afterend", box);
+    }
+
     const fmtCell = (count, pct) =>
       `<strong>${count.toLocaleString("vi-VN")} phiên</strong><span class="fsip-dist-pct-muted">(${pct.toFixed(1).replace(".", ",")}%)</span>`;
     const headerCols = fundStats
@@ -6959,7 +6945,7 @@
 
     let rowsHtml = `
       <tr class="fsip-dist-row-pos"><td>Tổng số phiên có lãi / hòa vốn (≥ 0%)</td>${fundStats.map((f) => `<td>${fmtCell(f.posCount, f.posPct)}</td>`).join("")}</tr>
-      <tr class="fsip-dist-row-neg"><td>Tổng số phiên đang lỗ (&lt; 0%)</td>${fundStats.map((f) => `<td>${fmtCell(f.negCount, f.negPct)}</td>`).join("")}</tr>
+      <tr class="fsip-dist-row-neg"><td>Tổng số phiên đang lỗ (< 0%)</td>${fundStats.map((f) => `<td>${fmtCell(f.negCount, f.negPct)}</td>`).join("")}</tr>
     `;
 
     for (let k = 1; k <= years; k++) {
