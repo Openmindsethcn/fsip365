@@ -1697,8 +1697,8 @@
  <div class="container nav">
  <a href="#" class="logo">FSIP<span>365</span>.com</a>
  <nav class="nav-links">
- <a href="#gia-lap-dca">La bàn & Backtest</a>
- <a href="#cong-cu">Bộ 4 Công cụ</a>
+ <a href="#gia-lap-dca">La bàn & Phòng thí nghiệm</a>
+ <a href="#cong-cu">Lãi kép</a>
  <a href="#bang-quy">Dữ liệu Quỹ mở</a>
  <a href="#thi-truong">Thị trường & Vàng</a>
  <a href="#kenh-video">Kênh Video</a>
@@ -1710,8 +1710,8 @@
  <!-- Thanh Tab vuốt ngang cố định dưới Header cho Mobile -->
  <div class="mobile-nav-wrap">
  <nav class="mobile-nav-bar" id="mobile-nav-bar" aria-label="Điều hướng nhanh">
- <a href="#gia-lap-dca" class="m-nav-pill active" data-target="gia-lap-dca">🧭 La bàn & Backtest</a>
- <a href="#cong-cu" class="m-nav-pill" data-target="cong-cu">🧮 Bộ 4 Công cụ</a>
+ <a href="#gia-lap-dca" class="m-nav-pill active" data-target="gia-lap-dca">🧭 La bàn & Phòng thí nghiệm</a>
+ <a href="#cong-cu" class="m-nav-pill" data-target="cong-cu">🧮 Lãi kép</a>
  <a href="#bang-quy" class="m-nav-pill" data-target="bang-quy">📊 Dữ liệu Quỹ mở</a>
  <a href="#thi-truong" class="m-nav-pill" data-target="thi-truong">🥇 Vàng & Thị trường</a>
  <a href="#kenh-video" class="m-nav-pill" data-target="kenh-video">🎬 Kênh Video</a>
@@ -1726,26 +1726,24 @@
  <h1>Công cụ mô phỏng tích sản - Xây lộ trình tích sản an toàn từ con số 0</h1>
  <p>Nền tảng tra cứu dữ liệu NAV quỹ mở, bộ công cụ mô phỏng tích sản định kỳ (SIP/DCA) theo dữ liệu lịch sử thực tế và hệ thống hóa kiến thức quản trị rủi ro chuẩn pháp lý tại Việt Nam.</p>
  <div class="hero-actions">
- <a href="#gia-lap-dca" class="btn btn-gold">La bàn Phân bổ & Backtest →</a>
+ <a href="#gia-lap-dca" class="btn btn-gold">La bàn Phân bổ & Phòng thí nghiệm →</a>
  <a href="#bang-quy" class="btn btn-primary">Xem dữ liệu Quỹ mở</a>
  </div>
  </div>
 </div>
 
-<!-- MỤC 1: LA BÀN PHÂN BỔ & PHÒNG THÍ NGHIỆM DỮ LIỆU LỊCH SỬ -->
+<!-- MỤC 1: LA BÀN PHÂN BỔ DANH MỤC & PHÒNG THÍ NGHIỆM DỮ LIỆU LỊCH SỬ -->
 <section id="gia-lap-dca">
  <div class="container">
  <div class="section-frame theme-blue">
- <span class="sec-pill">🧭 La bàn Phân bổ & Dữ liệu Lịch sử</span>
- <h2 class="section-title">La bàn Phân bổ & Phòng thí nghiệm Dữ liệu Lịch sử</h2>
- <p class="section-sub" id="dca-data-status">Đang tải chuỗi dữ liệu NAV & giá lịch sử...</p>
+ <span class="sec-pill">🧭 La bàn Phân bổ Danh mục</span>
+ <h2 class="section-title">La bàn Phân bổ Danh mục</h2>
 
 <!-- LA BÀN PHÂN BỔ DANH MỤC (MINI QUIZ 4 CÂU HỎI CHO NGƯỜI MỚI) -->
  <div class="compass-card" id="compass-card">
  <div class="compass-header">
  <div>
- <h3>🧭 La bàn Phân bổ Danh mục (Trắc nghiệm 4 câu cho người mới)</h3>
- <p style="font-size:0.86rem; color:#475569; margin-top:2px;">Chưa biết nên chia tỷ trọng Quỹ Cổ phiếu & Trái phiếu bao nhiêu? Chọn 4 đáp án bên dưới để nhận gợi ý phù hợp khẩu vị rủi ro.</p>
+ <p style="font-size:0.88rem; color:#475569; margin-top:0;"><strong>Trắc nghiệm 4 câu cho người mới:</strong> Chưa biết nên chia tỷ trọng Quỹ Cổ phiếu & Trái phiếu bao nhiêu? Chọn 4 đáp án bên dưới để nhận gợi ý phù hợp khẩu vị rủi ro.</p>
  </div>
  <button type="button" class="btn-clear" id="btn-toggle-compass" onclick="toggleCompassCard()">Thu gọn ↑</button>
  </div>
@@ -1754,6 +1752,9 @@
  <div class="compass-result-box" id="compass-result-box"></div>
  </div>
  </div>
+
+ <h2 class="section-title">Phòng thí nghiệm Dữ liệu Lịch sử</h2>
+ <p class="section-sub" id="dca-data-status">Đang tải chuỗi dữ liệu NAV & giá lịch sử...</p>
 
  <div class="card">
  <!-- 4 Bài Kiểm tra Sức bền Lịch sử (Stress-Test) -->
@@ -1919,12 +1920,12 @@
  </div>
 </section>
 
-<!-- MỤC 2: BỘ 4 CÔNG CỤ TÍCH SẢN -->
+<!-- MỤC 2: LÃI KÉP -->
 <section id="cong-cu">
  <div class="container">
  <div class="section-frame theme-emerald">
- <span class="sec-pill">🧮 Bộ 4 Công cụ Tích sản</span>
- <h2 class="section-title">Bộ 4 Công cụ Tính toán & Tích sản Thực chiến</h2>
+ <span class="sec-pill">🧮 Lãi kép</span>
+ <h2 class="section-title">Lãi kép</h2>
  <p class="section-sub">Chuyển đổi linh hoạt giữa 4 công cụ thực chiến để tự tính toán trên số liệu thực tế của chính bạn.</p>
 
  <div class="card">
@@ -3615,6 +3616,9 @@
  let peakVal = 0;
  let maxDrawdown = 0;
  let maxDrawdownDate = firstExecDate;
+ let maxProfit = -Infinity;
+ let maxProfitPct = 0;
+ let maxProfitDate = firstExecDate;
 
  let underwaterStartTime = null;
  let maxUnderwaterDays = 0;
@@ -3637,6 +3641,12 @@
  }
 
  const curVal = runningUnits * closePrice;
+ const curProfit = curVal - runningInvested;
+ if (curProfit > maxProfit) {
+ maxProfit = curProfit;
+ maxProfitPct = runningInvested > 0 ? (curProfit / runningInvested) * 100 : 0;
+ maxProfitDate = dStr;
+ }
  totalSessions++;
  if (curVal >= runningInvested - 1) {
  greenSessions++;
@@ -3695,6 +3705,9 @@
  netProfit,
  roiPct,
  xirrPct,
+ maxProfit: maxProfit === -Infinity ? netProfit : maxProfit,
+ maxProfitPct: maxProfit === -Infinity ? roiPct : maxProfitPct,
+ maxProfitDate,
  maxDrawdown,
  maxDrawdownDate,
  maxUnderwaterDays,
@@ -3806,6 +3819,9 @@
  let peakVal = 0;
  let maxDrawdown = 0;
  let maxDrawdownDate = firstExecDate;
+ let maxProfit = -Infinity;
+ let maxProfitPct = 0;
+ let maxProfitDate = firstExecDate;
  let underwaterStartTime = null;
  let maxUnderwaterDays = 0;
  let greenSessions = 0;
@@ -3910,6 +3926,13 @@
  let curVal = 0;
  selectedAssets.forEach(a => { curVal += unitsHeld[a.code] * prices[a.code]; });
 
+ const curProfit = curVal - totalInvested;
+ if (curProfit > maxProfit) {
+ maxProfit = curProfit;
+ maxProfitPct = totalInvested > 0 ? (curProfit / totalInvested) * 100 : 0;
+ maxProfitDate = dStr;
+ }
+
  totalSessions++;
  if (curVal >= totalInvested - 1) {
  greenSessions++;
@@ -3997,6 +4020,9 @@
  netProfit,
  roiPct,
  xirrPct,
+ maxProfit: maxProfit === -Infinity ? netProfit : maxProfit,
+ maxProfitPct: maxProfit === -Infinity ? roiPct : maxProfitPct,
+ maxProfitDate,
  maxDrawdown,
  maxDrawdownDate,
  maxUnderwaterDays,
@@ -4102,11 +4128,13 @@
 
  let bestFinal = -Infinity, bestCodeFinal = null;
  let bestXirr = -Infinity, bestCodeXirr = null;
+ let bestMaxProfit = -Infinity, bestCodeMaxProfit = null;
  let bestDd = -Infinity, bestCodeDd = null;
 
  results.forEach(r => {
  if (r.finalValue > bestFinal) { bestFinal = r.finalValue; bestCodeFinal = r.asset.code; }
  if (r.xirrPct !== null && r.xirrPct > bestXirr) { bestXirr = r.xirrPct; bestCodeXirr = r.asset.code; }
+ if (r.maxProfit > bestMaxProfit) { bestMaxProfit = r.maxProfit; bestCodeMaxProfit = r.asset.code; }
  if (r.maxDrawdown > bestDd) { bestDd = r.maxDrawdown; bestCodeDd = r.asset.code; }
  });
 
@@ -4188,6 +4216,15 @@
  const cls = diffBank >= 0 ? 'pos' : 'neg';
  const sign = diffBank >= 0 ? '+' : '';
  return `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><span class="${cls}">${sign}${fmt(diffBank)}</span> <span class="sub-note">(Tiết kiệm đạt ${fmt(r.bankFinalValue)})</span></div></td>`;
+ }).join('')}
+ </tr>
+ <tr>
+ <td class="metric-label">Lợi nhuận cao nhất</td>
+ ${results.map(r => {
+ const cls = r.maxProfit >= 0 ? 'pos' : 'neg';
+ const sign = r.maxProfit >= 0 ? '+' : '';
+ const badge = (results.length > 1 && r.asset.code === bestCodeMaxProfit) ? '<span class="best-badge">Cao nhất</span>' : '';
+ return `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><span class="${cls}">${sign}${fmt(r.maxProfit)} (${sign}${r.maxProfitPct.toFixed(1).replace('.', ',')}%)</span>${badge} <span class="sub-note">(Đỉnh ngày ${formatVnDate(r.maxProfitDate)})</span></div></td>`;
  }).join('')}
  </tr>
  <tr>
