@@ -2142,12 +2142,77 @@
 }
 #fsip-session-distribution-box h4 { font-size: 16px; font-weight: 800; color: #0F172A; margin: 0 0 4px 0; }
 #fsip-session-distribution-box .fsip-dist-sub { font-size: 13px; color: #64748B; margin-bottom: 14px; }
-.fsip-dist-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid #E2E8F0; }
-.fsip-dist-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; font-variant-numeric: tabular-nums; }
-.fsip-dist-table th { background: #FEFCE8; color: #0F172A; font-weight: 700; padding: 12px 14px; border-bottom: 1px solid #FDE68A; white-space: nowrap; }
-.fsip-dist-table td { padding: 11px 14px; border-bottom: 1px solid #F1F5F9; color: #1E293B; }
+#fsip-session-distribution-box {
+  max-width: 100%;
+  overflow: hidden;
+}
+.fsip-scroll-hint {
+  display: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  background: #F1F5F9;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+.fsip-dist-table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+}
+.fsip-dist-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.fsip-dist-table th {
+  background: #FEFCE8;
+  color: #0F172A;
+  font-weight: 700;
+  padding: 12px 14px;
+  border-bottom: 1px solid #FDE68A;
+  white-space: nowrap;
+}
+.fsip-dist-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #F1F5F9;
+  color: #1E293B;
+  white-space: nowrap;
+}
 .fsip-dist-table tr:last-child td { border-bottom: none; }
-.fsip-dist-table td:first-child { font-weight: 600; color: #334155; background: #F8FAFC; width: 35%; }
+.fsip-dist-table th:first-child,
+.fsip-dist-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  white-space: normal;
+  min-width: 185px;
+  max-width: 220px;
+  box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+}
+.fsip-dist-table th:first-child { background: #FEFCE8; z-index: 3; }
+.fsip-dist-table td:first-child { font-weight: 600; color: #334155; background: #F8FAFC; }
+.fsip-dist-table th:not(:first-child),
+.fsip-dist-table td:not(:first-child) { min-width: 165px; }
+@media (max-width: 768px) {
+  .fsip-scroll-hint { display: block; }
+  #fsip-session-distribution-box { padding: 14px; }
+  .fsip-dist-table th, .fsip-dist-table td { padding: 10px 11px; font-size: 13px; }
+  .fsip-dist-table th:first-child,
+  .fsip-dist-table td:first-child { min-width: 155px; max-width: 175px; }
+  .fsip-dist-table th:not(:first-child),
+  .fsip-dist-table td:not(:first-child) { min-width: 155px; }
+}
 .fsip-dist-row-pos td:not(:first-child) { color: #059669; font-weight: 700; }
 .fsip-dist-row-neg td:not(:first-child) { color: #DC2626; font-weight: 700; }
 .fsip-badge-pos { display: inline-block; background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
@@ -2626,9 +2691,6 @@
  <!-- BẢNG KPI ĐỐI CHIẾU & SỨC CHỊU ĐỰNG TÂM LÝ -->
  <div id="dca-summary-wrap" style="margin-bottom:20px;"></div>
 
- <!-- HỘP CHẨN ĐOÁN & BÀI HỌC TỰ ĐỘNG (OPEN MINDSET) -->
- <div id="dca-insight-wrap"></div>
-
  <!-- BIỂU ĐỒ KÉP 2 TẦNG: TĂNG TRƯỞNG TÀI SẢN + ĐỘ SÂU SỤT GIẢM TÂM LÝ -->
  <div class="chart-section" style="margin-top:0; padding-top:16px;">
  <div class="chart-header">
@@ -2654,6 +2716,9 @@
  <span style="font-size:0.82rem; color:var(--muted);">* Phí bán & thuế TNCN 0,1% ước tính theo biểu phí phổ biến của quỹ mở Việt Nam; dữ liệu quá khứ không cam kết tương lai.</span>
  </div>
  <div class="dca-log-wrap" id="dca-log-wrap"></div>
+
+ <!-- HỘP BÀI HỌC THỰC TẾ (DƯỚI CÙNG) -->
+ <div id="dca-insight-wrap" style="margin-top:20px;"></div>
  </div>
  </div>
  </div>
@@ -2819,59 +2884,11 @@
  </div>
 </section>
 
-<!-- MỤC 5: THƯ VIỆN KIẾN THỨC & KÊNH VIDEO -->
+<!-- MỤC 5: KÊNH VIDEO CHIA SẺ KIẾN THỨC -->
 <section id="kien-thuc">
  <div class="container">
  <div class="section-frame theme-indigo">
- <span class="sec-pill">📚 Hệ thống Kiến thức Nền tảng</span>
- <h2 class="section-title">Thư viện Kiến thức (Member Only)</h2>
- <p class="section-sub">Hệ thống hóa từ nền tảng pháp lý đến kỷ luật vận hành danh mục thực tế qua bài viết và video chia sẻ thường xuyên.</p>
-      <div class="grid-3">
-        <div class="card topic-card clickable-topic" onclick="openKnowledgeModal(0)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openKnowledgeModal(0)">
-          <div>
-            <h3>🛡️ Pháp lý & Cơ chế "Kiềng 3 chân"</h3>
-            <p>Tiền của nhà đầu tư đi đâu? Cách phân biệt quỹ mở UBCKNN cấp phép với các app Fintech vùng xám.</p>
-          </div>
-          <span class="topic-read-more">📖 Đọc tóm tắt 2 phút & ví dụ →</span>
-        </div>
-        <div class="card topic-card clickable-topic" onclick="openKnowledgeModal(1)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openKnowledgeModal(1)">
-          <div>
-            <h3>📊 Bản chất NAV & Biểu phí</h3>
-            <p>Vì sao quỹ giá NAV 100.000đ không hề đắt hơn quỹ 10.000đ và cách soi biểu phí bán qua từng mốc thời gian.</p>
-          </div>
-          <span class="topic-read-more">📖 Đọc tóm tắt 2 phút & ví dụ →</span>
-        </div>
-        <div class="card topic-card clickable-topic" onclick="openKnowledgeModal(2)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openKnowledgeModal(2)">
-          <div>
-            <h3>⚙️ 3 Phương pháp Tích sản</h3>
-            <p>So sánh ưu nhược điểm thực tế của DCA định kỳ hàng tháng, All-in và phương pháp duy trì tỷ trọng.</p>
-          </div>
-          <span class="topic-read-more">📖 Đọc tóm tắt 2 phút & ví dụ →</span>
-        </div>
-        <div class="card topic-card clickable-topic" onclick="openKnowledgeModal(3)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openKnowledgeModal(3)">
-          <div>
-            <h3>🎯 Nguyên tắc Rút vốn & Khóa lãi</h3>
-            <p>4 tín hiệu rút vốn chuẩn mực và cách thoát bẫy tâm lý "chờ quỹ hồi xanh mới cơ cấu".</p>
-          </div>
-          <span class="topic-read-more">📖 Đọc tóm tắt 2 phút & ví dụ →</span>
-        </div>
-        <div class="card topic-card clickable-topic" onclick="openKnowledgeModal(4)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openKnowledgeModal(4)">
-          <div>
-            <h3>🧠 Tâm lý qua các cú sập</h3>
-            <p>Dữ liệu lịch sử thị trường chứng khoán Việt Nam và cách quản trị dòng tiền nhàn rỗi khi chiết khấu sâu.</p>
-          </div>
-          <span class="topic-read-more">📖 Đọc tóm tắt 2 phút & ví dụ →</span>
-        </div>
-        <div class="card topic-card clickable-topic" onclick="openKnowledgeModal(5)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openKnowledgeModal(5)">
-          <div>
-            <h3>📘 Cẩm nang Nhập môn 20 chuyên đề</h3>
-            <p>Lộ trình từ con số 0 kèm bộ file Excel hệ thống hơn 60 quỹ mở dành riêng cho thành viên DONGHANH199.</p>
-          </div>
-          <span class="topic-read-more">📖 Đọc tóm tắt 2 phút & ví dụ →</span>
-        </div>
-      </div>
-
- <div class="media-banner">
+ <div class="media-banner" style="margin-top: 0;">
  <div class="media-info">
  <span class="media-badge">🎬 Video Short & Video Dài cập nhật thường xuyên</span>
  <h3>Theo dõi Kênh Video Chia sẻ Kiến thức Tài chính Thực chiến</h3>
@@ -3590,9 +3607,7 @@
 
   function formatDurationDays(days) {
     if (!days || days <= 0) return '0 ngày (Luôn xanh)';
-    if (days < 45) return `${Math.round(days)} ngày`;
-    const months = (days / 30.4375).toFixed(1).replace('.', ',');
-    return `${months} tháng (${Math.round(days)} ngày)`;
+    return `${Math.round(days).toLocaleString('vi-VN')} ngày`;
   }
 
   function initDcaSimulator(skipInitialRun = false) {
@@ -4275,6 +4290,10 @@
     let peakVal = 0;
     let maxDrawdown = 0;
     let maxDrawdownDate = firstExecDate;
+    let maxGainPct = -Infinity;
+    let maxGainDate = firstExecDate;
+    let maxGainPct = -Infinity;
+    let maxGainDate = firstExecDate;
 
     let underwaterStartTime = null;
     let maxUnderwaterDays = 0;
@@ -4298,6 +4317,11 @@
 
       const curVal = runningUnits * closePrice;
       totalSessions++;
+      const curGainPct = runningInvested > 0 ? ((curVal - runningInvested) / runningInvested) * 100 : 0;
+      if (curGainPct > maxGainPct) {
+        maxGainPct = curGainPct;
+        maxGainDate = dStr;
+      }
       if (curVal >= runningInvested - 1) {
         greenSessions++;
         if (underwaterStartTime !== null) {
@@ -4355,6 +4379,10 @@
       netProfit,
       roiPct,
       xirrPct,
+      maxGainPct: maxGainPct === -Infinity ? roiPct : maxGainPct,
+      maxGainDate,
+      maxGainPct: maxGainPct === -Infinity ? roiPct : maxGainPct,
+      maxGainDate,
       maxDrawdown,
       maxDrawdownDate,
       maxUnderwaterDays,
@@ -4597,6 +4625,11 @@
       selectedAssets.forEach(a => { curVal += unitsHeld[a.code] * prices[a.code]; });
 
       totalSessions++;
+      const curGainPct = totalInvested > 0 ? ((curVal - totalInvested) / totalInvested) * 100 : 0;
+      if (curGainPct > maxGainPct) {
+        maxGainPct = curGainPct;
+        maxGainDate = dStr;
+      }
       if (curVal >= totalInvested - 1) {
         greenSessions++;
         if (underwaterStartTime !== null) {
@@ -4862,11 +4895,13 @@
 
     let bestFinal = -Infinity, bestCodeFinal = null;
     let bestXirr = -Infinity, bestCodeXirr = null;
+    let bestGain = -Infinity, bestCodeGain = null;
     let bestDd = -Infinity, bestCodeDd = null;
 
     results.forEach(r => {
       if (r.finalValue > bestFinal) { bestFinal = r.finalValue; bestCodeFinal = r.asset.code; }
       if (r.xirrPct !== null && r.xirrPct > bestXirr) { bestXirr = r.xirrPct; bestCodeXirr = r.asset.code; }
+      if (r.maxGainPct > bestGain) { bestGain = r.maxGainPct; bestCodeGain = r.asset.code; }
       if (r.maxDrawdown > bestDd) { bestDd = r.maxDrawdown; bestCodeDd = r.asset.code; }
     });
 
@@ -4959,6 +4994,15 @@
               }).join('')}
             </tr>
             <tr>
+              <td class="metric-label">Mức tăng trưởng cao nhất</td>
+              ${results.map(r => {
+                const gSign = r.maxGainPct >= 0 ? '+' : '';
+                const gCls = r.maxGainPct >= 0 ? 'pos' : 'neg';
+                const badge = (results.length > 1 && r.asset.code === bestCodeGain) ? '<span class="best-badge">Cao nhất</span>' : '';
+                return `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><span class="${gCls}">${gSign}${r.maxGainPct.toFixed(2).replace('.', ',')}%</span>${badge} <span class="sub-note">(Đỉnh ngày ${formatVnDate(r.maxGainDate)})</span></div></td>`;
+              }).join('')}
+            </tr>
+            <tr>
               <td class="metric-label">Sụt giảm sâu nhất (Max Drawdown)</td>
               ${results.map(r => {
                 const badge = (results.length > 1 && r.asset.code === bestCodeDd) ? '<span class="best-badge">Êm nhất</span>' : '';
@@ -4985,29 +5029,93 @@
     window._lastDcaMeta = { appliedStartStr, stratOpts };
   }
 
+  function buildMultiFundTakeProfitHtml(fundStats, years) {
+    if (!fundStats || fundStats.length === 0) return '';
+    const itemsHtml = fundStats.map(f => {
+      const m20 = f.milestones['+20%'];
+      const m30 = f.milestones['+30%'];
+      let detail = `<strong>${f.name}:</strong> Có <strong>${f.posCount.toLocaleString('vi-VN')}/${f.totalSessions.toLocaleString('vi-VN')} phiên (${f.posPct.toFixed(1).replace('.', ',')}%)</strong> duy trì trạng thái có lãi/hòa vốn so với vốn gốc tích lũy. `;
+      if (m20 && m20.pct >= 12) {
+        detail += `Đạt <strong>${m20.count.toLocaleString('vi-VN')} phiên (${m20.pct.toFixed(1).replace('.', ',')}%)</strong> lãi từ <strong>+20% trở lên</strong>${m30 ? ` và <strong>${m30.count.toLocaleString('vi-VN')} phiên (${m30.pct.toFixed(1).replace('.', ',')}%)</strong> vượt mốc <strong>+30%</strong>` : ''} — biên độ đủ rộng để cân nhắc <strong>chốt lời chủ động từng phần (15%–30% tỷ trọng)</strong> khi chạm mục tiêu, rồi tái phân bổ sang quỹ trái phiếu hoặc chờ nhịp điều chỉnh.`;
+      } else {
+        detail += `Số phiên vượt ngưỡng lãi +20% đạt <strong>${m20 ? m20.count.toLocaleString('vi-VN') : 0} phiên (${m20 ? m20.pct.toFixed(1).replace('.', ',') : '0,0'}%)</strong>, phù hợp hơn với kỷ luật <strong>tích sản đều đặn (DCA)</strong> để gom chứng chỉ quỹ thay vì lướt sóng ngắn hạn.`;
+      }
+      return `<div style="margin-top:6px;">• ${detail}</div>`;
+    }).join('');
+
+    return `<strong>Cơ hội chốt lời chủ động theo biên độ (${years} năm):</strong>${itemsHtml}`;
+  }
+
   function renderDcaInsights(results, stratOpts) {
     const wrap = document.getElementById('dca-insight-wrap');
     if (!wrap || results.length === 0) return;
 
     const sortedByVal = results.slice().sort((a, b) => b.finalValue - a.finalValue);
     const top = sortedByVal[0];
-    const diffBank = top.finalValue - top.bankFinalValue;
 
-    const bullet1 = diffBank >= 0
-      ? `<strong>Hiệu quả vượt kênh an toàn:</strong> ${top.asset.code} đạt <strong>${fmt(top.finalValue)}</strong> (XIRR ${top.xirrPct !== null ? top.xirrPct.toFixed(1).replace('.', ',') + '%/năm' : 'N/A'}), cao hơn <strong>+${fmt(diffBank)}</strong> so với gửi tiết kiệm 6%/năm trên cùng dòng tiền.${results.length > 1 ? ` Trong nhóm đối chiếu, ${top.asset.code} vượt ${sortedByVal[sortedByVal.length - 1].asset.code} khoảng <strong>${fmt(top.finalValue - sortedByVal[sortedByVal.length - 1].asset.code)}</strong>.` : ''}`
-      : `<strong>Góc nhìn chu kỳ ngắn:</strong> Trong khung thời gian này, ${top.asset.code} đang thấp hơn sổ tiết kiệm 6%/năm khoảng <strong>${fmt(Math.abs(diffBank))}</strong>. Quỹ cổ phiếu cần tối thiểu 3–5 năm để chu kỳ tăng trưởng doanh nghiệp phản ánh vào NAV.`;
+    const bullet1 = results.length === 1
+      ? (() => {
+          const diffBank = top.finalValue - top.bankFinalValue;
+          return diffBank >= 0
+            ? `<strong>Hiệu quả vượt kênh an toàn:</strong> ${top.asset.code} đạt <strong>${fmt(top.finalValue)}</strong> (XIRR ${top.xirrPct !== null ? top.xirrPct.toFixed(1).replace('.', ',') + '%/năm' : 'N/A'}), cao hơn <strong>+${fmt(diffBank)}</strong> so với gửi tiết kiệm 6%/năm trên cùng dòng tiền.`
+            : `<strong>Góc nhìn chu kỳ ngắn:</strong> Trong khung thời gian này, ${top.asset.code} đang thấp hơn sổ tiết kiệm 6%/năm khoảng <strong>${fmt(Math.abs(diffBank))}</strong>. Quỹ cổ phiếu cần tối thiểu 3–5 năm để chu kỳ tăng trưởng doanh nghiệp phản ánh vào NAV.`;
+        })()
+      : `<strong>So sánh hiệu quả & đỉnh tăng trưởng:</strong> ${results.map(r => {
+          const diffBank = r.finalValue - r.bankFinalValue;
+          const bSign = diffBank >= 0 ? '+' : '';
+          const xirrStr = r.xirrPct !== null ? `${r.xirrPct.toFixed(1).replace('.', ',')}%/năm` : 'N/A';
+          return `<strong>${r.asset.code}</strong> đạt <strong>${fmt(r.finalValue)}</strong> (XIRR ${xirrStr}, đỉnh tăng trưởng <strong>+${r.maxGainPct.toFixed(1).replace('.', ',')}%</strong> ngày ${formatVnDate(r.maxGainDate)}, chênh tiết kiệm 6%: <strong>${bSign}${fmt(diffBank)}</strong>)`;
+        }).join('; ')}.`;
 
-    const bullet2 = `<strong>Thử thách tâm lý thực tế:</strong> Đã có giai đoạn danh mục sụt giảm sâu nhất <strong>${top.maxDrawdown.toFixed(1).replace('.', ',')}%</strong> (vào ngày ${formatVnDate(top.maxDrawdownDate)}) và tài khoản nằm dưới vốn gốc liên tục <strong>${formatDurationDays(top.maxUnderwaterDays)}</strong>. ${stratOpts.strategy === 'smart_dip' && top.dipTriggerCount > 0 ? `Nhờ kích hoạt <strong>${top.dipTriggerCount} lần bơm thêm vốn bắt đáy</strong>, bạn đã gom được lượng lớn chứng chỉ quỹ giá rẻ ngay vùng chiết khấu.` : 'Nếu hoảng loạn bán tháo đúng vùng đáy đó thay vì giữ kỷ luật tích sản, nhà đầu tư sẽ biến khoản lỗ tạm thời thành lỗ thật.'}`;
+    const bullet2 = results.length === 1
+      ? `<strong>Thử thách tâm lý thực tế:</strong> Đã có giai đoạn danh mục sụt giảm sâu nhất <strong>${top.maxDrawdown.toFixed(1).replace('.', ',')}%</strong> (ngày ${formatVnDate(top.maxDrawdownDate)}) và tài khoản nằm dưới vốn gốc liên tục <strong>${formatDurationDays(top.maxUnderwaterDays)}</strong>. ${stratOpts.strategy === 'smart_dip' && top.dipTriggerCount > 0 ? `Nhờ kích hoạt <strong>${top.dipTriggerCount} lần bơm thêm vốn bắt đáy</strong>, bạn đã gom được lượng lớn chứng chỉ quỹ giá rẻ ngay vùng chiết khấu.` : 'Nếu hoảng loạn bán tháo đúng vùng đáy đó thay vì giữ kỷ luật tích sản, nhà đầu tư sẽ biến khoản lỗ tạm thời thành lỗ thật.'}`
+      : `<strong>Thử thách tâm lý & độ êm danh mục:</strong> ${results.map(r => `<strong>${r.asset.code}</strong> sụt giảm sâu nhất <strong>${r.maxDrawdown.toFixed(1).replace('.', ',')}%</strong> (ngày ${formatVnDate(r.maxDrawdownDate)}), gồng lỗ lâu nhất <strong>${formatDurationDays(r.maxUnderwaterDays)}</strong>`).join('; ')}. Giữ kỷ luật nạp đều qua vùng chiết khấu giúp hạ giá vốn bình quân đáng kể.`;
 
-    const bullet3 = `<strong>Bài học phí & thuế:</strong> Nếu tất toán toàn bộ ngay hôm nay, tổng phí bán và thuế TNCN 0,1% tính chuẩn theo từng lô nắm giữ ước tính khoảng <strong>${fmt(top.totalExitFeeAndTax)}</strong>. Với quỹ mở, các lô nắm giữ trên 24 tháng sẽ được miễn phí bán (0%), chỉ chịu 0,1% thuế khi rút tiền.`;
+    const bullet3 = `<strong>Bài học phí & thuế:</strong> Nếu tất toán toàn bộ ngay hôm nay, tổng phí bán và thuế TNCN 0,1% tính chuẩn theo từng lô nắm giữ ước tính khoảng ${results.map(r => `<strong>${r.asset.code}: ${fmt(r.totalExitFeeAndTax)}</strong>`).join(' | ')}. Với quỹ mở, các lô nắm giữ trên 24 tháng sẽ được miễn phí bán (0%), chỉ chịu 0,1% thuế khi rút tiền.`;
+
+    const computedStats = results.map(r => {
+      const rets = [];
+      let fDate = null, lDate = null;
+      if (r.valMap instanceof Map && r.invMap instanceof Map) {
+        for (const [dStr, curVal] of r.valMap.entries()) {
+          const invVal = r.invMap.get(dStr);
+          if (typeof curVal === 'number' && typeof invVal === 'number' && invVal > 0) {
+            if (!fDate) fDate = dStr;
+            lDate = dStr;
+            rets.push(((curVal - invVal) / invVal) * 100);
+          }
+        }
+      }
+      const total = rets.length || 1;
+      const posCount = rets.filter(v => v >= -1e-6).length;
+      const m20 = rets.filter(v => v >= 20).length;
+      const m30 = rets.filter(v => v >= 30).length;
+      const d1 = fDate ? parseIsoDate(fDate) : null;
+      const d2 = lDate ? parseIsoDate(lDate) : null;
+      const yrs = (d1 && d2 && d2 > d1) ? Math.max(1, Math.round((d2 - d1) / (365.25 * 86400000))) : Math.max(1, Math.round(total / 248));
+      return {
+        name: r.asset.code,
+        totalSessions: total,
+        posCount,
+        posPct: (posCount / total) * 100,
+        years: yrs,
+        milestones: {
+          '+20%': { count: m20, pct: (m20 / total) * 100 },
+          '+30%': { count: m30, pct: (m30 / total) * 100 }
+        }
+      };
+    });
+    const yrsDisplay = computedStats[0] ? computedStats[0].years : 1;
+    const tpHtml = buildMultiFundTakeProfitHtml(computedStats, yrsDisplay);
 
     wrap.innerHTML = `
-      <div class="dca-insight-box">
-        <div class="dca-insight-title">💡 Chẩn đoán & Bài học Thực chiến (Open Mindset)</div>
+      <div class="dca-insight-box" style="margin-bottom:0;">
+        <div class="dca-insight-title">💡 Bài học thực tế</div>
         <ul class="dca-insight-list">
           <li>${bullet1}</li>
           <li>${bullet2}</li>
           <li>${bullet3}</li>
+          <li id="fsip-tp-insight-item">${tpHtml}</li>
         </ul>
       </div>
     `;
@@ -6858,7 +6966,7 @@
     const fundSeriesList = tableFunds.map((tf, idx) => {
       const matchedItem =
         btItems.find((it) => {
-          const code = String(it?.code || it?.symbol || it?.id || it?.name || it?.fund?.code || "").toLowerCase();
+          const code = String(it?.asset?.code || it?.code || it?.symbol || it?.id || it?.name || it?.fund?.code || "").toLowerCase();
           return code && (code === tf.name.toLowerCase() || code.includes(tf.name.toLowerCase()));
         }) || btItems[idx];
 
@@ -6930,28 +7038,21 @@
       `;
     }
 
-    const bestTP = [...fundStats].sort(
-      (a, b) => (b.milestones["+20%"]?.count || b.milestones["+10%"]?.count || 0) - (a.milestones["+20%"]?.count || a.milestones["+10%"]?.count || 0)
-    )[0];
-    const m20 = bestTP.milestones["+20%"];
-    const m30 = bestTP.milestones["+30%"];
-    let insightText = `Trong giai đoạn <strong>${years} năm</strong> (${bestTP.totalSessions.toLocaleString("vi-VN")} phiên giao dịch thực tế), quỹ <strong>${bestTP.name}</strong> có <strong>${bestTP.posCount.toLocaleString("vi-VN")} phiên (${bestTP.posPct.toFixed(1).replace(".", ",")}%)</strong> duy trì trạng thái có lãi/hòa vốn so với vốn gốc tích lũy. `;
-    if (m20 && m20.pct >= 12) {
-      insightText += `Có tới <strong>${m20.count.toLocaleString("vi-VN")} phiên (${m20.pct.toFixed(1).replace(".", ",")}%)</strong> danh mục mở rộng biên độ lãi từ <strong>+20% trở lên</strong>${m30 ? ` và <strong>${m30.count.toLocaleString("vi-VN")} phiên (${m30.pct.toFixed(1).replace(".", ",")}%)</strong> vượt mốc <strong>+30%</strong>` : ""} — tần suất đủ rộng để cân nhắc <strong>chốt lời chủ động từng phần (15%–30% tỷ trọng)</strong> khi chạm mốc mục tiêu, sau đó tái phân bổ sang quỹ trái phiếu hoặc chờ nhịp điều chỉnh.`;
-    } else {
-      insightText += `Số phiên vượt ngưỡng lãi +20% đạt <strong>${m20 ? m20.count : 0} phiên (${m20 ? m20.pct.toFixed(1).replace(".", ",") : "0,0"}%)</strong>, phù hợp hơn với kỷ luật <strong>tích sản đều đặn (DCA)</strong> để gom chứng chỉ quỹ thay vì lướt sóng ngắn hạn.`;
+    const tpInsightEl = document.getElementById("fsip-tp-insight-item");
+    if (tpInsightEl && typeof buildMultiFundTakeProfitHtml === "function") {
+      tpInsightEl.innerHTML = buildMultiFundTakeProfitHtml(fundStats, years);
     }
 
     box.innerHTML = `
       <h4>📊 Thống kê Số Phiên (Ngày) & Tỷ Lệ % Theo Biên Độ Lãi / Lỗ (Chu kỳ ${years} năm • ${totalSessions.toLocaleString("vi-VN")} phiên)</h4>
       <div class="fsip-dist-sub">Đo lường số phiên giao dịch thực tế và tỷ lệ % thời gian danh mục đạt từng ngưỡng biên độ từ ±10% đến ±${years * 10}% so với vốn gốc tích lũy.</div>
+      <div class="fsip-scroll-hint">← Vuốt ngang bảng sang trái/phải để xem đầy đủ các quỹ →</div>
       <div class="fsip-dist-table-wrap">
         <table class="fsip-dist-table">
           <thead><tr><th>Mốc biên độ hiệu suất</th>${headerCols}</tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
       </div>
-      <div class="fsip-takeprofit-insight">💡 <strong>Nhận xét Cơ hội Chốt lời chủ động:</strong> ${insightText}</div>
     `;
   }
 
