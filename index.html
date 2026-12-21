@@ -6789,14 +6789,36 @@
   }
 
   function extractDailyDataFromBtItem(item) {
+    // Ưu tiên đọc trực tiếp chuỗi phiên giao dịch hàng ngày từ Map (valMap & invMap)
+    if (item && item.valMap instanceof Map && item.invMap instanceof Map && item.valMap.size > 0) {
+      const returns = [];
+      let firstDateStr = null;
+      let lastDateStr = null;
+
+      for (const [dStr, curVal] of item.valMap.entries()) {
+        const invVal = item.invMap.get(dStr);
+        if (typeof curVal === "number" && typeof invVal === "number" && invVal > 0) {
+          if (!firstDateStr) firstDateStr = dStr;
+          lastDateStr = dStr;
+          returns.push(((curVal - invVal) / invVal) * 100);
+        }
+      }
+
+      if (returns.length > 0) {
+        return {
+          returns,
+          firstDate: parseAnyDate(firstDateStr),
+          lastDate: parseAnyDate(lastDateStr)
+        };
+      }
+    }
+
+    // Fallback nếu dữ liệu ở dạng Array
     const allArrays = [];
     collectAllArrays(item, 0, new WeakSet(), allArrays, "");
     if (!allArrays.length) return { returns: [], firstDate: null, lastDate: null };
 
-    // Sắp xếp theo độ dài GIẢM DẦN để luôn chọn mảng phiên ngày (~3000+ điểm) thay vì mảng tháng (156 điểm)
     allArrays.sort((a, b) => b.len - a.len);
-
-    // Ưu tiên mảng chứa dữ liệu số hoặc object (không phải mảng chỉ toàn chuỗi ngày)
     const primary =
       allArrays.find((c) => {
         const first = c.arr[0];
@@ -6808,58 +6830,10 @@
       }) || allArrays[0];
 
     const seriesArr = primary.arr;
-    const targetLen = seriesArr.length;
-
-    // Tìm mốc ngày đầu - cuối từ object hoặc mảng ngày song song cùng độ dài
-    let firstDate = null, lastDate = null;
-    if (typeof seriesArr[0] === "object" && seriesArr[0] !== null) {
-      const dKey = Object.keys(seriesArr[0]).find((k) => /^(date|d|time|t|day|ngay)$/i.test(k));
-      if (dKey) {
-        firstDate = parseAnyDate(seriesArr[0][dKey]);
-        lastDate = parseAnyDate(seriesArr[targetLen - 1][dKey]);
-      }
-    }
-    if (!firstDate) {
-      const dateArrCand = allArrays.find((c) => c.len === targetLen && typeof c.arr[0] === "string" && parseAnyDate(c.arr[0]));
-      if (dateArrCand) {
-        firstDate = parseAnyDate(dateArrCand.arr[0]);
-        lastDate = parseAnyDate(dateArrCand.arr[targetLen - 1]);
-      }
-    }
-
-    // Trường hợp 1: Mảng object từng phiên ngày
-    if (typeof seriesArr[0] === "object" && seriesArr[0] !== null) {
-      const returns = seriesArr.map((pt) => {
-        for (const pk of ["returnPct", "profitPct", "pnlPct", "pct", "gainPct", "roi", "growthPct", "changePct", "profitPercent", "returnPercent"]) {
-          if (typeof pt[pk] === "number" && !Number.isNaN(pt[pk])) return pt[pk];
-        }
-        let v = Number(pt.value ?? pt.navValue ?? pt.portfolioValue ?? pt.totalValue ?? pt.portfolio ?? pt.total ?? pt.marketValue ?? pt.amount ?? pt.equity ?? pt.y);
-        if ((Number.isNaN(v) || v <= 0) && typeof pt.nav === "number") {
-          const u = Number(pt.units ?? pt.ccq ?? pt.shares ?? pt.volume ?? pt.qty);
-          v = !Number.isNaN(u) && u > 0 ? pt.nav * u : pt.nav;
-        }
-        const c = Number(pt.invested ?? pt.principal ?? pt.cost ?? pt.capital ?? pt.totalInvested ?? pt.totalCost ?? pt.principalValue ?? pt.base);
-        if (!Number.isNaN(v) && !Number.isNaN(c) && c > 0) return ((v - c) / c) * 100;
-        return Number.isNaN(v) ? 0 : v;
-      });
-      return { returns, firstDate, lastDate };
-    }
-
-    // Trường hợp 2: Mảng số (tìm mảng vốn gốc song song cùng độ dài nếu có)
     const nums = seriesArr.map(Number).filter((n) => !Number.isNaN(n));
-    const costCand = allArrays.find(
-      (c) => c.len === nums.length && c !== primary && typeof c.arr[0] === "number" && /cost|invest|principal|capital|von/i.test(c.path)
-    );
-    if (costCand) {
-      const costs = costCand.arr.map(Number);
-      const returns = nums.map((v, i) => (costs[i] > 0 ? ((v - costs[i]) / costs[i]) * 100 : 0));
-      return { returns, firstDate, lastDate };
-    }
-
-    const isAlreadyPct = Math.abs(nums[0]) < 5 && nums.every((v) => v >= -100 && v <= 5000);
     const base0 = nums[0] || 1;
-    const returns = isAlreadyPct ? nums : nums.map((v) => ((v - base0) / base0) * 100);
-    return { returns, firstDate, lastDate };
+    const returns = nums.map((v) => ((v - base0) / base0) * 100);
+    return { returns, firstDate: null, lastDate: null };
   }
 
   function updateSessionDistributionTable() {
@@ -6905,7 +6879,7 @@
     if (!years || years < 1) {
       years = Math.max(1, Math.round(totalSessions / 248));
     }
-    years = Math.min(30, years);
+    years = Math.min(50, years);
 
     const fundStats = fundSeriesList.map(({ name, dotColor, returns }) => {
       const total = returns.length || 1;
