@@ -2162,7 +2162,9 @@
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: visible;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
   border-radius: 12px;
   border: 1px solid #E2E8F0;
 }
@@ -2209,7 +2211,7 @@
   #fsip-session-distribution-box { padding: 14px; }
   .fsip-dist-table th, .fsip-dist-table td { padding: 10px 11px; font-size: 13px; }
   .fsip-dist-table th:first-child,
-  .fsip-dist-table td:first-child { min-width: 155px; max-width: 175px; }
+  .fsip-dist-table td:first-child { min-width: 150px; max-width: 170px; }
   .fsip-dist-table th:not(:first-child),
   .fsip-dist-table td:not(:first-child) { min-width: 155px; }
 }
@@ -5053,25 +5055,32 @@
     const sortedByVal = results.slice().sort((a, b) => b.finalValue - a.finalValue);
     const top = sortedByVal[0];
 
-    const bullet1 = results.length === 1
-      ? (() => {
-          const diffBank = top.finalValue - top.bankFinalValue;
-          return diffBank >= 0
-            ? `<strong>Hiệu quả vượt kênh an toàn:</strong> ${top.asset.code} đạt <strong>${fmt(top.finalValue)}</strong> (XIRR ${top.xirrPct !== null ? top.xirrPct.toFixed(1).replace('.', ',') + '%/năm' : 'N/A'}), cao hơn <strong>+${fmt(diffBank)}</strong> so với gửi tiết kiệm 6%/năm trên cùng dòng tiền.`
-            : `<strong>Góc nhìn chu kỳ ngắn:</strong> Trong khung thời gian này, ${top.asset.code} đang thấp hơn sổ tiết kiệm 6%/năm khoảng <strong>${fmt(Math.abs(diffBank))}</strong>. Quỹ cổ phiếu cần tối thiểu 3–5 năm để chu kỳ tăng trưởng doanh nghiệp phản ánh vào NAV.`;
-        })()
-      : `<strong>So sánh hiệu quả & đỉnh tăng trưởng:</strong> ${results.map(r => {
-          const diffBank = r.finalValue - r.bankFinalValue;
-          const bSign = diffBank >= 0 ? '+' : '';
-          const xirrStr = r.xirrPct !== null ? `${r.xirrPct.toFixed(1).replace('.', ',')}%/năm` : 'N/A';
-          return `<strong>${r.asset.code}</strong> đạt <strong>${fmt(r.finalValue)}</strong> (XIRR ${xirrStr}, đỉnh tăng trưởng <strong>+${r.maxGainPct.toFixed(1).replace('.', ',')}%</strong> ngày ${formatVnDate(r.maxGainDate)}, chênh tiết kiệm 6%: <strong>${bSign}${fmt(diffBank)}</strong>)`;
-        }).join('; ')}.`;
+    let bullet1 = '';
+    if (results.length === 1) {
+      const diffBank = top.finalValue - top.bankFinalValue;
+      bullet1 = diffBank >= 0
+        ? `<strong>Hiệu quả vượt kênh an toàn:</strong> ${top.asset.code} đạt <strong>${fmt(top.finalValue)}</strong> (XIRR ${top.xirrPct !== null ? top.xirrPct.toFixed(1).replace('.', ',') + '%/năm' : 'N/A'}), cao hơn <strong>+${fmt(diffBank)}</strong> so với gửi tiết kiệm 6%/năm trên cùng dòng tiền.`
+        : `<strong>Góc nhìn chu kỳ ngắn:</strong> Trong khung thời gian này, ${top.asset.code} đang thấp hơn sổ tiết kiệm 6%/năm khoảng <strong>${fmt(Math.abs(diffBank))}</strong>. Quỹ cổ phiếu cần tối thiểu 3–5 năm để chu kỳ tăng trưởng doanh nghiệp phản ánh vào NAV.`;
+    } else {
+      const summaryParts = results.map(r => {
+        const diffBank = r.finalValue - r.bankFinalValue;
+        const bSign = diffBank >= 0 ? '+' : '';
+        const xirrStr = r.xirrPct !== null ? `${r.xirrPct.toFixed(1).replace('.', ',')}%/năm` : 'N/A';
+        return `<strong>${r.asset.code}</strong> đạt <strong>${fmt(r.finalValue)}</strong> (XIRR ${xirrStr}, đỉnh tăng trưởng <strong>+${r.maxGainPct.toFixed(1).replace('.', ',')}%</strong> ngày ${formatVnDate(r.maxGainDate)}, chênh tiết kiệm 6%: <strong>${bSign}${fmt(diffBank)}</strong>)`;
+      });
+      bullet1 = `<strong>So sánh hiệu quả & đỉnh tăng trưởng:</strong> ${summaryParts.join('; ')}.`;
+    }
 
-    const bullet2 = results.length === 1
-      ? `<strong>Thử thách tâm lý thực tế:</strong> Đã có giai đoạn danh mục sụt giảm sâu nhất <strong>${top.maxDrawdown.toFixed(1).replace('.', ',')}%</strong> (ngày ${formatVnDate(top.maxDrawdownDate)}) và tài khoản nằm dưới vốn gốc liên tục <strong>${formatDurationDays(top.maxUnderwaterDays)}</strong>. ${stratOpts.strategy === 'smart_dip' && top.dipTriggerCount > 0 ? `Nhờ kích hoạt <strong>${top.dipTriggerCount} lần bơm thêm vốn bắt đáy</strong>, bạn đã gom được lượng lớn chứng chỉ quỹ giá rẻ ngay vùng chiết khấu.` : 'Nếu hoảng loạn bán tháo đúng vùng đáy đó thay vì giữ kỷ luật tích sản, nhà đầu tư sẽ biến khoản lỗ tạm thời thành lỗ thật.'}`
-      : `<strong>Thử thách tâm lý & độ êm danh mục:</strong> ${results.map(r => `<strong>${r.asset.code}</strong> sụt giảm sâu nhất <strong>${r.maxDrawdown.toFixed(1).replace('.', ',')}%</strong> (ngày ${formatVnDate(r.maxDrawdownDate)}), gồng lỗ lâu nhất <strong>${formatDurationDays(r.maxUnderwaterDays)}</strong>`).join('; ')}. Giữ kỷ luật nạp đều qua vùng chiết khấu giúp hạ giá vốn bình quân đáng kể.`;
+    let bullet2 = '';
+    if (results.length === 1) {
+      bullet2 = `<strong>Thử thách tâm lý thực tế:</strong> Đã có giai đoạn danh mục sụt giảm sâu nhất <strong>${top.maxDrawdown.toFixed(1).replace('.', ',')}%</strong> (ngày ${formatVnDate(top.maxDrawdownDate)}) và tài khoản nằm dưới vốn gốc liên tục <strong>${formatDurationDays(top.maxUnderwaterDays)}</strong>. ${stratOpts.strategy === 'smart_dip' && top.dipTriggerCount > 0 ? `Nhờ kích hoạt <strong>${top.dipTriggerCount} lần bơm thêm vốn bắt đáy</strong>, bạn đã gom được lượng lớn chứng chỉ quỹ giá rẻ ngay vùng chiết khấu.` : 'Nếu hoảng loạn bán tháo đúng vùng đáy đó thay vì giữ kỷ luật tích sản, nhà đầu tư sẽ biến khoản lỗ tạm thời thành lỗ thật.'}`;
+    } else {
+      const ddParts = results.map(r => `<strong>${r.asset.code}</strong> sụt giảm sâu nhất <strong>${r.maxDrawdown.toFixed(1).replace('.', ',')}%</strong> (ngày ${formatVnDate(r.maxDrawdownDate)}), gồng lỗ lâu nhất <strong>${formatDurationDays(r.maxUnderwaterDays)}</strong>`);
+      bullet2 = `<strong>Thử thách tâm lý & độ êm danh mục:</strong> ${ddParts.join('; ')}. Giữ kỷ luật nạp đều qua vùng chiết khấu giúp hạ giá vốn bình quân đáng kể.`;
+    }
 
-    const bullet3 = `<strong>Bài học phí & thuế:</strong> Nếu tất toán toàn bộ ngay hôm nay, tổng phí bán và thuế TNCN 0,1% tính chuẩn theo từng lô nắm giữ ước tính khoảng ${results.map(r => `<strong>${r.asset.code}: ${fmt(r.totalExitFeeAndTax)}</strong>`).join(' | ')}. Với quỹ mở, các lô nắm giữ trên 24 tháng sẽ được miễn phí bán (0%), chỉ chịu 0,1% thuế khi rút tiền.`;
+    const feeParts = results.map(r => `<strong>${r.asset.code}: ${fmt(r.totalExitFeeAndTax)}</strong>`);
+    const bullet3 = `<strong>Bài học phí & thuế:</strong> Nếu tất toán toàn bộ ngay hôm nay, tổng phí bán và thuế TNCN 0,1% tính chuẩn theo từng lô nắm giữ ước tính khoảng ${feeParts.join(' | ')}. Với quỹ mở, các lô nắm giữ trên 24 tháng sẽ được miễn phí bán (0%), chỉ chịu 0,1% thuế khi rút tiền.`;
 
     const computedStats = results.map(r => {
       const rets = [];
@@ -6636,11 +6645,11 @@
       runDcaSimulation();
     }
   }
-  updateFilterCounts();
-  renderComparison();
-  renderFunds();
- renderGoldTable();
- renderMacroCards();
+  try { updateFilterCounts(); } catch (e) { console.error(e); }
+  try { renderComparison(); } catch (e) { console.error(e); }
+  try { renderFunds(); } catch (e) { console.error(e); }
+  try { renderGoldTable(); } catch (e) { console.error(e); }
+  try { renderMacroCards(); } catch (e) { console.error(e); }
  fetchUsdRateOnce();
  refreshAllLive(true);
  setInterval(refreshAllLive, 15000);
@@ -6897,7 +6906,6 @@
   }
 
   function extractDailyDataFromBtItem(item) {
-    // Ưu tiên đọc trực tiếp chuỗi phiên giao dịch hàng ngày từ Map (valMap & invMap)
     if (item && item.valMap instanceof Map && item.invMap instanceof Map && item.valMap.size > 0) {
       const returns = [];
       let firstDateStr = null;
@@ -6921,27 +6929,13 @@
       }
     }
 
-    // Fallback nếu dữ liệu ở dạng Array
     const allArrays = [];
     collectAllArrays(item, 0, new WeakSet(), allArrays, "");
     if (!allArrays.length) return { returns: [], firstDate: null, lastDate: null };
-
     allArrays.sort((a, b) => b.len - a.len);
-    const primary =
-      allArrays.find((c) => {
-        const first = c.arr[0];
-        if (typeof first === "number") return true;
-        if (first && typeof first === "object" && !Array.isArray(first)) {
-          return Object.values(first).some((v) => typeof v === "number" && !Number.isNaN(v));
-        }
-        return false;
-      }) || allArrays[0];
-
-    const seriesArr = primary.arr;
-    const nums = seriesArr.map(Number).filter((n) => !Number.isNaN(n));
+    const nums = allArrays[0].arr.map(Number).filter((n) => !Number.isNaN(n));
     const base0 = nums[0] || 1;
-    const returns = nums.map((v) => ((v - base0) / base0) * 100);
-    return { returns, firstDate: null, lastDate: null };
+    return { returns: nums.map((v) => ((v - base0) / base0) * 100), firstDate: null, lastDate: null };
   }
 
   function updateSessionDistributionTable() {
