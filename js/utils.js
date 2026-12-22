@@ -1,0 +1,104 @@
+/* FSIP365 - Tien ich dung chung & Dieu huong Mobile */
+
+/* ================= 0. MOBILE STICKY NAV SCROLL-SPY ================= */
+ const mobileNavBar = document.getElementById('mobile-nav-bar');
+ const mobilePills = Array.from(document.querySelectorAll('.m-nav-pill'));
+ const trackedSections = mobilePills
+ .map(pill => document.getElementById(pill.getAttribute('data-target')))
+ .filter(Boolean);
+
+ function setActiveMobilePill(targetId) {
+ mobilePills.forEach(pill => {
+ const isMatch = pill.getAttribute('data-target') === targetId;
+ pill.classList.toggle('active', isMatch);
+ if (isMatch && mobileNavBar && window.innerWidth <= 768) {
+ const scrollTarget = pill.offsetLeft - (mobileNavBar.clientWidth / 2) + (pill.clientWidth / 2);
+ mobileNavBar.scrollTo({ left: Math.max(0, scrollTarget), behavior: 'smooth' });
+ }
+ });
+ }
+
+ mobilePills.forEach(pill => {
+ pill.addEventListener('click', () => {
+ setActiveMobilePill(pill.getAttribute('data-target'));
+ });
+ });
+
+ let scrollTicking = false;
+ window.addEventListener('scroll', () => {
+ if (scrollTicking) return;
+ scrollTicking = true;
+ requestAnimationFrame(() => {
+ const offset = window.innerWidth <= 768 ? 140 : 100;
+ const scrollPos = window.scrollY + offset;
+ let currentId = trackedSections[0] ? trackedSections[0].id : '';
+ for (const sec of trackedSections) {
+ if (sec.offsetTop <= scrollPos) {
+ currentId = sec.id;
+ }
+ }
+ if (currentId) {
+ setActiveMobilePill(currentId);
+ }
+ scrollTicking = false;
+ });
+ }, { passive: true });
+
+/* ================= 1. SUITE OF 4 FINANCIAL TOOLS ================= */
+ let sipChartInstance = null;
+ let compareChartInstance = null;
+
+ function fmt(n) {
+ return Math.round(n).toLocaleString('vi-VN') + ' đ';
+ }
+
+ function fmtShort(val) {
+ if (val >= 1e9) return (val / 1e9).toFixed(1).replace('.', ',') + ' tỷ';
+ if (val >= 1e6) return Math.round(val / 1e6) + ' tr';
+ return Math.round(val).toLocaleString('vi-VN');
+ }
+
+ function setVal(id, val, fn) {
+ const el = document.getElementById(id);
+ if (el) {
+ el.value = val;
+ if (typeof fn === 'function') fn();
+ }
+ }
+
+/* ================= 5. TOAST, SHARE URL, FUND->BACKTEST BRIDGE & PORTFOLIO COMPASS ================= */
+ let toastTimer = null;
+ function showFsipToast(msg) {
+ const el = document.getElementById('fsip-toast');
+ if (!el) return;
+ el.innerText = msg;
+ el.classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+ }
+
+ function copyTextToClipboard(text, successMsg) {
+ if (navigator.clipboard && navigator.clipboard.writeText) {
+ navigator.clipboard.writeText(text).then(() => showFsipToast(successMsg)).catch(() => {
+ fallbackCopyText(text, successMsg);
+ });
+ } else {
+ fallbackCopyText(text, successMsg);
+ }
+ }
+
+ function fallbackCopyText(text, successMsg) {
+ const ta = document.createElement('textarea');
+ ta.value = text;
+ ta.style.position = 'fixed';
+ ta.style.opacity = '0';
+ document.body.appendChild(ta);
+ ta.select();
+ try {
+ document.execCommand('copy');
+ showFsipToast(successMsg);
+ } catch (e) {
+ showFsipToast('Không thể tự động sao chép, vui lòng thử lại.');
+ }
+ document.body.removeChild(ta);
+ }
