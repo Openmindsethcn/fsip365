@@ -1655,3 +1655,205 @@
  @media (max-width: 560px) {
  .macro-grid { grid-template-columns: 1fr; }
  }
+
+/* ================= BỔ SUNG GIAO DIỆN LA BÀN TỪNG BƯỚC, ALL-IN & XUẤT PNG ================= */
+.compass-progress-wrap {
+ margin-bottom: 16px;
+ background: #f8fafc;
+ border: 1px solid #dbeafe;
+ border-radius: 10px;
+ padding: 12px 14px;
+}
+.compass-progress-top {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-bottom: 8px;
+}
+.compass-progress-count {
+ font-size: 0.92rem;
+ font-weight: 700;
+ color: #1e3a8a;
+}
+.compass-step-pills {
+ display: flex;
+ gap: 6px;
+ flex-wrap: wrap;
+}
+.compass-step-pill {
+ padding: 3px 10px;
+ border-radius: 999px;
+ border: 1px solid #cbd5e1;
+ background: #ffffff;
+ color: var(--slate);
+ font-family: inherit;
+ font-size: 0.78rem;
+ font-weight: 600;
+ cursor: pointer;
+ transition: 0.15s;
+}
+.compass-step-pill.done {
+ background: #ecfdf5;
+ border-color: #6ee7b7;
+ color: #065f46;
+}
+.compass-step-pill.active {
+ background: #1e3a8a;
+ border-color: #1e3a8a;
+ color: #ffffff;
+}
+.compass-progress-track {
+ width: 100%;
+ height: 8px;
+ background: #e2e8f0;
+ border-radius: 999px;
+ overflow: hidden;
+}
+.compass-progress-fill {
+ height: 100%;
+ background: linear-gradient(90deg, #2563eb 0%, #059669 100%);
+ border-radius: 999px;
+ transition: width 0.25s ease;
+}
+.compass-grid.single-step {
+ grid-template-columns: 1fr;
+}
+.compass-step-footer {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-top: 12px;
+ padding-top: 10px;
+ border-top: 1px dashed #cbd5e1;
+}
+.compass-reason-box {
+ margin-top: 10px;
+ padding: 12px 14px;
+ background: rgba(255, 255, 255, 0.85);
+ border: 1px solid #a7f3d0;
+ border-radius: 9px;
+ font-size: 0.85rem;
+ color: #1e293b;
+}
+.compass-reason-score {
+ font-weight: 700;
+ color: #065f46;
+ margin-bottom: 6px;
+}
+.compass-reason-list {
+ margin: 0;
+ padding-left: 18px;
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+ line-height: 1.5;
+}
+
+/* Dòng trạng thái Giai đoạn áp dụng & Kỷ luật nổi bật */
+.dca-applied-banner {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 10px;
+ background: linear-gradient(135deg, #eff6ff 0%, #fefce8 100%);
+ border: 1.5px solid #93c5fd;
+ border-left: 5px solid #2563eb;
+ border-radius: 10px;
+ padding: 13px 16px;
+ margin-bottom: 14px;
+ font-size: 1.04rem;
+ font-weight: 600;
+ color: #0f172a;
+ box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06);
+}
+.dca-applied-banner strong {
+ color: #1e3a8a;
+ font-weight: 700;
+}
+
+/* Bảng All-in & Thẻ mốc lãi/lỗ */
+.dca-allin-section {
+ background: #faf5ff;
+ border: 1.5px solid #d8b4fe;
+ border-radius: 12px;
+ padding: 16px;
+}
+.dca-allin-header {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-bottom: 12px;
+}
+.dca-allin-title {
+ font-size: 1rem;
+ font-weight: 700;
+ color: #581c87;
+ display: flex;
+ align-items: center;
+ gap: 6px;
+}
+.dca-allin-badge {
+ font-size: 0.78rem;
+ font-weight: 600;
+ background: #f3e8ff;
+ color: #6b21a8;
+ border: 1px solid #d8b4fe;
+ padding: 3px 10px;
+ border-radius: 999px;
+}
+.milestone-pills {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 5px;
+}
+.ms-pill {
+ display: inline-flex;
+ align-items: center;
+ gap: 4px;
+ padding: 3px 8px;
+ border-radius: 6px;
+ font-size: 0.78rem;
+ font-weight: 600;
+ border: 1px solid var(--border);
+ background: #f8fafc;
+ color: var(--slate);
+}
+.ms-pill.pos {
+ background: #ecfdf5;
+ border-color: #a7f3d0;
+ color: #065f46;
+}
+.ms-pill.neg {
+ background: #fef2f2;
+ border-color: #fecaca;
+ color: #991b1b;
+}
+
+/* Nút xuất ảnh PNG */
+.btn-export-png {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 7px 14px;
+ border-radius: 8px;
+ border: 1.5px solid #059669;
+ background: #ecfdf5;
+ color: #065f46;
+ font-family: inherit;
+ font-size: 0.84rem;
+ font-weight: 700;
+ cursor: pointer;
+ transition: 0.16s;
+ white-space: nowrap;
+}
+.btn-export-png:hover {
+ background: #059669;
+ color: #ffffff;
+}

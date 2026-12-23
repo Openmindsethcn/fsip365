@@ -81,16 +81,17 @@
  <span class="sec-pill">🧭 La bàn & Mô phỏng</span>
  <h2 class="section-title">La bàn Phân bổ Danh mục</h2>
 
-<!-- LA BÀN PHÂN BỔ DANH MỤC (MINI QUIZ 4 CÂU HỎI CHO NGƯỜI MỚI) -->
+<!-- LA BÀN PHÂN BỔ DANH MỤC (TRẮC NGHIỆM 4 CÂU TỪNG BƯỚC) -->
  <div class="compass-card" id="compass-card">
  <div class="compass-header">
  <div>
- <p style="font-size:0.88rem; color:#475569; margin-top:0;"><strong>Trắc nghiệm 4 câu cho người mới:</strong> Chưa biết nên chia tỷ trọng Quỹ Cổ phiếu & Trái phiếu bao nhiêu? Chọn 4 đáp án bên dưới để nhận gợi ý phù hợp khẩu vị rủi ro.</p>
+ <p style="font-size:0.9rem; color:#475569; margin-top:0;"><strong>Trắc nghiệm 4 câu – Gợi ý phân bổ theo khẩu vị rủi ro:</strong> Bạn chưa rõ nên phân bổ bao nhiêu vào Quỹ Cổ phiếu và Quỹ Trái phiếu? Trả lời 4 câu hỏi bên dưới để nhận gợi ý phân bổ phù hợp với khẩu vị của bạn.</p>
  </div>
  <button type="button" class="btn-clear" id="btn-toggle-compass" onclick="toggleCompassCard()">Thu gọn ↑</button>
  </div>
  <div class="compass-body" id="compass-body">
- <div class="compass-grid" id="compass-questions-grid"></div>
+ <div id="compass-progress-wrap"></div>
+ <div class="compass-grid single-step" id="compass-questions-grid"></div>
  <div class="compass-result-box" id="compass-result-box"></div>
  </div>
  </div>
@@ -112,7 +113,7 @@
  <!-- CỘT TRÁI: CHỌN TÀI SẢN & CHẾ ĐỘ DANH MỤC -->
  <div class="dca-box">
  <div class="dca-box-title">
- <span>Bước 1: Chọn Quỹ / Kênh & Chế độ chạy</span>
+ <span>Bước 1: Chọn Quỹ/Kênh và Phương thức giải ngân</span>
  <span style="font-size:0.8rem; color:var(--muted);" id="dca-picked-count">Đã chọn 2/3</span>
  </div>
 
@@ -143,7 +144,7 @@
  <!-- CỘT PHẢI: THIẾT LẬP KỶ LUẬT GIẢI NGÂN & THỜI GIAN -->
  <div class="dca-box">
  <div class="dca-box-title">
- <span>Bước 2: Thiết lập Kỷ luật giải ngân</span>
+ <span>Bước 2: Thiết lập phương thức giải ngân</span>
  </div>
 
  <div class="dca-form-row">
@@ -223,11 +224,18 @@
  <input type="checkbox" id="dca-show-bank" checked onchange="runDcaSimulation()">
  <span><strong>So sánh với Sổ tiết kiệm 6%/năm:</strong> Vẽ đường tham chiếu gửi tiết kiệm với cùng dòng tiền và ngày nộp thực tế.</span>
  </label>
+ <label class="dca-sync-check">
+ <input type="checkbox" id="dca-show-allin" checked onchange="runDcaSimulation()">
+ <span><strong>So sánh với Bỏ 100% vốn từ đầu (All-in):</strong> Vẽ đường tham chiếu đầu tư 1 lần toàn bộ vốn ngay ngày đầu và lập bảng đối chiếu riêng.</span>
+ </label>
  </div>
  </div>
 
  <!-- BẢNG KPI ĐỐI CHIẾU & SỨC CHỊU ĐỰNG TÂM LÝ -->
  <div id="dca-summary-wrap" style="margin-bottom:20px;"></div>
+
+ <!-- BẢNG KẾT QUẢ BỎ 100% VỐN TỪ ĐẦU (ALL-IN) -->
+ <div id="dca-allin-wrap" style="margin-bottom:20px;"></div>
 
  <!-- HỘP CHẨN ĐOÁN & BÀI HỌC TỰ ĐỘNG (OPEN MINDSET) -->
  <div id="dca-insight-wrap"></div>
@@ -235,16 +243,22 @@
  <!-- BIỂU ĐỒ KÉP 2 TẦNG: TĂNG TRƯỞNG TÀI SẢN + ĐỘ SÂU SỤT GIẢM TÂM LÝ -->
  <div class="chart-section" style="margin-top:0; padding-top:16px;">
  <div class="chart-header">
- <h3>Tầng 1: Biểu đồ tăng trưởng tài sản thực tế vs. Vốn gốc & Tiết kiệm (VNĐ)</h3>
+ <div>
+ <h3>Tầng 1: Biểu đồ tăng trưởng tài sản thực tế vs. Vốn gốc, Tiết kiệm & All-in (VNĐ)</h3>
  <span class="chart-hint">Nếu ngày giải ngân rơi vào cuối tuần/ngày lễ, hệ thống tự khớp phiên kế tiếp</span>
+ </div>
+ <button type="button" class="btn-export-png" onclick="exportBacktestChartPng('main')">📸 Tải ảnh kết quả (PNG)</button>
  </div>
  <div class="chart-container">
  <canvas id="dcaHistoryChart"></canvas>
  </div>
 
  <div class="chart-header" style="margin-top:24px; padding-top:18px; border-top:1px dashed var(--border);">
+ <div>
  <h3>Tầng 2: Biểu đồ đo "Sức chịu đựng tâm lý" — Độ sâu sụt giảm từ đỉnh (%)</h3>
  <span class="chart-hint">Vùng trũng âm càng sâu là lúc mua được nhiều CCQ chiết khấu nhất</span>
+ </div>
+ <button type="button" class="btn-export-png" onclick="exportBacktestChartPng('drawdown')">📸 Tải ảnh Drawdown (PNG)</button>
  </div>
  <div class="dca-dd-chart-wrap">
  <canvas id="dcaDrawdownChart"></canvas>

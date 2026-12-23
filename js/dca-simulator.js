@@ -80,7 +80,7 @@
  const allKeys = Object.keys(histData.assets);
  const statusEl = document.getElementById('dca-data-status');
  if (statusEl) {
- statusEl.innerText = `Phòng thí nghiệm dữ liệu lịch sử thực tế (${allKeys.length} quỹ mở, ETF, chỉ số & kênh quốc tế) • Cập nhật lúc: ${histData.updated_at}`;
+ statusEl.innerText = `Backtest dựa trên dữ liệu lịch sử thực tế (${allKeys.length} quỹ mở, ETF, chỉ số & kênh quốc tế) • Cập nhật lúc: ${histData.updated_at}`;
  }
 
  const defaultPair = ['VESAF', 'DCDS'].filter(c => histData.assets[c]);
@@ -374,7 +374,10 @@
  function renderDcaSelectedChips() {
  const bar = document.getElementById('dca-selected-bar');
  const countEl = document.getElementById('dca-picked-count');
- if (countEl) countEl.innerText = `Đã chọn ${dcaSelectedCodes.length}/3`;
+ const summaryLabel = dcaSelectedCodes.length > 0
+ ? `Đã chọn ${dcaSelectedCodes.length}/3: ${dcaSelectedCodes.join(', ')}`
+ : 'Đã chọn 0/3';
+ if (countEl) countEl.innerText = summaryLabel;
  if (!bar) return;
 
  if (dcaSelectedCodes.length === 0) {
@@ -382,7 +385,7 @@
  return;
  }
 
- bar.innerHTML = dcaSelectedCodes.map((code, idx) => {
+ const chipsHtml = dcaSelectedCodes.map((code, idx) => {
  const cls = DCA_COLORS[idx] ? DCA_COLORS[idx].chipCls : 'c0';
  return `
  <span class="dca-chip ${cls}">
@@ -390,7 +393,9 @@
  <button type="button" title="Bỏ chọn ${code}" onclick="toggleDcaAsset('${code}')">×</button>
  </span>
  `;
- }).join('');
+ }).join('<span style="font-weight:700; color:var(--slate);">,</span>');
+
+ bar.innerHTML = `<span style="font-size:0.84rem; font-weight:700; color:var(--navy);">Đã chọn ${dcaSelectedCodes.length}/3:</span> ${chipsHtml}`;
  }
 
  function renderDcaAssetPool() {
@@ -626,6 +631,242 @@
  return { strategy, dipThreshold, dipMult, dipMaxTriggers, stepUpPct };
  }
 
+ function computeReturnMilestones(returnPctList, firstExecDate, effectiveEnd) {
+ const totalSessions = returnPctList.length;
+ const spanDays = Math.max(1, (parseIsoDate(effectiveEnd).getTime() - parseIsoDate(firstExecDate).getTime()) / 86400000);
+ const approxYears = Math.round(spanDays / 365.25);
+ const stepCount = Math.max(3, Math.min(15, approxYears));
+
+ const profitCounts = new Array(stepCount).fill(0);
+ const lossCounts = new Array(stepCount).fill(0);
+
+ for (let i = 0; i < totalSessions; i++) {
+ const r = returnPctList[i];
+ for (let k = 0; k < stepCount; k++) {
+ const threshold = (k + 1) * 10;
+ if (r > threshold) profitCounts[k]++;
+ if (r < -threshold) lossCounts[k]++;
+ }
+ }
+
+ const profitMilestones = [];
+ const lossMilestones = [];
+ for (let k = 0; k < stepCount; k++) {
+ const threshold = (k + 1) * 10;
+ profitMilestones.push({
+ threshold,
+ days: profitCounts[k],
+ totalSessions,
+ sharePct: totalSessions > 0 ? (profitCounts[k] / totalSessions) * 100 : 0
+ });
+ lossMilestones.push({
+ threshold: -threshold,
+ days: lossCounts[k],
+ totalSessions,
+ sharePct: totalSessions > 0 ? (lossCounts[k] / totalSessions) * 100 : 0
+ });
+ }
+
+ return {
+ totalSessions,
+ milestoneStepCount: stepCount,
+ profitMilestones,
+ lossMilestones
+ };
+ }
+
+ function computeAssetAllIn(asset, firstExecDate, effectiveEnd, totalCapital) {
+ const series = asset.series || [];
+ if (series.length === 0 || totalCapital <= 0) return null;
+
+ const startPt = findNextTradingPoint(series, firstExecDate, effectiveEnd);
+ const endPt = findPrevTradingPoint(series, effectiveEnd);
+ if (!startPt || !endPt || startPt[0] > endPt[0]) return null;
+
+ const actualStart = startPt[0];
+ const actualEnd = endPt[0];
+ const entryPrice = startPt[1];
+ const finalPrice = endPt[1];
+ const units = totalCapital / entryPrice;
+
+ const startDt = parseIsoDate(actualStart);
+ const endDt = parseIsoDate(actualEnd);
+
+ let maxProfit = -Infinity;
+ let maxProfitPct = 0;
+ let maxProfitDate = actualStart;
+ const returnPctList = [];
+ const valMap = new Map();
+
+ // Quét qua toàn bộ các phiên có trong dữ liệu lịch sử từ lúc vào vốn đến cuối kỳ
+ for (let i = 0; i < series.length; i++) {
+ const [dStr, closePrice] = series[i];
+ if (dStr < actualStart) continue;
+ if (dStr > actualEnd) break;
+
+ const curVal = units * closePrice;
+ const curProfit = curVal - totalCapital;
+ const curPct = (curProfit / totalCapital) * 100;
+ returnPctList.push(curPct);
+
+ if (curProfit > maxProfit) {
+ maxProfit = curProfit;
+ maxProfitPct = curPct;
+ maxProfitDate = dStr;
+ }
+
+ valMap.set(dStr, Math.round(curVal));
+ }
+
+ const finalValue = units * finalPrice;
+ const netProfit = finalValue - totalCapital;
+ const roiPct = (netProfit / totalCapital) * 100;
+ const xirrPct = calculateXIRR([
+ { date: startDt, amount: -totalCapital },
+ { date: endDt, amount: finalValue }
+ ]);
+ const ms = computeReturnMilestones(returnPctList, actualStart, actualEnd);
+
+ return {
+ asset,
+ isPortfolio: false,
+ firstExecDate: actualStart,
+ effectiveEnd: actualEnd,
+ entryPrice,
+ finalPrice,
+ totalInvested: totalCapital,
+ finalValue,
+ netProfit,
+ roiPct,
+ xirrPct,
+ maxProfit: maxProfit === -Infinity ? netProfit : maxProfit,
+ maxProfitPct: maxProfit === -Infinity ? roiPct : maxProfitPct,
+ maxProfitDate,
+ valMap,
+ ...ms
+ };
+ }
+
+ function computePortfolioAllIn(selectedAssets, weightsMap, rebalanceFreq, firstExecDate, effectiveEnd, totalCapital) {
+ if (!selectedAssets || selectedAssets.length === 0 || totalCapital <= 0) return null;
+ const rawSum = selectedAssets.reduce((acc, a) => acc + (Number(weightsMap[a.code]) || 0), 0);
+ if (rawSum <= 0) return null;
+ const normWeights = {};
+ selectedAssets.forEach(a => {
+ normWeights[a.code] = (Number(weightsMap[a.code]) || 0) / rawSum;
+ });
+
+ const dateSet = new Set();
+ selectedAssets.forEach(a => {
+ a.series.forEach(pt => {
+ if (pt[0] >= firstExecDate && pt[0] <= effectiveEnd) dateSet.add(pt[0]);
+ });
+ });
+ const calDates = Array.from(dateSet).sort();
+ if (calDates.length === 0) return null;
+
+ const getPricesAt = (dStr) => {
+ const prices = {};
+ for (const a of selectedAssets) {
+ const pt = findPrevTradingPoint(a.series, dStr);
+ if (!pt) return null;
+ prices[a.code] = pt[1];
+ }
+ return prices;
+ };
+
+ const startPrices = getPricesAt(firstExecDate);
+ if (!startPrices) return null;
+
+ const unitsHeld = {};
+ selectedAssets.forEach(a => {
+ unitsHeld[a.code] = (totalCapital * normWeights[a.code]) / startPrices[a.code];
+ });
+
+ const startDt = parseIsoDate(firstExecDate);
+ const endDt = parseIsoDate(effectiveEnd);
+ let lastRebalanceDate = startDt;
+ const rebalanceMonths = rebalanceFreq === '6m' ? 6 : (rebalanceFreq === '12m' ? 12 : 0);
+
+ let maxProfit = -Infinity;
+ let maxProfitPct = 0;
+ let maxProfitDate = firstExecDate;
+ const returnPctList = [];
+ const valMap = new Map();
+
+ // Quét qua toàn bộ các phiên giao dịch của danh mục
+ for (let i = 0; i < calDates.length; i++) {
+ const dStr = calDates[i];
+ const prices = getPricesAt(dStr);
+ if (!prices) continue;
+ const curDt = parseIsoDate(dStr);
+
+ if (rebalanceMonths > 0) {
+ const monthsSinceRebal = (curDt.getFullYear() - lastRebalanceDate.getFullYear()) * 12 + (curDt.getMonth() - lastRebalanceDate.getMonth());
+ if (monthsSinceRebal >= rebalanceMonths && curDt.getDate() >= lastRebalanceDate.getDate()) {
+ let totalPortVal = 0;
+ selectedAssets.forEach(a => { totalPortVal += unitsHeld[a.code] * prices[a.code]; });
+ if (totalPortVal > 0) {
+ selectedAssets.forEach(a => {
+ unitsHeld[a.code] = (totalPortVal * normWeights[a.code]) / prices[a.code];
+ });
+ lastRebalanceDate = curDt;
+ }
+ }
+ }
+
+ let curVal = 0;
+ selectedAssets.forEach(a => { curVal += unitsHeld[a.code] * prices[a.code]; });
+ const curProfit = curVal - totalCapital;
+ const curPct = (curProfit / totalCapital) * 100;
+ returnPctList.push(curPct);
+
+ if (curProfit > maxProfit) {
+ maxProfit = curProfit;
+ maxProfitPct = curPct;
+ maxProfitDate = dStr;
+ }
+
+ valMap.set(dStr, Math.round(curVal));
+ }
+
+ const endPrices = getPricesAt(effectiveEnd);
+ let finalValue = 0;
+ selectedAssets.forEach(a => {
+ finalValue += unitsHeld[a.code] * endPrices[a.code];
+ });
+
+ const netProfit = finalValue - totalCapital;
+ const roiPct = (netProfit / totalCapital) * 100;
+ const xirrPct = calculateXIRR([
+ { date: startDt, amount: -totalCapital },
+ { date: endDt, amount: finalValue }
+ ]);
+ const ms = computeReturnMilestones(returnPctList, firstExecDate, effectiveEnd);
+ const labelCombo = selectedAssets.map(a => `${a.code} (${Math.round(normWeights[a.code] * 100)}%)`).join(' + ');
+
+ return {
+ asset: {
+ code: 'DANH MỤC',
+ name: `All-in Danh mục: ${labelCombo}`,
+ group: rebalanceFreq === 'none' ? 'Thả nổi tự nhiên' : `Tái cân bằng ${rebalanceFreq === '6m' ? '6 tháng' : '12 tháng'}`
+ },
+ isPortfolio: true,
+ firstExecDate,
+ effectiveEnd,
+ totalInvested: totalCapital,
+ finalValue,
+ netProfit,
+ roiPct,
+ xirrPct,
+ maxProfit: maxProfit === -Infinity ? netProfit : maxProfit,
+ maxProfitPct: maxProfit === -Infinity ? roiPct : maxProfitPct,
+ maxProfitDate,
+ valMap,
+ ...ms
+ };
+ }
+
  function computeAssetDca(asset, simStartStr, simEndStr, initialAmt, periodicAmt, freq, dayOfMonth, stratOpts) {
  const series = asset.series || [];
  if (series.length === 0) return null;
@@ -765,8 +1006,7 @@
 
  let underwaterStartTime = null;
  let maxUnderwaterDays = 0;
- let greenSessions = 0;
- let totalSessions = 0;
+ const returnPctList = [];
 
  const valMap = new Map();
  const ddMap = new Map();
@@ -785,14 +1025,14 @@
 
  const curVal = runningUnits * closePrice;
  const curProfit = curVal - runningInvested;
+ const curPct = runningInvested > 0 ? (curProfit / runningInvested) * 100 : 0;
+ returnPctList.push(curPct);
  if (curProfit > maxProfit) {
  maxProfit = curProfit;
- maxProfitPct = runningInvested > 0 ? (curProfit / runningInvested) * 100 : 0;
+ maxProfitPct = curPct;
  maxProfitDate = dStr;
  }
- totalSessions++;
  if (curVal >= runningInvested - 1) {
- greenSessions++;
  if (underwaterStartTime !== null) {
  const dur = (parseIsoDate(dStr).getTime() - underwaterStartTime) / 86400000;
  if (dur > maxUnderwaterDays) maxUnderwaterDays = dur;
@@ -826,7 +1066,8 @@
  const netRedemptionValue = Math.max(0, finalValue - totalExitFeeAndTax);
  const netProfit = finalValue - totalInvested;
  const roiPct = (netProfit / totalInvested) * 100;
- const winRatePct = totalSessions > 0 ? (greenSessions / totalSessions) * 100 : 100;
+ const ms = computeReturnMilestones(returnPctList, firstExecDate, effectiveEnd);
+ const winRatePct = ms.greenSharePct;
 
  cashflows.push({ date: endDt, amount: finalValue });
  const xirrPct = calculateXIRR(cashflows);
@@ -855,6 +1096,7 @@
  maxDrawdownDate,
  maxUnderwaterDays,
  winRatePct,
+ ...ms,
  totalUnits,
  finalPrice,
  transactions,
@@ -967,8 +1209,7 @@
  let maxProfitDate = firstExecDate;
  let underwaterStartTime = null;
  let maxUnderwaterDays = 0;
- let greenSessions = 0;
- let totalSessions = 0;
+ const returnPctList = [];
 
  const valMap = new Map();
  const ddMap = new Map();
@@ -1070,15 +1311,15 @@
  selectedAssets.forEach(a => { curVal += unitsHeld[a.code] * prices[a.code]; });
 
  const curProfit = curVal - totalInvested;
+ const curPct = totalInvested > 0 ? (curProfit / totalInvested) * 100 : 0;
+ returnPctList.push(curPct);
  if (curProfit > maxProfit) {
  maxProfit = curProfit;
- maxProfitPct = totalInvested > 0 ? (curProfit / totalInvested) * 100 : 0;
+ maxProfitPct = curPct;
  maxProfitDate = dStr;
  }
 
- totalSessions++;
  if (curVal >= totalInvested - 1) {
- greenSessions++;
  if (underwaterStartTime !== null) {
  const dur = (curDt.getTime() - underwaterStartTime) / 86400000;
  if (dur > maxUnderwaterDays) maxUnderwaterDays = dur;
@@ -1133,7 +1374,8 @@
  const netRedemptionValue = Math.max(0, finalValue - totalExitFeeAndTax);
  const netProfit = finalValue - totalInvested;
  const roiPct = (netProfit / totalInvested) * 100;
- const winRatePct = totalSessions > 0 ? (greenSessions / totalSessions) * 100 : 100;
+ const ms = computeReturnMilestones(returnPctList, firstExecDate, effectiveEnd);
+ const winRatePct = ms.greenSharePct;
 
  cashflows.push({ date: endDt, amount: finalValue });
  const xirrPct = calculateXIRR(cashflows);
@@ -1170,6 +1412,7 @@
  maxDrawdownDate,
  maxUnderwaterDays,
  winRatePct,
+ ...ms,
  transactions,
  valMap,
  ddMap,
@@ -1190,13 +1433,25 @@
  return Math.round(total);
  }
 
+ function renderMilestonePillsHtml(milestones, isProfit) {
+ if (!milestones || milestones.length === 0) return '—';
+ const cls = isProfit ? 'pos' : 'neg';
+ const op = isProfit ? '>' : '<';
+ return `<div class="milestone-pills">${milestones.map(m => {
+ const sign = m.threshold > 0 ? '+' : '';
+ return `<span class="ms-pill ${cls}" title="${m.days}/${m.totalSessions} phiên">${op} ${sign}${m.threshold}%: <strong>${m.sharePct.toFixed(1).replace('.', ',')}%</strong></span>`;
+ }).join('')}</div>`;
+ }
+
  function runDcaSimulation() {
  const summaryWrap = document.getElementById('dca-summary-wrap');
+ const allInWrap = document.getElementById('dca-allin-wrap');
  const insightWrap = document.getElementById('dca-insight-wrap');
  const logWrap = document.getElementById('dca-log-wrap');
 
  if (dcaSelectedCodes.length === 0) {
  summaryWrap.innerHTML = `<div class="result-note">Vui lòng chọn ít nhất 1 đến 3 quỹ hoặc kênh đầu tư ở <strong>Bước 1</strong> để chạy mô phỏng.</div>`;
+ if (allInWrap) allInWrap.innerHTML = '';
  insightWrap.innerHTML = '';
  logWrap.innerHTML = '';
  if (dcaChartInstance) { dcaChartInstance.destroy(); dcaChartInstance = null; }
@@ -1215,6 +1470,7 @@
 
  if (!startStr || !endStr || startStr >= endStr) {
  summaryWrap.innerHTML = `<div class="result-note">Vui lòng chọn ngày bắt đầu nhỏ hơn ngày kết thúc.</div>`;
+ if (allInWrap) allInWrap.innerHTML = '';
  insightWrap.innerHTML = '';
  return;
  }
@@ -1231,12 +1487,18 @@
  }
 
  let results = [];
+ let allInResults = [];
  if (dcaMode === 'portfolio') {
  const selectedAssets = dcaSelectedCodes.map(c => histData.assets[c]).filter(Boolean);
  const portRes = computePortfolioDca(selectedAssets, dcaWeights, dcaRebalanceFreq, startStr, endStr, initialAmt, periodicAmt, freq, dayOfMonth, stratOpts);
  if (portRes) {
  portRes.colorInfo = DCA_COLORS[0];
  results = [portRes];
+ const portAllIn = computePortfolioAllIn(selectedAssets, dcaWeights, dcaRebalanceFreq, portRes.firstExecDate, portRes.effectiveEnd, portRes.totalInvested);
+ if (portAllIn) {
+ portAllIn.colorInfo = { hex: '#7c3aed', bg: 'rgba(124, 58, 237, 0.10)' };
+ allInResults = [portAllIn];
+ }
  }
  } else {
  results = dcaSelectedCodes
@@ -1248,10 +1510,23 @@
  return res;
  })
  .filter(Boolean);
+
+ allInResults = results
+ .map((r, idx) => {
+ const ai = computeAssetAllIn(r.asset, r.firstExecDate, r.effectiveEnd, r.totalInvested);
+ if (ai) {
+ ai.colorInfo = results.length === 1
+ ? { hex: '#7c3aed', bg: 'rgba(124, 58, 237, 0.10)' }
+ : (DCA_COLORS[idx] || DCA_COLORS[0]);
+ }
+ return ai;
+ })
+ .filter(Boolean);
  }
 
  if (results.length === 0) {
  summaryWrap.innerHTML = `<div class="result-note">Không có đủ dữ liệu giao dịch trong khoảng thời gian đã chọn. Hãy thử mở rộng khoảng ngày hoặc bấm nút <strong>Tối đa</strong>.</div>`;
+ if (allInWrap) allInWrap.innerHTML = '';
  insightWrap.innerHTML = '';
  return;
  }
@@ -1261,8 +1536,9 @@
  });
 
  renderDcaTable(results, startStr, stratOpts);
- renderDcaInsights(results, stratOpts);
- renderDcaCharts(results);
+ renderAllInTable(allInResults, results);
+ renderDcaInsights(results, allInResults, stratOpts);
+ renderDcaCharts(results, allInResults);
  renderDcaLog(results);
  }
 
@@ -1296,7 +1572,7 @@
  `).join('');
 
  wrap.innerHTML = `
- <div style="font-size:0.86rem; color:var(--slate); margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+ <div class="dca-applied-banner">
  <span>📅 Giai đoạn áp dụng: <strong>${formatVnDate(appliedStartStr)}</strong> → <strong>${formatVnDate(results[0].effectiveEnd)}</strong></span>
  <span>⚙️ Kỷ luật: <strong>${stratLabelMap[stratOpts.strategy]}</strong></span>
  </div>
@@ -1304,7 +1580,7 @@
  <table class="compare-table">
  <thead>
  <tr>
- <th style="background:#f8fafc; width:235px;">Chỉ số đối chiếu & Tâm lý</th>
+ <th style="background:#f8fafc; width:245px;">Chỉ số đối chiếu & Tâm lý (DCA)</th>
  ${headers}
  </tr>
  </thead>
@@ -1313,7 +1589,7 @@
  <td class="metric-label">Tên quỹ / Cấu trúc danh mục</td>
  ${results.map(r => {
  const extraBreak = r.isPortfolio && r.breakdown
- ? `<div style="margin-top:4px; font-size:0.78rem; color:#0f172a;">${r.breakdown.map(b => `• ${b.code}: <strong>${fmt(b.value)}</strong>`).join(' &nbsp;|&nbsp; ')}</div>`
+ ? `<div style="margin-top:4px; font-size:0.78rem; color:#0f172a;">${r.breakdown.map(b => `• ${b.code}: <strong>${fmt(b.value)}</strong>`).join('  |  ')}</div>`
  : '';
  return `<td style="font-size:0.84rem; color:#475569;"><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val">${r.asset.name}${extraBreak}</div></td>`;
  }).join('')}
@@ -1328,7 +1604,7 @@
  }).join('')}
  </tr>
  <tr>
- <td class="metric-label">Tổng vốn gốc tự bỏ ra</td>
+ <td class="metric-label">Tổng vốn gốc đã góp</td>
  ${results.map(r => `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><strong>${fmt(r.totalInvested)}</strong></div></td>`).join('')}
  </tr>
  <tr>
@@ -1339,11 +1615,7 @@
  }).join('')}
  </tr>
  <tr>
- <td class="metric-label">Thực nhận nếu tất toán hôm nay</td>
- ${results.map(r => `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><strong>${fmt(r.netRedemptionValue)}</strong> <span class="sub-note">(Trừ phí bán & thuế ≈ ${fmt(r.totalExitFeeAndTax)})</span></div></td>`).join('')}
- </tr>
- <tr>
- <td class="metric-label">Lãi / Lỗ ròng & Lãi suất XIRR</td>
+ <td class="metric-label">Lãi/Lỗ ròng và XIRR</td>
  ${results.map(r => {
  const cls = r.netProfit >= 0 ? 'pos' : 'neg';
  const sign = r.netProfit >= 0 ? '+' : '';
@@ -1379,7 +1651,7 @@
  </tr>
  <tr>
  <td class="metric-label">Thời gian gồng lỗ lâu nhất</td>
- ${results.map(r => `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><strong>${formatDurationDays(r.maxUnderwaterDays)}</strong> <span class="sub-note">(Tỷ lệ phiên có lãi: <strong>${r.winRatePct.toFixed(1).replace('.', ',')}%</strong>)</span></div></td>`).join('')}
+ ${results.map(r => `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><strong>${formatDurationDays(r.maxUnderwaterDays)}</strong></div></td>`).join('')}
  </tr>
  </tbody>
  </table>
@@ -1396,21 +1668,103 @@
  window._lastDcaMeta = { appliedStartStr, stratOpts };
  }
 
- function renderDcaInsights(results, stratOpts) {
+ function renderAllInTable(allInResults, dcaResults) {
+ const wrap = document.getElementById('dca-allin-wrap');
+ if (!wrap) return;
+ const showAllIn = document.getElementById('dca-show-allin')?.checked;
+ if (!showAllIn || !allInResults || allInResults.length === 0) {
+ wrap.innerHTML = '';
+ return;
+ }
+
+ const headers = allInResults.map(ai => `
+ <th>
+ <span class="dca-dot" style="background:${ai.colorInfo.hex};"></span>
+ <strong style="font-size:1rem;">${ai.asset.code} (All-in)</strong>
+ <span class="sub-note">Vào 100% vốn ngày ${formatVnDate(ai.firstExecDate)}</span>
+ </th>
+ `).join('');
+
+ wrap.innerHTML = `
+ <div class="dca-allin-section">
+ <div class="dca-allin-header">
+ <div class="dca-allin-title">💎 Bảng Kết quả Riêng: Bỏ 100% vốn từ đầu (All-in 1 lần)</div>
+ <span class="dca-allin-badge">Cùng tổng vốn ${fmt(allInResults[0].totalInvested)} • Tính trên toàn bộ ${allInResults[0].totalSessions} phiên dữ liệu</span>
+ </div>
+ <div class="compare-table-wrap" style="border-color:#d8b4fe;">
+ <table class="compare-table">
+ <thead>
+ <tr>
+ <th style="background:#f3e8ff; width:245px; color:#581c87;">Chỉ tiêu đo lường (All-in)</th>
+ ${headers}
+ </tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td class="metric-label">Tổng vốn bỏ 1 lần từ đầu</td>
+ ${allInResults.map(ai => `<td><span class="m-col-head"><span class="dca-dot" style="background:${ai.colorInfo.hex}; margin-right:0;"></span>${ai.asset.code}</span><div class="m-col-val"><strong>${fmt(ai.totalInvested)}</strong> <span class="sub-note">(Khớp ngày ${formatVnDate(ai.firstExecDate)})</span></div></td>`).join('')}
+ </tr>
+ <tr>
+ <td class="metric-label">Giá trị tài sản cuối kỳ (NAV)</td>
+ ${allInResults.map((ai, idx) => {
+ const dcaRef = dcaResults[idx];
+ const diffDca = dcaRef ? (ai.finalValue - dcaRef.finalValue) : 0;
+ const dSign = diffDca >= 0 ? '+' : '';
+ const dCls = diffDca >= 0 ? 'pos' : 'neg';
+ const compareTag = dcaRef ? `<span class="sub-note">So với DCA: <span class="${dCls}">${dSign}${fmt(diffDca)}</span></span>` : '';
+ return `<td><span class="m-col-head"><span class="dca-dot" style="background:${ai.colorInfo.hex}; margin-right:0;"></span>${ai.asset.code}</span><div class="m-col-val"><strong style="font-size:1.05rem; color:${ai.colorInfo.hex};">${fmt(ai.finalValue)}</strong>${compareTag}</div></td>`;
+ }).join('')}
+ </tr>
+ <tr>
+ <td class="metric-label">Lãi/Lỗ ròng và CAGR (%/năm)</td>
+ ${allInResults.map(ai => {
+ const cls = ai.netProfit >= 0 ? 'pos' : 'neg';
+ const sign = ai.netProfit >= 0 ? '+' : '';
+ const xirrStr = ai.xirrPct !== null ? `${sign}${ai.xirrPct.toFixed(2).replace('.', ',')}%/năm` : 'N/A';
+ return `<td><span class="m-col-head"><span class="dca-dot" style="background:${ai.colorInfo.hex}; margin-right:0;"></span>${ai.asset.code}</span><div class="m-col-val"><span class="${cls}">${sign}${fmt(ai.netProfit)} (${sign}${ai.roiPct.toFixed(1).replace('.', ',')}%)</span><span class="sub-note">Tăng trưởng kép: <strong>${xirrStr}</strong></span></div></td>`;
+ }).join('')}
+ </tr>
+ <tr>
+ <td class="metric-label">Lợi nhuận cao nhất đạt được</td>
+ ${allInResults.map(ai => {
+ const cls = ai.maxProfit >= 0 ? 'pos' : 'neg';
+ const sign = ai.maxProfit >= 0 ? '+' : '';
+ return `<td><span class="m-col-head"><span class="dca-dot" style="background:${ai.colorInfo.hex}; margin-right:0;"></span>${ai.asset.code}</span><div class="m-col-val"><span class="${cls}">${sign}${fmt(ai.maxProfit)} (${sign}${ai.maxProfitPct.toFixed(1).replace('.', ',')}%)</span> <span class="sub-note">(Đỉnh ngày ${formatVnDate(ai.maxProfitDate)})</span></div></td>`;
+ }).join('')}
+ </tr>
+ <tr>
+ <td class="metric-label">Cơ hội chốt lời (${allInResults[0].milestoneStepCount} mốc lãi +10% → +${allInResults[0].milestoneStepCount * 10}%)</td>
+ ${allInResults.map(ai => `<td><span class="m-col-head"><span class="dca-dot" style="background:${ai.colorInfo.hex}; margin-right:0;"></span>${ai.asset.code}</span><div class="m-col-val">${renderMilestonePillsHtml(ai.profitMilestones, true)}</div></td>`).join('')}
+ </tr>
+ <tr>
+ <td class="metric-label">Thời gian chịu lỗ (${allInResults[0].milestoneStepCount} mốc lỗ -10% → -${allInResults[0].milestoneStepCount * 10}%)</td>
+ ${allInResults.map(ai => `<td><span class="m-col-head"><span class="dca-dot" style="background:${ai.colorInfo.hex}; margin-right:0;"></span>${ai.asset.code}</span><div class="m-col-val">${renderMilestonePillsHtml(ai.lossMilestones, false)}</div></td>`).join('')}
+ </tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ `;
+ }
+
+ function renderDcaInsights(results, allInResults, stratOpts) {
  const wrap = document.getElementById('dca-insight-wrap');
  if (!wrap || results.length === 0) return;
 
  const sortedByVal = results.slice().sort((a, b) => b.finalValue - a.finalValue);
  const top = sortedByVal[0];
  const diffBank = top.finalValue - top.bankFinalValue;
+ const matchingAllIn = (allInResults || []).find(ai => ai.asset.code === top.asset.code) || (allInResults && allInResults[0]);
 
  const bullet1 = diffBank >= 0
- ? `<strong>Hiệu quả vượt kênh an toàn:</strong> ${top.asset.code} đạt <strong>${fmt(top.finalValue)}</strong> (XIRR ${top.xirrPct !== null ? top.xirrPct.toFixed(1).replace('.', ',') + '%/năm' : 'N/A'}), cao hơn <strong>+${fmt(diffBank)}</strong> so với gửi tiết kiệm 6%/năm trên cùng dòng tiền.${results.length > 1 ? ` Trong nhóm đối chiếu, ${top.asset.code} vượt ${sortedByVal[sortedByVal.length - 1].asset.code} khoảng <strong>${fmt(top.finalValue - sortedByVal[sortedByVal.length - 1].finalValue)}</strong>.` : ''}`
+ ? `<strong>Hiệu quả vượt kênh an toàn:</strong> ${top.asset.code} (DCA) đạt <strong>${fmt(top.finalValue)}</strong> (XIRR ${top.xirrPct !== null ? top.xirrPct.toFixed(1).replace('.', ',') + '%/năm' : 'N/A'}), cao hơn <strong>+${fmt(diffBank)}</strong> so với gửi tiết kiệm 6%/năm trên cùng dòng tiền.${results.length > 1 ? ` Trong nhóm đối chiếu, ${top.asset.code} vượt ${sortedByVal[sortedByVal.length - 1].asset.code} khoảng <strong>${fmt(top.finalValue - sortedByVal[sortedByVal.length - 1].finalValue)}</strong>.` : ''}`
  : `<strong>Góc nhìn chu kỳ ngắn:</strong> Trong khung thời gian này, ${top.asset.code} đang thấp hơn sổ tiết kiệm 6%/năm khoảng <strong>${fmt(Math.abs(diffBank))}</strong>. Quỹ cổ phiếu cần tối thiểu 3–5 năm để chu kỳ tăng trưởng doanh nghiệp phản ánh vào NAV.`;
 
- const bullet2 = `<strong>Thử thách tâm lý thực tế:</strong> Đã có giai đoạn danh mục sụt giảm sâu nhất <strong>${top.maxDrawdown.toFixed(1).replace('.', ',')}%</strong> (vào ngày ${formatVnDate(top.maxDrawdownDate)}) và tài khoản nằm dưới vốn gốc liên tục <strong>${formatDurationDays(top.maxUnderwaterDays)}</strong>. ${stratOpts.strategy === 'smart_dip' && top.dipTriggerCount > 0 ? `Nhờ kích hoạt <strong>${top.dipTriggerCount} lần bơm thêm vốn bắt đáy</strong>, bạn đã gom được lượng lớn chứng chỉ quỹ giá rẻ ngay vùng chiết khấu.` : 'Nếu hoảng loạn bán tháo đúng vùng đáy đó thay vì giữ kỷ luật tích sản, nhà đầu tư sẽ biến khoản lỗ tạm thời thành lỗ thật.'}`;
+ const allInCompareNote = matchingAllIn
+ ? ` Nếu đem toàn bộ <strong>${fmt(matchingAllIn.totalInvested)}</strong> bỏ 100% từ đầu (All-in), tài sản đạt <strong>${fmt(matchingAllIn.finalValue)}</strong> (lợi nhuận cao nhất từng chạm <strong>${matchingAllIn.maxProfit >= 0 ? '+' : ''}${fmt(matchingAllIn.maxProfit)}</strong> vào ngày ${formatVnDate(matchingAllIn.maxProfitDate)}).`
+ : '';
 
- const bullet3 = `<strong>Bài học phí & thuế:</strong> Nếu tất toán toàn bộ ngay hôm nay, tổng phí bán và thuế TNCN 0,1% ước tính khoảng <strong>${fmt(top.totalExitFeeAndTax)}</strong>. Với quỹ mở, các lô nắm giữ trên 24 tháng sẽ được miễn phí bán (0%), chỉ chịu 0,1% thuế khi rút tiền.`;
+ const bullet2 = `<strong>Thử thách tâm lý thực tế:</strong> Đã có giai đoạn danh mục DCA sụt giảm sâu nhất <strong>${top.maxDrawdown.toFixed(1).replace('.', ',')}%</strong> (vào ngày ${formatVnDate(top.maxDrawdownDate)}) và tài khoản nằm dưới vốn gốc liên tục <strong>${formatDurationDays(top.maxUnderwaterDays)}</strong>. ${stratOpts.strategy === 'smart_dip' && top.dipTriggerCount > 0 ? `Nhờ kích hoạt <strong>${top.dipTriggerCount} lần bơm thêm vốn bắt đáy</strong>, bạn đã gom được lượng lớn chứng chỉ quỹ giá rẻ ngay vùng chiết khấu.` : 'Nếu hoảng loạn bán tháo đúng vùng đáy đó thay vì giữ kỷ luật tích sản, nhà đầu tư sẽ biến khoản lỗ tạm thời thành lỗ thật.'}${allInCompareNote}`;
 
  wrap.innerHTML = `
  <div class="dca-insight-box">
@@ -1418,21 +1772,20 @@
  <ul class="dca-insight-list">
  <li>${bullet1}</li>
  <li>${bullet2}</li>
- <li>${bullet3}</li>
  </ul>
  </div>
  `;
  }
 
- function renderDcaCharts(results) {
+ function renderDcaCharts(results, allInResults = []) {
  if (typeof Chart === 'undefined') return;
  const canvasMain = document.getElementById('dcaHistoryChart');
  const canvasDd = document.getElementById('dcaDrawdownChart');
  if (!canvasMain || !canvasDd) return;
 
  const showBank = document.getElementById('dca-show-bank')?.checked;
+ const showAllIn = document.getElementById('dca-show-allin')?.checked;
 
- // Gom toàn bộ mốc ngày có dữ liệu trên valMap
  const dateSet = new Set();
  results.forEach(r => {
  r.valMap.forEach((_, d) => dateSet.add(d));
@@ -1451,7 +1804,6 @@
 
  const labels = allDates.map(d => formatVnDate(d));
 
- // Helper lấy giá trị gần nhất <= d trên Map đã sắp xếp
  function getLatestFromMap(mapObj, dStr) {
  if (mapObj.has(dStr)) return mapObj.get(dStr);
  let lastVal = null;
@@ -1462,21 +1814,38 @@
  return lastVal;
  }
 
- // Tầng 1: Biểu đồ tăng trưởng tài sản
  const mainDatasets = results.map(r => {
  const data = allDates.map(d => getLatestFromMap(r.valMap, d) ?? 0);
  return {
- label: r.asset.code,
+ label: `${r.asset.code} (DCA)`,
  data,
  borderColor: r.colorInfo.hex,
  backgroundColor: r.colorInfo.bg,
- borderWidth: 2.4,
+ borderWidth: 2.5,
  fill: results.length === 1,
  tension: 0.18,
  pointRadius: allDates.length <= 36 ? 3 : 0,
  pointHoverRadius: 5
  };
  });
+
+ if (showAllIn && allInResults && allInResults.length > 0) {
+ allInResults.forEach(ai => {
+ const aiData = allDates.map(d => getLatestFromMap(ai.valMap, d) ?? 0);
+ mainDatasets.push({
+ label: `Bỏ 100% vốn từ đầu (${ai.asset.code})`,
+ data: aiData,
+ borderColor: ai.colorInfo.hex,
+ backgroundColor: 'transparent',
+ borderWidth: 2.1,
+ borderDash: [7, 4],
+ fill: false,
+ tension: 0.18,
+ pointRadius: 0,
+ pointHoverRadius: 5
+ });
+ });
+ }
 
  const baseRef = results[0];
  const sameCapital = results.every(r => Math.abs(r.totalInvested - baseRef.totalInvested) < 100);
@@ -1498,7 +1867,7 @@
 
  const principalData = allDates.map(d => getLatestFromMap(baseRef.invMap, d) ?? 0);
  mainDatasets.push({
- label: sameCapital ? 'Tổng vốn gốc đã nạp' : `Tổng vốn gốc (${baseRef.asset.code})`,
+ label: sameCapital ? 'Tổng vốn gốc đã góp' : `Tổng vốn gốc (${baseRef.asset.code})`,
  data: principalData,
  borderColor: '#64748b',
  backgroundColor: 'transparent',
@@ -1572,7 +1941,6 @@
  }
  });
 
- // Tầng 2: Biểu đồ độ sâu sụt giảm từ đỉnh (Underwater Drawdown %)
  const ddDatasets = results.map(r => {
  const data = allDates.map(d => getLatestFromMap(r.ddMap, d) ?? 0);
  return {
@@ -1631,6 +1999,186 @@
  }
  }
  });
+ }
+
+ function exportBacktestChartPng(chartKind) {
+ if (typeof Chart === 'undefined') {
+ showFsipToast('Thư viện biểu đồ chưa sẵn sàng, vui lòng thử lại.');
+ return;
+ }
+ const sourceChart = chartKind === 'drawdown' ? dcaDrawdownChartInstance : dcaChartInstance;
+ const results = window._lastDcaResults || [];
+ const meta = window._lastDcaMeta || {};
+ if (!sourceChart || results.length === 0) {
+ showFsipToast('Chưa có dữ liệu biểu đồ để xuất ảnh.');
+ return;
+ }
+
+ const W = 1360;
+ const H = 760;
+ const exportCanvas = document.createElement('canvas');
+ exportCanvas.width = W;
+ exportCanvas.height = H;
+ const ctx = exportCanvas.getContext('2d');
+
+ ctx.fillStyle = '#ffffff';
+ ctx.fillRect(0, 0, W, H);
+ ctx.fillStyle = '#0f172a';
+ ctx.fillRect(0, 0, W, 10);
+ ctx.fillStyle = '#d97706';
+ ctx.fillRect(0, 10, W, 4);
+
+ const stratMap = {
+ standard: 'DCA Đều đặn',
+ smart_dip: `Smart DCA (Bắt đáy -${meta.stratOpts?.dipThreshold || 15}%)`,
+ step_up: `Step-up DCA (+${meta.stratOpts?.stepUpPct || 10}%/năm)`
+ };
+ const mainTitle = chartKind === 'drawdown'
+ ? 'BIỂU ĐỒ ĐỘ SÂU SỤT GIẢM TỪ ĐỈNH — DRAWDOWN (%)'
+ : 'BIỂU ĐỒ BACKTEST HIỆU QUẢ TÍCH SẢN LỊCH SỬ (VNĐ)';
+ const codesText = results.map(r => r.asset.code).join(', ');
+ const subTitle = `Giai đoạn: ${formatVnDate(meta.appliedStartStr)} → ${formatVnDate(results[0].effectiveEnd)}   •   Kỷ luật: ${stratMap[meta.stratOpts?.strategy || 'standard']}   •   Danh mục: ${codesText}`;
+
+ ctx.fillStyle = '#0f172a';
+ ctx.font = "700 26px 'Be Vietnam Pro', sans-serif";
+ ctx.fillText(mainTitle, 44, 56);
+
+ ctx.fillStyle = '#475569';
+ ctx.font = "500 16px 'Be Vietnam Pro', sans-serif";
+ ctx.fillText(subTitle, 44, 86);
+
+ ctx.fillStyle = '#fef3c7';
+ ctx.beginPath();
+ if (ctx.roundRect) {
+ ctx.roundRect(W - 235, 30, 191, 44, 10);
+ } else {
+ ctx.rect(W - 235, 30, 191, 44);
+ }
+ ctx.fill();
+ ctx.strokeStyle = '#fcd34d';
+ ctx.lineWidth = 1.5;
+ ctx.stroke();
+ ctx.fillStyle = '#92400e';
+ ctx.font = "700 18px 'Be Vietnam Pro', sans-serif";
+ ctx.textAlign = 'center';
+ ctx.fillText('FSIP365.com', W - 139, 58);
+ ctx.textAlign = 'left';
+
+ const chartW = 1272;
+ const chartH = 530;
+ const tmpCanvas = document.createElement('canvas');
+ tmpCanvas.width = chartW;
+ tmpCanvas.height = chartH;
+ const tmpCtx = tmpCanvas.getContext('2d');
+
+ const clonedDatasets = sourceChart.data.datasets.map(ds => ({
+ ...ds,
+ data: Array.isArray(ds.data) ? ds.data.slice() : ds.data
+ }));
+
+ const centerWatermarkPlugin = {
+ id: 'fsipCenterWatermark',
+ afterDatasetsDraw(chart) {
+ const { ctx: c, chartArea } = chart;
+ if (!chartArea) return;
+ const cx = (chartArea.left + chartArea.right) / 2;
+ const cy = (chartArea.top + chartArea.bottom) / 2;
+ c.save();
+ c.translate(cx, cy);
+ c.textAlign = 'center';
+ c.textBaseline = 'middle';
+ c.font = "700 58px 'Be Vietnam Pro', sans-serif";
+ c.fillStyle = 'rgba(15, 23, 42, 0.085)';
+ c.fillText('fsip365.com', 0, -10);
+ c.font = "600 18px 'Be Vietnam Pro', sans-serif";
+ c.fillStyle = 'rgba(15, 23, 42, 0.065)';
+ c.fillText('Open Mindset • Dữ liệu lịch sử thực tế', 0, 28);
+ c.restore();
+ }
+ };
+
+ const isDd = chartKind === 'drawdown';
+ const tmpChart = new Chart(tmpCtx, {
+ type: 'line',
+ data: {
+ labels: sourceChart.data.labels.slice(),
+ datasets: clonedDatasets
+ },
+ options: {
+ responsive: false,
+ animation: false,
+ devicePixelRatio: 1,
+ plugins: {
+ legend: {
+ position: 'top',
+ labels: {
+ font: { family: "'Be Vietnam Pro', sans-serif", size: 13, weight: '600' },
+ usePointStyle: true,
+ padding: 16
+ }
+ },
+ tooltip: { enabled: false }
+ },
+ scales: {
+ x: {
+ grid: { display: false },
+ ticks: { maxTicksLimit: 10, font: { family: "'Be Vietnam Pro', sans-serif", size: 12 } }
+ },
+ y: {
+ beginAtZero: !isDd,
+ max: isDd ? 0 : undefined,
+ grid: { color: '#e2e8f0' },
+ ticks: {
+ font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+ callback: function(value) {
+ return isDd ? (value + '%') : fmtShort(value);
+ }
+ }
+ }
+ }
+ },
+ plugins: [centerWatermarkPlugin]
+ });
+
+ ctx.drawImage(tmpCanvas, 44, 108);
+ tmpChart.destroy();
+
+ ctx.fillStyle = '#f8fafc';
+ ctx.fillRect(44, 654, W - 88, 76);
+ ctx.strokeStyle = '#e2e8f0';
+ ctx.lineWidth = 1;
+ ctx.strokeRect(44, 654, W - 88, 76);
+
+ const top = results[0];
+ const sign = top.netProfit >= 0 ? '+' : '';
+ const maxSign = top.maxProfit >= 0 ? '+' : '';
+ const xirrTxt = top.xirrPct !== null ? `${sign}${top.xirrPct.toFixed(1).replace('.', ',')}%/năm` : 'N/A';
+ const kpiLine = `${top.asset.code}: Vốn góp ${fmt(top.totalInvested)}  |  Tài sản cuối ${fmt(top.finalValue)} (${sign}${top.roiPct.toFixed(1).replace('.', ',')}%, XIRR ${xirrTxt})  |  Lợi nhuận cao nhất: ${maxSign}${fmt(top.maxProfit)} (${maxSign}${top.maxProfitPct.toFixed(1).replace('.', ',')}%)  |  Max Drawdown: ${top.maxDrawdown.toFixed(1).replace('.', ',')}%`;
+
+ ctx.fillStyle = '#0f172a';
+ ctx.font = "600 14px 'Be Vietnam Pro', sans-serif";
+ ctx.fillText(kpiLine, 60, 684);
+
+ ctx.fillStyle = '#64748b';
+ ctx.font = "500 13px 'Be Vietnam Pro', sans-serif";
+ ctx.fillText('Nguồn công cụ & dữ liệu lịch sử: https://fsip365.com — Dự án Giáo dục Tài chính Cá nhân Open Mindset', 60, 712);
+
+ const fileTag = chartKind === 'drawdown' ? 'tang2-drawdown' : 'tang1-tang-truong';
+ const cleanCodes = results.map(r => r.asset.code.toLowerCase()).join('-');
+ const fileName = `fsip365-backtest-${fileTag}-${cleanCodes}.png`;
+
+ exportCanvas.toBlob(blob => {
+ if (!blob) return;
+ const url = URL.createObjectURL(blob);
+ const link = document.createElement('a');
+ link.href = url;
+ link.download = fileName;
+ document.body.appendChild(link);
+ link.click();
+ document.body.removeChild(link);
+ setTimeout(() => URL.revokeObjectURL(url), 1500);
+ showFsipToast(`📸 Đã tải ảnh ${fileName} (chuẩn PC, có watermark fsip365.com)!`);
+ }, 'image/png');
  }
 
  function renderDcaLog(results) {
@@ -1846,47 +2394,100 @@ function buildDcaShareUrl() {
  showFsipToast(`🧪 Đã chuyển nhóm ${valid.join(', ')} lên Backtest đối chiếu!`);
  }
 
- /* --- La bàn Phân bổ Danh mục (Mini Quiz 4 câu) --- */
+ /* --- La bàn Phân bổ Danh mục (Trắc nghiệm 4 câu từng bước + Giải thích logic) --- */
  const COMPASS_QUESTIONS = [
  {
  id: 'q1',
- title: '1. Thời gian dự định nắm giữ khoản tích sản này?',
+ shortLabel: 'Thời gian',
+ title: '1. Bạn dự định nắm giữ khoản tích sản này trong bao lâu?',
  options: [
- { label: 'Dưới 2 năm (cần dùng tiền sớm)', score: 1 },
- { label: 'Từ 2 – 5 năm (mục tiêu trung hạn)', score: 2 },
- { label: 'Trên 5 năm (tích sản dài hạn / hưu trí)', score: 3 }
+ {
+ label: 'Dưới 2 năm (cần dùng tiền sớm)',
+ score: 1,
+ reason: 'Thời gian nắm giữ dưới 2 năm khá ngắn, cần ưu tiên quỹ trái phiếu để giảm thiểu rủi ro thị trường điều chỉnh đúng thời điểm cần rút vốn.'
+ },
+ {
+ label: 'Từ 2 – 5 năm (mục tiêu trung hạn)',
+ score: 2,
+ reason: 'Tầm nhìn 2–5 năm đủ cho một chu kỳ trung hạn, cho phép kết hợp tăng trưởng từ cổ phiếu đi kèm lớp đệm trái phiếu ổn định.'
+ },
+ {
+ label: 'Trên 5 năm (tích sản dài hạn / hưu trí)',
+ score: 3,
+ reason: 'Thời gian nắm giữ trên 5 năm giúp hóa giải biến động ngắn hạn, phát huy tối đa sức mạnh lãi kép của quỹ cổ phiếu.'
+ }
  ]
  },
  {
  id: 'q2',
- title: '2. Nếu thị trường giảm khiến tài khoản tạm âm -20%, bạn sẽ:',
+ shortLabel: 'Tâm lý -20%',
+ title: '2. Nếu thị trường giảm và tài khoản tạm lỗ 20%, bạn sẽ làm gì?',
  options: [
- { label: 'Lo lắng mất ngủ, muốn rút tiền ra ngay', score: 1 },
- { label: 'Hơi sốt ruột nhưng vẫn giữ nguyên kỷ luật', score: 2 },
- { label: 'Bình tĩnh nạp thêm tiền để mua giá rẻ', score: 3 }
+ {
+ label: 'Lo lắng mất ngủ, muốn rút tiền ra ngay',
+ score: 1,
+ reason: 'Bạn ưu tiên sự an tâm và dễ áp lực khi tài khoản biến động mạnh, do đó danh mục cần tỷ trọng phòng thủ cao để giữ tâm lý vững vàng.'
+ },
+ {
+ label: 'Hơi sốt ruột nhưng vẫn giữ nguyên kỷ luật',
+ score: 2,
+ reason: 'Bạn duy trì được kỷ luật đầu tư khi thị trường điều chỉnh, phù hợp với danh mục cân bằng có tái cân bằng định kỳ.'
+ },
+ {
+ label: 'Bình tĩnh nạp thêm tiền để mua giá rẻ',
+ score: 3,
+ reason: 'Khả năng chịu biến động tốt và tận dụng nhịp giảm để gom thêm chứng chỉ quỹ giá chiết khấu giúp bạn tối ưu tỷ trọng cổ phiếu cao.'
+ }
  ]
  },
  {
  id: 'q3',
- title: '3. Mức độ sẵn sàng của Quỹ dự phòng khẩn cấp (3–6 tháng chi tiêu)?',
+ shortLabel: 'Quỹ dự phòng',
+ title: '3. Quỹ dự phòng khẩn cấp của bạn đã sẵn sàng cho 3–6 tháng chi tiêu chưa?',
  options: [
- { label: 'Chưa có quỹ dự phòng riêng', score: 1 },
- { label: 'Đã có quỹ dự phòng cơ bản', score: 2 },
- { label: 'Thu nhập ổn định + dư quỹ dự phòng', score: 3 }
+ {
+ label: 'Chưa có quỹ dự phòng riêng',
+ score: 1,
+ reason: 'Chưa có quỹ dự phòng khẩn cấp nên cần giữ tỷ trọng trái phiếu thanh khoản cao, tránh phải bán cắt lỗ cổ phiếu khi phát sinh chi tiêu đột xuất.'
+ },
+ {
+ label: 'Đã có quỹ dự phòng cơ bản',
+ score: 2,
+ reason: 'Đã có quỹ dự phòng cơ bản giúp bạn yên tâm tích sản trung – dài hạn mà không bị áp lực rút vốn giữa chừng.'
+ },
+ {
+ label: 'Thu nhập ổn định + dư quỹ dự phòng',
+ score: 3,
+ reason: 'Nền tảng quỹ dự phòng vững vàng cùng dòng tiền ổn định tạo bệ đỡ an toàn để danh mục tập trung tăng trưởng.'
+ }
  ]
  },
  {
  id: 'q4',
- title: '4. Mục tiêu ưu tiên nhất của bạn là gì?',
+ shortLabel: 'Mục tiêu',
+ title: '4. Mục tiêu ưu tiên nhất của bạn khi đầu tư là gì?',
  options: [
- { label: 'Bảo toàn vốn, thắng lãi tiết kiệm nhẹ', score: 1 },
- { label: 'Cân bằng giữa tăng trưởng & độ êm ái', score: 2 },
- { label: 'Tối đa hóa tăng trưởng tài sản dài hạn', score: 3 }
+ {
+ label: 'Bảo toàn vốn, thắng lãi tiết kiệm nhẹ',
+ score: 1,
+ reason: 'Mục tiêu bảo toàn vốn và vượt lãi suất tiết kiệm nhẹ tương ứng với cấu trúc thận trọng, thiên về quỹ trái phiếu.'
+ },
+ {
+ label: 'Cân bằng giữa tăng trưởng & độ êm ái',
+ score: 2,
+ reason: 'Mục tiêu hài hòa giữa tăng trưởng tài sản và độ êm ái phù hợp với tỷ trọng kết hợp công – thủ.'
+ },
+ {
+ label: 'Tối đa hóa tăng trưởng tài sản dài hạn',
+ score: 3,
+ reason: 'Mục tiêu tối đa hóa tài sản dài hạn đòi hỏi tỷ trọng quỹ cổ phiếu chủ đạo làm động cơ tăng trưởng chính.'
+ }
  ]
  }
  ];
 
- let compassAnswers = { q1: 2, q2: 2, q3: 2, q4: 2 };
+ let compassAnswers = { q1: null, q2: null, q3: null, q4: null };
+ let compassStepIndex = 0;
  let compassOpen = true;
 
  function toggleCompassCard() {
@@ -1897,55 +2498,125 @@ function buildDcaShareUrl() {
  if (btn) btn.innerText = compassOpen ? 'Thu gọn ↑' : 'Mở trắc nghiệm ↓';
  }
 
+ function goCompassStep(idx) {
+ compassStepIndex = Math.max(0, Math.min(COMPASS_QUESTIONS.length - 1, idx));
+ renderCompassQuiz();
+ }
+
+ function resetCompassQuiz() {
+ compassAnswers = { q1: null, q2: null, q3: null, q4: null };
+ compassStepIndex = 0;
+ renderCompassQuiz();
+ }
+
  function selectCompassAnswer(qId, score) {
  compassAnswers[qId] = score;
+ const currentIdx = COMPASS_QUESTIONS.findIndex(item => item.id === qId);
+ if (currentIdx !== -1 && currentIdx < COMPASS_QUESTIONS.length - 1) {
+ compassStepIndex = currentIdx + 1;
+ }
  renderCompassQuiz();
  }
 
  function getCompassRecommendation() {
- const total = compassAnswers.q1 + compassAnswers.q2 + compassAnswers.q3 + compassAnswers.q4;
+ const q1 = compassAnswers.q1 || 0;
+ const q2 = compassAnswers.q2 || 0;
+ const q3 = compassAnswers.q3 || 0;
+ const q4 = compassAnswers.q4 || 0;
+ const total = q1 + q2 + q3 + q4;
+
+ const reasons = COMPASS_QUESTIONS.map(q => {
+ const chosenScore = compassAnswers[q.id];
+ const opt = q.options.find(o => o.score === chosenScore);
+ return opt ? `<strong>${q.shortLabel} (${chosenScore}/3đ):</strong> ${opt.reason}` : '';
+ }).filter(Boolean);
+
  if (total <= 6) {
  return {
+ total,
  tag: 'Nhóm Thận trọng • Ưu tiên êm ái',
- title: 'Gợi ý: 30% Quỹ Cổ phiếu / 70% Quỹ Trái phiếu',
- desc: 'Phù hợp khi thời gian đầu tư chưa dài hoặc bạn ưu tiên giữ tâm lý ổn định, hạn chế tối đa biên độ sụt giảm mạnh khi thị trường biến động.',
+ title: 'Gợi ý phân bổ: 30% Quỹ Cổ phiếu / 70% Quỹ Trái phiếu',
+ desc: 'Khung điểm 4–6/12đ quy đổi sang tỷ trọng phòng thủ 30/70: ưu tiên giữ ổn định giá trị tài sản, hạn chế tối đa biên độ sụt giảm khi thị trường biến động.',
+ reasons,
  stockW: 30,
  bondW: 70
  };
  }
  if (total <= 8) {
  return {
+ total,
  tag: 'Nhóm Cân bằng • Công thủ toàn diện',
- title: 'Gợi ý: 50% Quỹ Cổ phiếu / 50% Quỹ Trái phiếu',
- desc: 'Sự kết hợp hài hòa giúp danh mục vừa hưởng đà tăng trưởng của cổ phiếu, vừa có lớp đệm trái phiếu giảm xóc và tái cân bằng mỗi năm.',
+ title: 'Gợi ý phân bổ: 50% Quỹ Cổ phiếu / 50% Quỹ Trái phiếu',
+ desc: 'Khung điểm 7–8/12đ quy đổi sang tỷ trọng cân bằng 50/50: vừa hưởng đà tăng trưởng của cổ phiếu, vừa có 50% trái phiếu giảm xóc và tái cân bằng mỗi năm.',
+ reasons,
  stockW: 50,
  bondW: 50
  };
  }
  if (total <= 10) {
  return {
+ total,
  tag: 'Nhóm Tăng trưởng Chủ động • Khuyên dùng',
- title: 'Gợi ý: 70% Quỹ Cổ phiếu / 30% Quỹ Trái phiếu',
- desc: 'Tỷ trọng "ngủ ngon 70/30" kinh điển cho người đi làm tích sản trung và dài hạn: tối ưu hiệu suất lãi kép nhưng vẫn có 30% quỹ phòng thủ để tái cân bằng khi thị trường chiết khấu.',
+ title: 'Gợi ý phân bổ: 70% Quỹ Cổ phiếu / 30% Quỹ Trái phiếu',
+ desc: 'Khung điểm 9–10/12đ quy đổi sang tỷ trọng "ngủ ngon 70/30": tối ưu hiệu suất lãi kép dài hạn nhưng vẫn giữ 30% quỹ phòng thủ để tái cân bằng khi thị trường chiết khấu.',
+ reasons,
  stockW: 70,
  bondW: 30
  };
  }
  return {
+ total,
  tag: 'Nhóm Tăng trưởng Tối đa • Dài hạn',
- title: 'Gợi ý: 85% Quỹ Cổ phiếu / 15% Quỹ Trái phiếu',
- desc: 'Dành cho nhà đầu tư có tầm nhìn trên 5–10 năm, tâm lý vững vàng qua các nhịp điều chỉnh sâu và sẵn sàng tận dụng biến động để tích lũy số lượng chứng chỉ quỹ tối đa.',
+ title: 'Gợi ý phân bổ: 85% Quỹ Cổ phiếu / 15% Quỹ Trái phiếu',
+ desc: 'Khung điểm 11–12/12đ quy đổi sang tỷ trọng tăng trưởng cao 85/15: tận dụng tối đa sức bật của quỹ cổ phiếu trong dài hạn kết hợp 15% trái phiếu dự phòng tái cân bằng.',
+ reasons,
  stockW: 85,
  bondW: 15
  };
  }
 
  function renderCompassQuiz() {
+ const progressWrap = document.getElementById('compass-progress-wrap');
  const grid = document.getElementById('compass-questions-grid');
  const resBox = document.getElementById('compass-result-box');
  if (!grid || !resBox) return;
 
- grid.innerHTML = COMPASS_QUESTIONS.map(q => `
+ const answeredCount = COMPASS_QUESTIONS.filter(q => compassAnswers[q.id] !== null).length;
+ const pct = Math.round((answeredCount / COMPASS_QUESTIONS.length) * 100);
+
+ if (progressWrap) {
+ const pillsHtml = COMPASS_QUESTIONS.map((q, idx) => {
+ const isDone = compassAnswers[q.id] !== null;
+ const isActive = idx === compassStepIndex;
+ const cls = isActive ? 'active' : (isDone ? 'done' : '');
+ return `<button type="button" class="compass-step-pill ${cls}" onclick="goCompassStep(${idx})">Câu ${idx + 1}${isDone ? ' ✓' : ''}</button>`;
+ }).join('');
+
+ progressWrap.innerHTML = `
+ <div class="compass-progress-wrap">
+ <div class="compass-progress-top">
+ <span class="compass-progress-count">Tiến trình trắc nghiệm: Câu ${answeredCount}/4 (${pct}%)</span>
+ <div class="compass-step-pills">
+ ${pillsHtml}
+ ${answeredCount > 0 ? `<button type="button" class="compass-step-pill" onclick="resetCompassQuiz()" title="Chọn lại từ câu 1">🔄 Làm lại</button>` : ''}
+ </div>
+ </div>
+ <div class="compass-progress-track">
+ <div class="compass-progress-fill" style="width:${pct}%;"></div>
+ </div>
+ </div>
+ `;
+ }
+
+ const q = COMPASS_QUESTIONS[compassStepIndex];
+ const prevBtn = compassStepIndex > 0
+ ? `<button type="button" class="quick-pill" onclick="goCompassStep(${compassStepIndex - 1})">← Quay lại Câu ${compassStepIndex}</button>`
+ : `<span></span>`;
+ const nextBtn = compassStepIndex < COMPASS_QUESTIONS.length - 1
+ ? `<button type="button" class="quick-pill" onclick="goCompassStep(${compassStepIndex + 1})">Sang Câu ${compassStepIndex + 2} →</button>`
+ : `<span style="font-size:0.8rem; color:var(--muted);">Đây là câu hỏi cuối (4/4)</span>`;
+
+ grid.innerHTML = `
  <div class="compass-q">
  <div class="compass-q-title">${q.title}</div>
  <div class="compass-opts">
@@ -1955,18 +2626,39 @@ function buildDcaShareUrl() {
  </button>
  `).join('')}
  </div>
+ <div class="compass-step-footer">
+ ${prevBtn}
+ ${nextBtn}
  </div>
- `).join('');
+ </div>
+ `;
+
+ if (answeredCount < COMPASS_QUESTIONS.length) {
+ resBox.innerHTML = `
+ <div class="compass-res-info">
+ <span class="compass-res-tag">Đang thực hiện: Câu ${answeredCount}/4</span>
+ <div class="compass-res-title">Hoàn thành đủ 4 câu hỏi để nhận gợi ý tỷ trọng & giải thích chi tiết</div>
+ <div class="compass-res-desc">Chọn đáp án ở câu hiện tại, hệ thống sẽ tự động chuyển sang câu tiếp theo và tính điểm khẩu vị rủi ro của bạn.</div>
+ </div>
+ `;
+ return;
+ }
 
  const rec = getCompassRecommendation();
  resBox.innerHTML = `
  <div class="compass-res-info">
- <span class="compass-res-tag">${rec.tag}</span>
+ <span class="compass-res-tag">${rec.tag} • Tổng điểm: ${rec.total}/12 điểm</span>
  <div class="compass-res-title">${rec.title}</div>
  <div class="compass-res-desc">${rec.desc}</div>
+ <div class="compass-reason-box">
+ <div class="compass-reason-score">📌 Giải thích logic phân bổ từ 4 câu trả lời của bạn:</div>
+ <ul class="compass-reason-list">
+ ${rec.reasons.map(r => `<li>${r}</li>`).join('')}
+ </ul>
+ </div>
  </div>
  <button type="button" class="btn btn-gold" onclick="applyCompassToBacktest(${rec.stockW}, ${rec.bondW})">
- 🚀 Chạy thử tỷ trọng ${rec.stockW}/${rec.bondW} trên dữ liệu lịch sử →
+ 🚀 Backtest với tỷ trọng ${rec.stockW}/${rec.bondW} này →
  </button>
  `;
  }
