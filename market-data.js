@@ -1,12 +1,12 @@
 // Tự động cập nhật bởi GitHub Actions
 window.MARKET_DATA = {
-  "updated_at": "18:09 ngày 23/12/2026",
-  "sbvRate": 25719,
-  "brentUsd": 88.47,
-  "brentChangePct": -5.78,
-  "wtiUsd": 81.57,
-  "vnIndex": 1605.59,
-  "vnChange": 14.0,
+  "updated_at": "12:19 ngày 24/12/2026",
+  "sbvRate": 25713,
+  "brentUsd": 87.76,
+  "brentChangePct": -6.54,
+  "wtiUsd": 80.83,
+  "vnIndex": 1583.04,
+  "vnChange": 22.55,
   "vnChangePct": -0.32,
   "domesticGold": [
     {
@@ -20,8 +20,8 @@ window.MARKET_DATA = {
       "brand": "Vàng nhẫn DOJI 999.9",
       "tag": "Hưng Thịnh Vượng",
       "badgeClass": "b-doji",
-      "buyLuong": 129.8,
-      "sellLuong": 133.8
+      "buyLuong": 130.0,
+      "sellLuong": 134.0
     },
     {
       "brand": "Vàng nhẫn trơn PNJ 999.9",
