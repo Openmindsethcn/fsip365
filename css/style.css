@@ -848,6 +848,14 @@
  color: var(--gold);
  font-weight: 700;
  }
+ .dca-insight-conclusion {
+ margin-top: 12px;
+ padding-top: 10px;
+ border-top: 1px dashed #fcd34d;
+ font-size: 0.9rem;
+ color: #78350f;
+ line-height: 1.55;
+ }
  .dca-dd-chart-wrap {
  position: relative;
  height: 175px;
@@ -1526,6 +1534,15 @@
  flex: 1;
  line-height: 1.45;
  word-break: break-word;
+ }
+ .compare-table tr.milestone-row td:not(.metric-label) {
+ flex-direction: column;
+ align-items: stretch;
+ gap: 8px;
+ }
+ .compare-table tr.milestone-row .m-col-val {
+ text-align: left;
+ width: 100%;
  }
 
  /* Mobile Card 3 tầng cho Bảng Quỹ mở */
