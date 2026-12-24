@@ -52,7 +52,7 @@
  <!-- Thanh Tab vuốt ngang cố định dưới Header cho Mobile -->
  <div class="mobile-nav-wrap">
  <nav class="mobile-nav-bar" id="mobile-nav-bar" aria-label="Điều hướng nhanh">
- <a href="#gia-lap-dca" class="m-nav-pill active" data-target="gia-lap-dca">🧭 La bàn & Phòng thí nghiệm</a>
+ <a href="#gia-lap-dca" class="m-nav-pill active" data-target="gia-lap-dca">🧭 La bàn & Mô phỏng</a>
  <a href="#cong-cu" class="m-nav-pill" data-target="cong-cu">🧮 Lãi kép</a>
  <a href="#bang-quy" class="m-nav-pill" data-target="bang-quy">📊 Dữ liệu Quỹ mở</a>
  <a href="#thi-truong" class="m-nav-pill" data-target="thi-truong">🥇 Vàng & Thị trường</a>
@@ -255,10 +255,10 @@
 
  <div class="chart-header" style="margin-top:24px; padding-top:18px; border-top:1px dashed var(--border);">
  <div>
- <h3>Tầng 2: Biểu đồ đo "Sức chịu đựng tâm lý" — Độ sâu sụt giảm từ đỉnh (%)</h3>
- <span class="chart-hint">Vùng trũng âm càng sâu là lúc mua được nhiều CCQ chiết khấu nhất</span>
+ <h3>Tầng 2: Biểu đồ đo "Sức chịu đựng tâm lý" — Mức âm so với vốn gốc đã nạp (%)</h3>
+ <span class="chart-hint">Mức 0% là đang hòa vốn hoặc có lãi; vùng trũng âm là lúc tài khoản lỗ vào vốn gốc và mua được CCQ dưới giá vốn.</span>
  </div>
- <button type="button" class="btn-export-png" onclick="exportBacktestChartPng('drawdown')">📸 Tải ảnh Drawdown (PNG)</button>
+ <button type="button" class="btn-export-png" onclick="exportBacktestChartPng('drawdown')">📸 Tải ảnh Mức âm vốn (PNG)</button>
  </div>
  <div class="dca-dd-chart-wrap">
  <canvas id="dcaDrawdownChart"></canvas>
