@@ -110,3 +110,31 @@
  }
  document.body.removeChild(ta);
  }
+
+
+/* ================= 6. SITE VIEW COUNTER (CLOUDFLARE WORKERS) ================= */
+const COUNTER_API_URL = 'https://fsip365-counter.hkdopenmindset.workers.dev';
+
+async function initSiteViewCounter() {
+ const countEl = document.getElementById('site-view-count');
+ if (!countEl) return;
+
+ try {
+ const res = await fetch(COUNTER_API_URL, {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ cache: 'no-store'
+ });
+ if (!res.ok) throw new Error('HTTP ' + res.status);
+ const data = await res.json();
+ if (data && typeof data.views === 'number') {
+ countEl.innerText = data.views.toLocaleString('vi-VN');
+ } else {
+ countEl.innerText = '—';
+ }
+ } catch (e) {
+ countEl.innerText = '—';
+ }
+}
+
+initSiteViewCounter();

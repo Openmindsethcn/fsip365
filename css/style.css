@@ -2207,3 +2207,32 @@
  font-size: 0.94rem;
  }
 }
+
+
+/* ================= BỘ ĐẾM LƯỢT TRUY CẬP FOOTER ================= */
+.footer-counter-row {
+ margin-top: 14px;
+ padding-top: 12px;
+ border-top: 1px dashed var(--border);
+ display: flex;
+ justify-content: flex-start;
+ align-items: center;
+}
+.footer-counter-pill {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 5px 12px;
+ border-radius: 999px;
+ background: #ffffff;
+ border: 1px solid var(--border);
+ color: var(--slate);
+ font-size: 0.82rem;
+ font-weight: 500;
+ box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.footer-counter-pill strong {
+ color: var(--navy);
+ font-weight: 700;
+ font-variant-numeric: tabular-nums;
+}
