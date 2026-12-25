@@ -38,22 +38,24 @@
 <header>
  <div class="container nav">
  <a href="#" class="logo">FSIP<span>365</span>.com</a>
- <nav class="nav-links">
- <a href="#gia-lap-dca">La bàn & Mô phỏng</a>
- <a href="#cong-cu">Lãi kép</a>
- <a href="#bang-quy">Dữ liệu Quỹ mở</a>
- <a href="#thi-truong">Thị trường & Vàng</a>
- <a href="#kenh-video">Kênh Video</a>
- <a href="#dong-hanh">Đồng hành</a>
- </nav>
+    <nav class="nav-links">
+      <a href="#gia-lap-dca">Mô phỏng</a>
+      <a href="#cong-cu">La bàn & Lãi kép</a>
+      <a href="#bang-quy">Dữ liệu Quỹ mở</a>
+      <a href="#thi-truong">Thị trường & Vàng</a>
+      <a href="#kenh-video">Kênh Video</a>
+      <a href="#dong-hanh">Đồng hành</a>
+    </nav>
+    
  <a href="https://zalo.me/g/tppkqp666" target="_blank" rel="noopener" class="btn btn-primary">Liên hệ</a>
  </div>
 
  <!-- Thanh Tab vuốt ngang cố định dưới Header cho Mobile -->
  <div class="mobile-nav-wrap">
  <nav class="mobile-nav-bar" id="mobile-nav-bar" aria-label="Điều hướng nhanh">
- <a href="#gia-lap-dca" class="m-nav-pill active" data-target="gia-lap-dca">🧭 La bàn & Mô phỏng</a>
- <a href="#cong-cu" class="m-nav-pill" data-target="cong-cu">🧮 Lãi kép</a>
+    <a href="#gia-lap-dca" class="m-nav-pill active" data-target="gia-lap-dca">📈 Mô phỏng</a>
+    <a href="#cong-cu" class="m-nav-pill" data-target="cong-cu">🧭 La bàn & Lãi kép</a>
+    
  <a href="#bang-quy" class="m-nav-pill" data-target="bang-quy">📊 Dữ liệu Quỹ mở</a>
  <a href="#thi-truong" class="m-nav-pill" data-target="thi-truong">🥇 Vàng & Thị trường</a>
  <a href="#kenh-video" class="m-nav-pill" data-target="kenh-video">🎬 Kênh Video</a>
@@ -67,37 +69,22 @@
  <div class="badge">FSIP365.com – Tự tính, tự hiểu, tự quyết.</div>
  <h1>Nền tảng tra cứu NAV quỹ mở, mô phỏng tích sản định kỳ (SIP/DCA) bằng dữ liệu lịch sử thực tế tại Việt Nam.</h1>
  <p>Công cụ dành cho nhà đầu tư cá nhân muốn tự kiểm chứng trước khi xuống tiền.</p>
- <div class="hero-actions">
- <a href="#gia-lap-dca" class="btn btn-gold">La bàn Phân bổ & Mô phỏng →</a>
- <a href="#bang-quy" class="btn btn-primary">Xem dữ liệu Quỹ mở</a>
- </div>
+    <div class="hero-actions">
+      <a href="#gia-lap-dca" class="btn btn-gold">Mô phỏng Backtest Lịch sử →</a>
+      <a href="#cong-cu" class="btn btn-primary">La bàn & Tính Lãi kép</a>
+    </div>
+    
  </div>
 </div>
 
-<!-- MỤC 1: LA BÀN PHÂN BỔ DANH MỤC & PHÒNG THÍ NGHIỆM DỮ LIỆU LỊCH SỬ -->
+<!-- MỤC 1: MÔ PHỎNG BACKTEST HIỆU QUẢ ĐẦU TƯ DỮ LIỆU LỊCH SỬ -->
 <section id="gia-lap-dca">
- <div class="container">
- <div class="section-frame theme-blue">
- <span class="sec-pill">🧭 La bàn & Mô phỏng</span>
- <h2 class="section-title">La bàn Phân bổ Danh mục</h2>
-
-<!-- LA BÀN PHÂN BỔ DANH MỤC (TRẮC NGHIỆM 4 CÂU TỪNG BƯỚC) -->
- <div class="compass-card" id="compass-card">
- <div class="compass-header">
- <div>
- <p style="font-size:0.9rem; color:#475569; margin-top:0;"><strong>Trắc nghiệm 4 câu – Gợi ý phân bổ theo khẩu vị rủi ro:</strong> Bạn chưa rõ nên phân bổ bao nhiêu vào Quỹ Cổ phiếu và Quỹ Trái phiếu? Trả lời 4 câu hỏi bên dưới để nhận gợi ý phân bổ phù hợp với khẩu vị của bạn.</p>
- </div>
- <button type="button" class="btn-clear" id="btn-toggle-compass" onclick="toggleCompassCard()">Thu gọn ↑</button>
- </div>
- <div class="compass-body" id="compass-body">
- <div id="compass-progress-wrap"></div>
- <div class="compass-grid single-step" id="compass-questions-grid"></div>
- <div class="compass-result-box" id="compass-result-box"></div>
- </div>
- </div>
-
- <h2 class="section-title">Backtest hiệu quả đầu tư</h2>
- <p class="section-sub" id="dca-data-status">Đang tải chuỗi dữ liệu NAV & giá lịch sử...</p>
+  <div class="container">
+    <div class="section-frame theme-blue">
+      <span class="sec-pill">📈 Mô phỏng</span>
+      <h2 class="section-title">Mô phỏng Backtest hiệu quả đầu tư</h2>
+      <p class="section-sub" id="dca-data-status">Đang tải chuỗi dữ liệu NAV & giá lịch sử...</p>
+    
 
  <div class="card">
  <!-- 4 Bài Kiểm tra Sức bền Lịch sử (Stress-Test) -->
@@ -276,261 +263,396 @@
  </div>
 </section>
 
-<!-- MỤC 2: LÃI KÉP -->
+<!-- MỤC 2: LA BÀN & LÃI KÉP -->
 <section id="cong-cu">
- <div class="container">
- <div class="section-frame theme-emerald">
- <span class="sec-pill">🧮 Lãi kép</span>
- <h2 class="section-title">Lãi kép</h2>
- <p class="section-sub">Chuyển đổi linh hoạt giữa 4 công cụ thực chiến để tự tính toán trên số liệu thực tế của chính bạn.</p>
+  <div class="container">
+    <div class="section-frame theme-emerald">
+      <span class="sec-pill">🧭 La bàn & Lãi kép</span>
+      <h2 class="section-title">La bàn & Lãi kép</h2>
+      <p class="section-sub">Định vị khẩu vị rủi ro, thiết lập tỷ trọng phân bổ và tự tính toán lộ trình tích sản trên số liệu thực tế của chính bạn.</p>
 
- <div class="card">
- <!-- Thanh 4 Tab -->
- <div class="tool-tabs" role="tablist">
- <button class="tool-tab-btn active" onclick="switchToolTab('sip', this)">📈 Tích sản định kỳ</button>
- <button class="tool-tab-btn" onclick="switchToolTab('goal', this)">🎯 Thiết lập mục tiêu</button>
- <button class="tool-tab-btn" onclick="switchToolTab('compare', this)">⚖️ Quỹ mở vs Tiết kiệm</button>
- <button class="tool-tab-btn" onclick="switchToolTab('dip', this)">🛡️ Khả năng về bờ</button>
- </div>
+      <div class="card">
+        <!-- Thanh 5 Tab -->
+        <div class="tool-tabs tool-tabs-5" role="tablist">
+          <button type="button" class="tool-tab-btn tab-compass active" data-tab="compass" onclick="switchToolTab('compass', this)">🧭 La bàn phân bổ</button>
+          <button type="button" class="tool-tab-btn" data-tab="sip" onclick="switchToolTab('sip', this)">📈 Tích sản định kỳ</button>
+          <button type="button" class="tool-tab-btn" data-tab="goal" onclick="switchToolTab('goal', this)">🎯 Thiết lập mục tiêu</button>
+          <button type="button" class="tool-tab-btn" data-tab="compare" onclick="switchToolTab('compare', this)">⚖️ Quỹ mở vs Tiết kiệm</button>
+          <button type="button" class="tool-tab-btn" data-tab="dip" onclick="switchToolTab('dip', this)">🛡️ Khả năng về bờ</button>
+        </div>
 
- <!-- TAB 1: GIẢ LẬP SIP & LÃI KÉP -->
- <div id="pane-sip" class="tool-pane active">
- <div class="calc-grid">
- <div>
- <div class="form-group">
- <label>Số vốn ban đầu (VNĐ)</label>
- <input type="number" id="initial" value="10000000" step="1000000" oninput="calcSIP()">
- <div class="quick-pills">
- <button type="button" class="quick-pill" onclick="setVal('initial', 0, calcSIP)">0 đ</button>
- <button type="button" class="quick-pill" onclick="setVal('initial', 10000000, calcSIP)">10 Tr</button>
- <button type="button" class="quick-pill" onclick="setVal('initial', 50000000, calcSIP)">50 Tr</button>
- <button type="button" class="quick-pill" onclick="setVal('initial', 100000000, calcSIP)">100 Tr</button>
- </div>
- </div>
- <div class="form-group">
- <label>Số tiền góp đều mỗi tháng (VNĐ)</label>
- <input type="number" id="monthly" value="3000000" step="500000" oninput="calcSIP()">
- <div class="quick-pills">
- <button type="button" class="quick-pill" onclick="setVal('monthly', 1000000, calcSIP)">1 Tr</button>
- <button type="button" class="quick-pill" onclick="setVal('monthly', 2000000, calcSIP)">2 Tr</button>
- <button type="button" class="quick-pill" onclick="setVal('monthly', 3000000, calcSIP)">3 Tr</button>
- <button type="button" class="quick-pill" onclick="setVal('monthly', 5000000, calcSIP)">5 Tr</button>
- <button type="button" class="quick-pill" onclick="setVal('monthly', 10000000, calcSIP)">10 Tr</button>
- </div>
- </div>
- <div class="form-group">
- <label>Thời gian tích sản (Số năm)</label>
- <input type="number" id="years" value="10" min="1" max="40" oninput="calcSIP()">
- <div class="quick-pills">
- <button type="button" class="quick-pill" onclick="setVal('years', 5, calcSIP)">5 năm</button>
- <button type="button" class="quick-pill" onclick="setVal('years', 10, calcSIP)">10 năm</button>
- <button type="button" class="quick-pill" onclick="setVal('years', 15, calcSIP)">15 năm</button>
- <button type="button" class="quick-pill" onclick="setVal('years', 20, calcSIP)">20 năm</button>
- <button type="button" class="quick-pill" onclick="setVal('years', 25, calcSIP)">25 năm</button>
- </div>
- </div>
- <div class="form-group">
- <label>Tỷ suất sinh lời kỳ vọng (%/năm)</label>
- <select id="rate" onchange="calcSIP()">
- <option value="7">7%/năm — Tham chiếu nhóm Quỹ Trái phiếu</option>
- <option value="10">10%/năm — Tham chiếu nhóm Quỹ Cân bằng</option>
- <option value="13" selected>13%/năm — Tham chiếu nhóm Quỹ Cổ phiếu dài hạn</option>
- </select>
- </div>
- <div class="form-group">
- <label>Tỷ lệ lạm phát giả định (%/năm)</label>
- <input type="number" id="inflation" value="3.5" step="0.5" oninput="calcSIP()">
- </div>
- </div>
- <div class="result-box">
- <div class="result-item">
- <div class="result-label">Tổng giá trị danh mục ước tính</div>
- <div class="result-value highlight" id="res-total">0 đ</div>
- </div>
- <div class="result-item">
- <div class="result-label">Tổng tiền vốn bạn tự bỏ ra</div>
- <div class="result-value" id="res-principal">0 đ</div>
- </div>
- <div class="result-item">
- <div class="result-label">Lợi nhuận sinh ra từ Lãi kép</div>
- <div class="result-value" id="res-profit">0 đ</div>
- </div>
- <div class="result-item" style="margin-bottom:0;">
- <div class="result-label">Giá trị quy đổi theo sức mua hiện tại (đã trừ lạm phát)</div>
- <div class="result-value" id="res-real" style="font-size:1.2rem; color:#475569;">0 đ</div>
- </div>
- </div>
- </div>
+        <!-- TAB 1: LA BÀN PHÂN BỔ DANH MỤC (MỞ MẶC ĐỊNH) -->
+        <div id="pane-compass" class="tool-pane active">
+          <div class="compass-embedded" id="compass-card">
+            <p style="font-size:0.92rem; color:#475569; margin-bottom:14px;">
+              <strong>Trắc nghiệm 4 câu – Gợi ý phân bổ theo khẩu vị rủi ro:</strong> Bạn chưa rõ nên phân bổ bao nhiêu vào Quỹ Cổ phiếu và Quỹ Trái phiếu? Trả lời 4 câu hỏi bên dưới để nhận gợi ý tỷ trọng, nhập số tiền dự kiến và chuyển thẳng sang <strong>Mô phỏng Backtest</strong>.
+            </p>
+            <div class="compass-body" id="compass-body" style="margin-top:0; padding-top:0; border-top:none;">
+              <div id="compass-progress-wrap"></div>
+              <div class="compass-grid single-step" id="compass-questions-grid"></div>
+              <div class="compass-result-box" id="compass-result-box"></div>
+            </div>
+          </div>
+        </div>
 
- <div class="chart-section">
- <div class="chart-header">
- <h3>Biểu đồ tăng trưởng tài sản & sức mạnh Lãi kép qua từng năm</h3>
- <span class="chart-hint">Di chuột hoặc chạm vào từng mốc năm để xem chi tiết</span>
- </div>
- <div class="chart-container">
- <canvas id="sipChart"></canvas>
- </div>
- </div>
- </div>
+        <!-- TAB 2: GIẢ LẬP SIP & LÃI KÉP -->
+        <div id="pane-sip" class="tool-pane">
+          <div class="calc-grid">
+            <div>
+              <div class="form-group">
+                <label>Số vốn ban đầu (VNĐ) <span class="money-hint" id="hint-initial"></span></label>
+                <input type="number" id="initial" value="10000000" step="1000000" oninput="onSipInput('initial')">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setVal('initial', 0, () => onSipInput('initial'))">0 đ</button>
+                  <button type="button" class="quick-pill" onclick="setVal('initial', 10000000, () => onSipInput('initial'))">10 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('initial', 50000000, () => onSipInput('initial'))">50 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('initial', 100000000, () => onSipInput('initial'))">100 Tr</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Số tiền góp đều mỗi tháng (VNĐ) <span class="money-hint" id="hint-monthly"></span></label>
+                <input type="number" id="monthly" value="3000000" step="500000" oninput="onSipInput('monthly')">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setVal('monthly', 1000000, () => onSipInput('monthly'))">1 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('monthly', 2000000, () => onSipInput('monthly'))">2 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('monthly', 3000000, () => onSipInput('monthly'))">3 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('monthly', 5000000, () => onSipInput('monthly'))">5 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('monthly', 10000000, () => onSipInput('monthly'))">10 Tr</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Tăng mức góp mỗi năm (Step-up theo thu nhập)</label>
+                <select id="sip-stepup" onchange="calcSIP()">
+                  <option value="0" selected>0%/năm — Giữ cố định mức góp hàng tháng</option>
+                  <option value="5">+5%/năm — Tăng nhẹ theo lạm phát</option>
+                  <option value="10">+10%/năm — Tăng đều theo đà tăng lương</option>
+                  <option value="15">+15%/năm — Tích sản tăng tốc</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Thời gian tích sản (Số năm)</label>
+                <input type="number" id="years" value="10" min="1" max="40" oninput="onSipInput('years')">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setVal('years', 5, () => onSipInput('years'))">5 năm</button>
+                  <button type="button" class="quick-pill" onclick="setVal('years', 10, () => onSipInput('years'))">10 năm</button>
+                  <button type="button" class="quick-pill" onclick="setVal('years', 15, () => onSipInput('years'))">15 năm</button>
+                  <button type="button" class="quick-pill" onclick="setVal('years', 20, () => onSipInput('years'))">20 năm</button>
+                  <button type="button" class="quick-pill" onclick="setVal('years', 25, () => onSipInput('years'))">25 năm</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Tỷ suất sinh lời kỳ vọng (%/năm)</label>
+                <select id="rate" onchange="toggleSipCustomRate(); calcSIP();">
+                  <option value="7">7%/năm — Tham chiếu nhóm Quỹ Trái phiếu</option>
+                  <option value="10">10%/năm — Tham chiếu nhóm Quỹ Cân bằng</option>
+                  <option value="13" selected>13%/năm — Tham chiếu nhóm Quỹ Cổ phiếu dài hạn</option>
+                  <option value="custom">Tự nhập mức % kỳ vọng khác...</option>
+                </select>
+                <div id="sip-custom-rate-wrap" style="display:none; margin-top:8px;">
+                  <input type="number" id="sip-custom-rate" value="11.5" step="0.5" min="0" max="50" placeholder="Nhập %/năm (VD: 11.5)" oninput="calcSIP()">
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Tỷ lệ lạm phát giả định (%/năm)</label>
+                <input type="number" id="inflation" value="3.5" step="0.5" min="0" max="20" oninput="calcSIP()">
+              </div>
+            </div>
+            <div class="result-box">
+              <div class="result-item">
+                <div class="result-label">Tổng giá trị danh mục ước tính</div>
+                <div class="result-value highlight" id="res-total">0 đ</div>
+                <span class="tool-badge-pill" id="res-multiple">Gấp 1,00 lần vốn tự bỏ</span>
+              </div>
+              <div class="result-item">
+                <div class="result-label">Tổng tiền vốn bạn tự bỏ ra</div>
+                <div class="result-value" id="res-principal">0 đ</div>
+              </div>
+              <div class="result-item">
+                <div class="result-label">Lợi nhuận sinh ra từ Lãi kép</div>
+                <div class="result-value" id="res-profit" style="color:var(--green);">0 đ</div>
+              </div>
+              <div class="result-item">
+                <div class="result-label">Giá trị quy đổi theo sức mua hiện tại (đã trừ lạm phát)</div>
+                <div class="result-value" id="res-real" style="font-size:1.2rem; color:#475569;">0 đ</div>
+              </div>
+              <div class="tool-bridge-wrap">
+                <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeSipToBacktest()">🧪 Kiểm chứng mức tiền này trên dữ liệu lịch sử ↑</button>
+              </div>
+            </div>
+          </div>
 
- <!-- TAB 2: TÍNH NGƯỢC MỤC TIÊU TỰ DO TÀI CHÍNH -->
- <div id="pane-goal" class="tool-pane">
- <div class="calc-grid">
- <div>
- <div class="form-group">
- <label>Số tiền mục tiêu bạn muốn đạt được (VNĐ)</label>
- <input type="number" id="goal-target" value="3000000000" step="100000000" oninput="calcGoal()">
- <div class="quick-pills">
- <button type="button" class="quick-pill" onclick="setVal('goal-target', 1000000000, calcGoal)">1 Tỷ</button>
- <button type="button" class="quick-pill" onclick="setVal('goal-target', 3000000000, calcGoal)">3 Tỷ</button>
- <button type="button" class="quick-pill" onclick="setVal('goal-target', 5000000000, calcGoal)">5 Tỷ</button>
- <button type="button" class="quick-pill" onclick="setVal('goal-target', 10000000000, calcGoal)">10 Tỷ</button>
- </div>
- </div>
- <div class="form-group">
- <label>Số vốn tích lũy sẵn có ban đầu (VNĐ)</label>
- <input type="number" id="goal-initial" value="50000000" step="5000000" oninput="calcGoal()">
- </div>
- <div class="form-group">
- <label>Thời gian dự kiến hoàn thành (Số năm)</label>
- <input type="number" id="goal-years" value="15" min="1" max="40" oninput="calcGoal()">
- </div>
- <div class="form-group">
- <label>Tỷ suất sinh lời kỳ vọng (%/năm)</label>
- <select id="goal-rate" onchange="calcGoal()">
- <option value="7">7%/năm — Nhóm Quỹ Trái phiếu</option>
- <option value="10">10%/năm — Nhóm Quỹ Cân bằng</option>
- <option value="13" selected>13%/năm — Nhóm Quỹ Cổ phiếu dài hạn</option>
- </select>
- </div>
- </div>
- <div class="result-box">
- <div class="result-item">
- <div class="result-label">Số tiền bạn cần góp đều mỗi tháng</div>
- <div class="result-value gold-hi" id="goal-res-monthly">0 đ / tháng</div>
- </div>
- <div class="result-item">
- <div class="result-label">Tổng vốn tự bỏ ra trong suốt hành trình</div>
- <div class="result-value" id="goal-res-principal">0 đ</div>
- </div>
- <div class="result-item">
- <div class="result-label">Phần lợi nhuận Lãi kép gánh giúp bạn</div>
- <div class="result-value" style="color:var(--green);" id="goal-res-profit">0 đ</div>
- </div>
- <div class="result-note" id="goal-res-note">
- Lãi kép giúp bạn giảm bớt áp lực tiết kiệm từ thu nhập chủ động.
- </div>
- </div>
- </div>
- </div>
+          <div class="chart-section">
+            <div class="chart-header">
+              <div>
+                <h3>Biểu đồ tăng trưởng tài sản & sức mạnh Lãi kép qua từng năm</h3>
+                <span class="chart-hint">Di chuột hoặc chạm vào từng mốc năm để xem chi tiết</span>
+              </div>
+              <button type="button" class="btn-export-png" onclick="exportToolChartPng('sip')">📸 Tải ảnh biểu đồ (PNG)</button>
+            </div>
+            <div class="chart-container">
+              <canvas id="sipChart"></canvas>
+            </div>
+          </div>
+        </div>
 
- <!-- TAB 3: SO SÁNH QUỸ MỞ VS TIẾT KIỆM NGÂN HÀNG -->
- <div id="pane-compare" class="tool-pane">
- <div class="calc-grid">
- <div>
- <div class="form-group">
- <label>Số tiền góp đều mỗi tháng (VNĐ)</label>
- <input type="number" id="cmp-monthly" value="5000000" step="500000" oninput="calcCompareChannels()">
- </div>
- <div class="form-group">
- <label>Thời gian tích lũy (Số năm)</label>
- <input type="number" id="cmp-years" value="10" min="1" max="35" oninput="calcCompareChannels()">
- </div>
- <div class="form-group">
- <label>Lãi suất Tiết kiệm Ngân hàng giả định (%/năm)</label>
- <input type="number" id="cmp-bank-rate" value="5.5" step="0.5" oninput="calcCompareChannels()">
- </div>
- <div class="form-group">
- <label>Tỷ suất sinh lời Quỹ mở kỳ vọng (%/năm)</label>
- <select id="cmp-fund-rate" onchange="calcCompareChannels()">
- <option value="7">7%/năm — Quỹ Trái phiếu</option>
- <option value="10">10%/năm — Quỹ Cân bằng</option>
- <option value="13" selected>13%/năm — Quỹ Cổ phiếu dài hạn</option>
- </select>
- </div>
- </div>
- <div class="result-box">
- <div class="result-item">
- <div class="result-label">Giá trị tích sản tại Quỹ mở</div>
- <div class="result-value highlight" id="cmp-res-fund">0 đ</div>
- </div>
- <div class="result-item">
- <div class="result-label">Giá trị tích lũy tại Sổ Tiết kiệm Ngân hàng</div>
- <div class="result-value" id="cmp-res-bank" style="color:#475569;">0 đ</div>
- </div>
- <div class="result-item" style="margin-bottom:8px;">
- <div class="result-label">Chênh lệch tài sản (Chi phí cơ hội dài hạn)</div>
- <div class="result-value gold-hi" id="cmp-res-diff">+0 đ</div>
- </div>
- <div class="result-note" id="cmp-res-note">
- Cùng một số tiền tiết kiệm mỗi tháng, sự khác biệt nằm ở hiệu suất sinh lời kép qua thời gian.
- </div>
- </div>
- </div>
+        <!-- TAB 3: TÍNH NGƯỢC MỤC TIÊU TỰ DO TÀI CHÍNH -->
+        <div id="pane-goal" class="tool-pane">
+          <div class="calc-grid">
+            <div>
+              <div class="form-group">
+                <label>Số tiền mục tiêu bạn muốn đạt được (VNĐ) <span class="money-hint" id="hint-goal-target"></span></label>
+                <input type="number" id="goal-target" value="3000000000" step="100000000" oninput="calcGoal()">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setVal('goal-target', 1000000000, calcGoal)">1 Tỷ</button>
+                  <button type="button" class="quick-pill" onclick="setVal('goal-target', 3000000000, calcGoal)">3 Tỷ</button>
+                  <button type="button" class="quick-pill" onclick="setVal('goal-target', 5000000000, calcGoal)">5 Tỷ</button>
+                  <button type="button" class="quick-pill" onclick="setVal('goal-target', 10000000000, calcGoal)">10 Tỷ</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Số vốn tích lũy sẵn có ban đầu (VNĐ) <span class="money-hint" id="hint-goal-initial"></span></label>
+                <input type="number" id="goal-initial" value="50000000" step="5000000" oninput="calcGoal()">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setVal('goal-initial', 0, calcGoal)">0 đ</button>
+                  <button type="button" class="quick-pill" onclick="setVal('goal-initial', 50000000, calcGoal)">50 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('goal-initial', 100000000, calcGoal)">100 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('goal-initial', 300000000, calcGoal)">300 Tr</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Thời gian dự kiến hoàn thành (Số năm)</label>
+                <input type="number" id="goal-years" value="15" min="1" max="40" oninput="calcGoal()">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setVal('goal-years', 5, calcGoal)">5 năm</button>
+                  <button type="button" class="quick-pill" onclick="setVal('goal-years', 10, calcGoal)">10 năm</button>
+                  <button type="button" class="quick-pill" onclick="setVal('goal-years', 15, calcGoal)">15 năm</button>
+                  <button type="button" class="quick-pill" onclick="setVal('goal-years', 20, calcGoal)">20 năm</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Tỷ suất sinh lời kỳ vọng (%/năm)</label>
+                <select id="goal-rate" onchange="calcGoal()">
+                  <option value="7">7%/năm — Nhóm Quỹ Trái phiếu</option>
+                  <option value="10">10%/năm — Nhóm Quỹ Cân bằng</option>
+                  <option value="13" selected>13%/năm — Nhóm Quỹ Cổ phiếu dài hạn</option>
+                </select>
+              </div>
+              <label class="dca-sync-check" style="margin-top:4px;">
+                <input type="checkbox" id="goal-adjust-inf" onchange="toggleGoalInflation(); calcGoal();">
+                <span><strong>Bảo toàn sức mua theo lạm phát:</strong> Tự động nâng mục tiêu danh nghĩa tương ứng với mức trượt giá mỗi năm.</span>
+              </label>
+              <div class="form-group" id="goal-inf-wrap" style="display:none; margin-top:10px; margin-bottom:0;">
+                <label>Tỷ lệ lạm phát giả định (%/năm)</label>
+                <input type="number" id="goal-inflation" value="3.5" step="0.5" min="0" max="20" oninput="calcGoal()">
+              </div>
+            </div>
+            <div class="result-box">
+              <div class="result-item">
+                <div class="result-label">Số tiền bạn cần góp đều mỗi tháng</div>
+                <div class="result-value gold-hi" id="goal-res-monthly">0 đ / tháng</div>
+                <div id="goal-res-nominal-wrap" style="display:none; margin-top:4px; font-size:0.84rem; color:#92400e; font-weight:600;"></div>
+              </div>
+              <div class="result-item">
+                <div class="result-label">Tổng vốn tự bỏ ra trong suốt hành trình</div>
+                <div class="result-value" id="goal-res-principal">0 đ</div>
+              </div>
+              <div class="result-item">
+                <div class="result-label">Phần lợi nhuận Lãi kép gánh giúp bạn</div>
+                <div class="result-value" style="color:var(--green);" id="goal-res-profit">0 đ</div>
+              </div>
+              <div class="result-note" id="goal-res-note">
+                Lãi kép giúp bạn giảm bớt áp lực tiết kiệm từ thu nhập chủ động.
+              </div>
+              <div class="tool-bridge-wrap">
+                <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeGoalToBacktest()">🧪 Kiểm chứng mức góp này trên dữ liệu lịch sử ↑</button>
+              </div>
+            </div>
+          </div>
 
- <div class="chart-section">
- <div class="chart-header">
- <h3>Biểu đồ đối chiếu Quỹ mở vs. Gửi Tiết kiệm Ngân hàng</h3>
- <span class="chart-hint">Trực quan hóa khoảng cách lãi kép theo từng năm</span>
- </div>
- <div class="chart-container">
- <canvas id="compareChart"></canvas>
- </div>
- </div>
- </div>
+          <div class="chart-section">
+            <div class="chart-header">
+              <div>
+                <h3>Biểu đồ lộ trình chạm mục tiêu: Vốn tự góp vs. Lãi kép gánh hộ</h3>
+                <span class="chart-hint">Quan sát thời điểm phần lợi nhuận lãi kép bứt tốc vượt vốn tự bỏ</span>
+              </div>
+              <button type="button" class="btn-export-png" onclick="exportToolChartPng('goal')">📸 Tải ảnh biểu đồ (PNG)</button>
+            </div>
+            <div class="chart-container">
+              <canvas id="goalChart"></canvas>
+            </div>
+          </div>
+        </div>
 
- <!-- TAB 4: TRUNG BÌNH GIÁ & VỀ BỜ KHI THỊ TRƯỜNG GIẢM (BUY THE DIP) -->
- <div id="pane-dip" class="tool-pane">
- <div class="calc-grid">
- <div>
- <div class="form-group">
- <label>Tổng vốn bạn đã đầu tư trước đó (VNĐ)</label>
- <input type="number" id="dip-invested" value="100000000" step="5000000" oninput="calcDip()">
- </div>
- <div class="form-group">
- <label>Mức tạm lỗ hiện tại của danh mục (%)</label>
- <input type="number" id="dip-loss" value="15" min="1" max="80" step="1" oninput="calcDip()">
- <div class="quick-pills">
- <button type="button" class="quick-pill" onclick="setVal('dip-loss', 10, calcDip)">-10%</button>
- <button type="button" class="quick-pill" onclick="setVal('dip-loss', 15, calcDip)">-15%</button>
- <button type="button" class="quick-pill" onclick="setVal('dip-loss', 20, calcDip)">-20%</button>
- <button type="button" class="quick-pill" onclick="setVal('dip-loss', 30, calcDip)">-30%</button>
- </div>
- </div>
- <div class="form-group">
- <label>Số tiền nhàn rỗi dự định nạp thêm để mua chiết khấu (VNĐ)</label>
- <input type="number" id="dip-add" value="50000000" step="5000000" oninput="calcDip()">
- <div class="quick-pills">
- <button type="button" class="quick-pill" onclick="setVal('dip-add', 20000000, calcDip)">+20 Tr</button>
- <button type="button" class="quick-pill" onclick="setVal('dip-add', 50000000, calcDip)">+50 Tr</button>
- <button type="button" class="quick-pill" onclick="setVal('dip-add', 100000000, calcDip)">+100 Tr</button>
- </div>
- </div>
- </div>
- <div class="result-box">
- <div class="result-item">
- <div class="result-label">Tỷ lệ tạm lỗ mới sau khi trung bình giá</div>
- <div class="result-value" style="color:var(--gold);" id="dip-res-newloss">-10,00%</div>
- </div>
- <div class="result-item">
- <div class="result-label">Quỹ chỉ cần tăng hồi phục bao nhiêu % là bạn VỀ BỜ?</div>
- <div class="result-value highlight" id="dip-res-breakeven">+11,11%</div>
- </div>
- <div class="result-item" style="margin-bottom:8px;">
- <div class="result-label">Lợi nhuận thu về nếu thị trường hồi lại đúng đỉnh cũ</div>
- <div class="result-value" style="color:var(--green);" id="dip-res-profit">+8.823.529 đ</div>
- </div>
- <div class="result-note" id="dip-res-note">
- Nếu đứng im không mua thêm, quỹ cần tăng <strong>+17,65%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc chiết khấu, điểm hòa vốn rút ngắn đáng kể!
- </div>
- </div>
- </div>
- </div>
- </div>
+        <!-- TAB 4: SO SÁNH QUỸ MỞ VS TIẾT KIỆM NGÂN HÀNG -->
+        <div id="pane-compare" class="tool-pane">
+          <div class="calc-grid">
+            <div>
+              <div class="form-group">
+                <label>Số vốn ban đầu (VNĐ) <span class="money-hint" id="hint-cmp-initial"></span></label>
+                <input type="number" id="cmp-initial" value="20000000" step="5000000" oninput="calcCompareChannels()">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setVal('cmp-initial', 0, calcCompareChannels)">0 đ</button>
+                  <button type="button" class="quick-pill" onclick="setVal('cmp-initial', 20000000, calcCompareChannels)">20 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('cmp-initial', 50000000, calcCompareChannels)">50 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('cmp-initial', 100000000, calcCompareChannels)">100 Tr</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Số tiền góp đều mỗi tháng (VNĐ) <span class="money-hint" id="hint-cmp-monthly"></span></label>
+                <input type="number" id="cmp-monthly" value="5000000" step="500000" oninput="onCompareInput('monthly')">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setVal('cmp-monthly', 2000000, () => onCompareInput('monthly'))">2 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('cmp-monthly', 3000000, () => onCompareInput('monthly'))">3 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('cmp-monthly', 5000000, () => onCompareInput('monthly'))">5 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('cmp-monthly', 10000000, () => onCompareInput('monthly'))">10 Tr</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Thời gian tích lũy (Số năm)</label>
+                <input type="number" id="cmp-years" value="10" min="1" max="35" oninput="onCompareInput('years')">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setVal('cmp-years', 5, () => onCompareInput('years'))">5 năm</button>
+                  <button type="button" class="quick-pill" onclick="setVal('cmp-years', 10, () => onCompareInput('years'))">10 năm</button>
+                  <button type="button" class="quick-pill" onclick="setVal('cmp-years', 15, () => onCompareInput('years'))">15 năm</button>
+                  <button type="button" class="quick-pill" onclick="setVal('cmp-years', 20, () => onCompareInput('years'))">20 năm</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Lãi suất Tiết kiệm Ngân hàng giả định (%/năm)</label>
+                <input type="number" id="cmp-bank-rate" value="5.5" step="0.5" min="0" max="20" oninput="calcCompareChannels()">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Tỷ suất sinh lời Quỹ mở kỳ vọng (%/năm)</label>
+                <select id="cmp-fund-rate" onchange="calcCompareChannels()">
+                  <option value="7">7%/năm — Quỹ Trái phiếu</option>
+                  <option value="10">10%/năm — Quỹ Cân bằng</option>
+                  <option value="13" selected>13%/năm — Quỹ Cổ phiếu dài hạn</option>
+                </select>
+              </div>
+            </div>
+            <div class="result-box">
+              <div class="result-item">
+                <div class="result-label">Giá trị tích sản tại Quỹ mở</div>
+                <div class="result-value highlight" id="cmp-res-fund">0 đ</div>
+              </div>
+              <div class="result-item">
+                <div class="result-label">Giá trị tích lũy tại Sổ Tiết kiệm Ngân hàng</div>
+                <div class="result-value" id="cmp-res-bank" style="color:#475569;">0 đ</div>
+              </div>
+              <div class="result-item" style="margin-bottom:8px;">
+                <div class="result-label">Chênh lệch tài sản (Chi phí cơ hội dài hạn)</div>
+                <div class="result-value gold-hi" id="cmp-res-diff">+0 đ</div>
+              </div>
+              <div class="result-note" id="cmp-res-note">
+                Cùng một số tiền tiết kiệm mỗi tháng, sự khác biệt nằm ở hiệu suất sinh lời kép qua thời gian.
+              </div>
+              <div class="tool-bridge-wrap">
+                <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeCompareToBacktest()">🧪 Đối chiếu thực tế trên dữ liệu lịch sử ↑</button>
+              </div>
+            </div>
+          </div>
 
- 
- </div>
- </div>
+          <div class="chart-section">
+            <div class="chart-header">
+              <div>
+                <h3>Biểu đồ đối chiếu Quỹ mở vs. Gửi Tiết kiệm Ngân hàng</h3>
+                <span class="chart-hint">Trực quan hóa khoảng cách lãi kép theo từng năm</span>
+              </div>
+              <button type="button" class="btn-export-png" onclick="exportToolChartPng('compare')">📸 Tải ảnh biểu đồ (PNG)</button>
+            </div>
+            <div class="chart-container">
+              <canvas id="compareChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: TRUNG BÌNH GIÁ & VỀ BỜ KHI THỊ TRƯỜNG GIẢM (BUY THE DIP) -->
+        <div id="pane-dip" class="tool-pane">
+          <div class="calc-grid">
+            <div>
+              <div class="form-group">
+                <label>Tổng vốn bạn đã đầu tư trước đó (VNĐ) <span class="money-hint" id="hint-dip-invested"></span></label>
+                <input type="number" id="dip-invested" value="100000000" step="5000000" oninput="calcDip()">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setVal('dip-invested', 50000000, calcDip)">50 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('dip-invested', 100000000, calcDip)">100 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('dip-invested', 300000000, calcDip)">300 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('dip-invested', 500000000, calcDip)">500 Tr</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Mức tạm lỗ hiện tại của danh mục (%)</label>
+                <input type="number" id="dip-loss" value="15" min="1" max="80" step="1" oninput="calcDip()">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setVal('dip-loss', 10, calcDip)">-10%</button>
+                  <button type="button" class="quick-pill" onclick="setVal('dip-loss', 15, calcDip)">-15%</button>
+                  <button type="button" class="quick-pill" onclick="setVal('dip-loss', 20, calcDip)">-20%</button>
+                  <button type="button" class="quick-pill" onclick="setVal('dip-loss', 30, calcDip)">-30%</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Số tiền nhàn rỗi dự định nạp thêm để mua chiết khấu (VNĐ) <span class="money-hint" id="hint-dip-add"></span></label>
+                <input type="number" id="dip-add" value="50000000" step="5000000" oninput="calcDip()">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setVal('dip-add', 20000000, calcDip)">+20 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('dip-add', 50000000, calcDip)">+50 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setVal('dip-add', 100000000, calcDip)">+100 Tr</button>
+                </div>
+              </div>
+              <!-- Tính ngược số tiền cần nạp thêm để hạ mức cần hồi phục -->
+              <div class="dip-reverse-box">
+                <div class="dip-reverse-title">🎯 Tính nhanh số tiền cần nạp thêm theo mục tiêu về bờ:</div>
+                <div class="dip-reverse-row">
+                  <span>Muốn hạ mức hồi phục về bờ còn:</span>
+                  <select id="dip-target-rebound" onchange="calcReverseDipAmount()">
+                    <option value="12">+12%</option>
+                    <option value="10" selected>+10%</option>
+                    <option value="8">+8%</option>
+                    <option value="5">+5%</option>
+                  </select>
+                  <button type="button" class="quick-pill" style="background:#fef3c7; border-color:#f59e0b; color:#92400e;" onclick="calcReverseDipAmount()">Áp dụng số tiền</button>
+                </div>
+                <div class="dip-reverse-hint" id="dip-reverse-hint"></div>
+              </div>
+            </div>
+            <div class="result-box">
+              <div class="result-item">
+                <div class="result-label">Tỷ lệ tạm lỗ mới sau khi trung bình giá</div>
+                <div class="result-value" style="color:var(--gold);" id="dip-res-newloss">-10,00%</div>
+              </div>
+              <div class="result-item">
+                <div class="result-label">Quỹ chỉ cần tăng hồi phục bao nhiêu % là bạn VỀ BỜ?</div>
+                <div class="result-value highlight" id="dip-res-breakeven">+11,11%</div>
+              </div>
+              <div class="result-item" style="margin-bottom:8px;">
+                <div class="result-label">Lợi nhuận thu về nếu thị trường hồi lại đúng đỉnh cũ</div>
+                <div class="result-value" style="color:var(--green);" id="dip-res-profit">+8.823.529 đ</div>
+              </div>
+              <div class="result-note" id="dip-res-note">
+                Nếu đứng im không mua thêm, quỹ cần tăng <strong>+17,65%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc chiết khấu, điểm hòa vốn rút ngắn đáng kể!
+              </div>
+              <div class="tool-bridge-wrap">
+                <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeDipToSmartDca()">🧪 Thử nghiệm Smart DCA Bắt đáy trên dữ liệu lịch sử ↑</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-section">
+            <div class="chart-header">
+              <div>
+                <h3>Biểu đồ so sánh vị thế: Đứng im vs. Trung bình giá vs. Hồi về đỉnh cũ</h3>
+                <span class="chart-hint">Trực quan hóa tác động của việc nạp thêm vốn vùng chiết khấu lên giá trị tài sản</span>
+              </div>
+              <button type="button" class="btn-export-png" onclick="exportToolChartPng('dip')">📸 Tải ảnh biểu đồ (PNG)</button>
+            </div>
+            <div class="chart-container">
+              <canvas id="dipChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- MỤC 3: DỮ LIỆU QUỸ MỞ -->
@@ -808,11 +930,12 @@
 <script src="js/funds-board.js"></script>
 <script src="js/market-board.js"></script>
 <script>
-  calcSIP();
-  calcGoal();
-  calcCompareChannels();
-  calcDip();
-  renderCompassQuiz();
+      renderCompassQuiz();
+      calcSIP();
+      calcGoal();
+      calcCompareChannels();
+      calcDip();
+    
     initDcaSimulator();
   updateFilterCounts();
   renderComparison();

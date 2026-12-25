@@ -1,353 +1,996 @@
-/* FSIP365 - Bo 4 Cong cu Lai kep & Tich san */
+/* FSIP365 - Bo 4 Cong cu Lai kep, Tich san & Xuat anh PNG Watermark */
+
+let goalChartInstance = null;
+let dipChartInstance = null;
+
+const toolSnapshots = {
+  sip: null,
+  goal: null,
+  compare: null,
+  dip: null
+};
+
+const syncFlags = {
+  cmpMonthlyTouched: false,
+  cmpYearsTouched: false
+};
+
+function updateMoneyHint(hintId, val) {
+  const el = document.getElementById(hintId);
+  if (!el) return;
+  const num = Number(val) || 0;
+  if (num <= 0) {
+    el.innerText = '(= 0 đ)';
+    return;
+  }
+  if (typeof fmtMoneyCompact === 'function') {
+    el.innerText = `(= ${fmtMoneyCompact(num)})`;
+  } else {
+    el.innerText = `(= ${fmt(num)})`;
+  }
+}
 
 function switchToolTab(tabName, btn) {
- document.querySelectorAll('.tool-tab-btn').forEach(b => b.classList.remove('active'));
- document.querySelectorAll('.tool-pane').forEach(p => p.classList.remove('active'));
- btn.classList.add('active');
- const targetPane = document.getElementById('pane-' + tabName);
- if (targetPane) targetPane.classList.add('active');
+  document.querySelectorAll('.tool-tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tool-pane').forEach(p => p.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+  } else {
+    const autoBtn = document.querySelector(`.tool-tab-btn[data-tab="${tabName}"]`);
+    if (autoBtn) autoBtn.classList.add('active');
+  }
+  const targetPane = document.getElementById('pane-' + tabName);
+  if (targetPane) targetPane.classList.add('active');
 
- if (tabName === 'sip') calcSIP();
- if (tabName === 'goal') calcGoal();
- if (tabName === 'compare') calcCompareChannels();
- if (tabName === 'dip') calcDip();
- }
+  if (tabName === 'compass' && typeof renderCompassQuiz === 'function') renderCompassQuiz();
+  if (tabName === 'sip') calcSIP();
+  if (tabName === 'goal') calcGoal();
+  if (tabName === 'compare') calcCompareChannels();
+  if (tabName === 'dip') calcDip();
+}
 
- /* --- Tool 1: SIP & Compounding --- */
- function renderSipChart(labels, totalSeries, principalSeries, realSeries) {
- if (typeof Chart === 'undefined') return;
- const canvas = document.getElementById('sipChart');
- if (!canvas) return;
- const ctx = canvas.getContext('2d');
+function onSipInput(field) {
+  const monthlyVal = parseFloat(document.getElementById('monthly')?.value) || 0;
+  const yearsVal = parseInt(document.getElementById('years')?.value, 10) || 10;
 
- if (sipChartInstance) {
- sipChartInstance.data.labels = labels;
- sipChartInstance.data.datasets[0].data = totalSeries;
- sipChartInstance.data.datasets[1].data = realSeries;
- sipChartInstance.data.datasets[2].data = principalSeries;
- sipChartInstance.update();
- return;
- }
+  if (field === 'monthly' && !syncFlags.cmpMonthlyTouched) {
+    const cmpM = document.getElementById('cmp-monthly');
+    if (cmpM) cmpM.value = monthlyVal;
+  }
+  if (field === 'years' && !syncFlags.cmpYearsTouched) {
+    const cmpY = document.getElementById('cmp-years');
+    if (cmpY) cmpY.value = yearsVal;
+  }
+  calcSIP();
+}
 
- sipChartInstance = new Chart(ctx, {
- type: 'line',
- data: {
- labels: labels,
- datasets: [
- {
- label: 'Tổng giá trị danh mục',
- data: totalSeries,
- borderColor: '#059669',
- backgroundColor: 'rgba(5, 150, 105, 0.12)',
- borderWidth: 2.5,
- fill: true,
- tension: 0.25,
- pointRadius: 3,
- pointHoverRadius: 5
- },
- {
- label: 'Sức mua thực tế (trừ lạm phát)',
- data: realSeries,
- borderColor: '#d97706',
- backgroundColor: 'transparent',
- borderWidth: 2,
- borderDash: [6, 4],
- fill: false,
- tension: 0.25,
- pointRadius: 2,
- pointHoverRadius: 5
- },
- {
- label: 'Vốn gốc tự bỏ ra',
- data: principalSeries,
- borderColor: '#64748b',
- backgroundColor: 'rgba(100, 116, 139, 0.10)',
- borderWidth: 2,
- fill: true,
- tension: 0.1,
- pointRadius: 2,
- pointHoverRadius: 5
- }
- ]
- },
- options: {
- responsive: true,
- maintainAspectRatio: false,
- interaction: { mode: 'index', intersect: false },
- plugins: {
- legend: {
- position: 'top',
- labels: {
- font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
- usePointStyle: true,
- padding: 14
- }
- },
- tooltip: {
- backgroundColor: '#0f172a',
- titleFont: { family: "'Be Vietnam Pro', sans-serif", size: 13 },
- bodyFont: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
- padding: 12,
- callbacks: {
- label: function(context) {
- return ' ' + context.dataset.label + ': ' + fmt(context.parsed.y);
- }
- }
- }
- },
- scales: {
- x: {
- grid: { display: false },
- ticks: { font: { family: "'Be Vietnam Pro', sans-serif", size: 11 } }
- },
- y: {
- beginAtZero: true,
- grid: { color: '#f1f5f9' },
- ticks: {
- font: { family: "'Be Vietnam Pro', sans-serif", size: 11 },
- callback: function(value) { return fmtShort(value); }
- }
- }
- }
- }
- });
- }
+function onCompareInput(field) {
+  if (field === 'monthly') syncFlags.cmpMonthlyTouched = true;
+  if (field === 'years') syncFlags.cmpYearsTouched = true;
+  calcCompareChannels();
+}
 
- function calcSIP() {
- const P = parseFloat(document.getElementById('initial').value) || 0;
- const PMT = parseFloat(document.getElementById('monthly').value) || 0;
- const years = Math.min(Math.max(parseInt(document.getElementById('years').value, 10) || 1, 1), 40);
- const annualRate = (parseFloat(document.getElementById('rate').value) || 0) / 100;
- const inf = (parseFloat(document.getElementById('inflation').value) || 0) / 100;
+function toggleSipCustomRate() {
+  const rateSel = document.getElementById('rate');
+  const wrap = document.getElementById('sip-custom-rate-wrap');
+  if (!rateSel || !wrap) return;
+  wrap.style.display = rateSel.value === 'custom' ? 'block' : 'none';
+}
 
- const r = Math.pow(1 + annualRate, 1/12) - 1;
+function getSipAnnualRate() {
+  const rateSel = document.getElementById('rate');
+  if (!rateSel) return 13;
+  if (rateSel.value === 'custom') {
+    return Math.max(0, parseFloat(document.getElementById('sip-custom-rate')?.value) || 0);
+  }
+  return parseFloat(rateSel.value) || 0;
+}
 
- const labels = ['Bắt đầu'];
- const totalSeries = [Math.round(P)];
- const principalSeries = [Math.round(P)];
- const realSeries = [Math.round(P)];
+/* --- Cầu nối đẩy thông số sang Mục 1 (Mô phỏng Backtest lịch sử) --- */
+function pushParamsToBacktest(initialAmt, monthlyAmt, toastMsg) {
+  const dcaInit = document.getElementById('dca-initial');
+  const dcaPer = document.getElementById('dca-periodic');
+  if (dcaInit) dcaInit.value = Math.max(0, Math.round(initialAmt));
+  if (dcaPer) dcaPer.value = Math.max(0, Math.round(monthlyAmt));
+  if (typeof runDcaSimulation === 'function') runDcaSimulation();
+  const sec = document.getElementById('gia-lap-dca');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (typeof showFsipToast === 'function') showFsipToast(toastMsg);
+}
 
- for (let y = 1; y <= years; y++) {
- const m = y * 12;
- let val = P * Math.pow(1 + r, m);
- if (r > 0) {
- val += PMT * ((Math.pow(1 + r, m) - 1) / r);
- } else {
- val += PMT * m;
- }
- const prin = P + PMT * m;
- const real = val / Math.pow(1 + inf, y);
+function bridgeSipToBacktest() {
+  const P = parseFloat(document.getElementById('initial')?.value) || 0;
+  const PMT = parseFloat(document.getElementById('monthly')?.value) || 0;
+  pushParamsToBacktest(P, PMT, '🧪 Đã chuyển mức vốn & tiền góp sang Mô phỏng Backtest lịch sử!');
+}
 
- labels.push('Năm ' + y);
- totalSeries.push(Math.round(val));
- principalSeries.push(Math.round(prin));
- realSeries.push(Math.round(real));
- }
+function bridgeGoalToBacktest() {
+  const P = parseFloat(document.getElementById('goal-initial')?.value) || 0;
+  const reqM = toolSnapshots.goal ? toolSnapshots.goal.requiredMonthly : 3000000;
+  pushParamsToBacktest(P, reqM, '🧪 Đã chuyển mức góp mục tiêu sang Mô phỏng Backtest lịch sử!');
+}
 
- const finalTotal = totalSeries[totalSeries.length - 1];
- const finalPrincipal = principalSeries[principalSeries.length - 1];
- const finalProfit = finalTotal - finalPrincipal;
- const finalReal = realSeries[realSeries.length - 1];
+function bridgeCompareToBacktest() {
+  const P = parseFloat(document.getElementById('cmp-initial')?.value) || 0;
+  const PMT = parseFloat(document.getElementById('cmp-monthly')?.value) || 0;
+  const showBankChk = document.getElementById('dca-show-bank');
+  if (showBankChk) showBankChk.checked = true;
+  pushParamsToBacktest(P, PMT, '🧪 Đã chuyển số tiền sang Mô phỏng để đối chiếu Quỹ mở với Tiết kiệm thực tế!');
+}
 
- document.getElementById('res-total').innerText = fmt(finalTotal);
- document.getElementById('res-principal').innerText = fmt(finalPrincipal);
- document.getElementById('res-profit').innerText = '+' + fmt(finalProfit);
- document.getElementById('res-real').innerText = fmt(finalReal);
+function bridgeDipToSmartDca() {
+  if (typeof applyStressTest === 'function') {
+    applyStressTest('smartdip');
+  }
+  const sec = document.getElementById('gia-lap-dca');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (typeof showFsipToast === 'function') {
+    showFsipToast('🧪 Đã mở kịch bản Smart DCA Bắt đáy trên dữ liệu lịch sử thực tế!');
+  }
+}
 
- renderSipChart(labels, totalSeries, principalSeries, realSeries);
- }
+/* ================= TOOL 1: TÍCH SẢN ĐỊNH KỲ & LÃI KÉP ================= */
+function renderSipChart(labels, totalSeries, principalSeries, realSeries) {
+  if (typeof Chart === 'undefined') return;
+  const canvas = document.getElementById('sipChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
 
- /* --- Tool 2: Goal-based Reverse SIP --- */
- function calcGoal() {
- const target = parseFloat(document.getElementById('goal-target').value) || 0;
- const P = parseFloat(document.getElementById('goal-initial').value) || 0;
- const years = Math.min(Math.max(parseInt(document.getElementById('goal-years').value, 10) || 1, 1), 40);
- const annualRate = (parseFloat(document.getElementById('goal-rate').value) || 0) / 100;
+  if (sipChartInstance) {
+    sipChartInstance.data.labels = labels;
+    sipChartInstance.data.datasets[0].data = totalSeries;
+    sipChartInstance.data.datasets[1].data = realSeries;
+    sipChartInstance.data.datasets[2].data = principalSeries;
+    sipChartInstance.update();
+    return;
+  }
 
- const m = years * 12;
- const r = Math.pow(1 + annualRate, 1/12) - 1;
- const fvInitial = P * Math.pow(1 + r, m);
+  sipChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Tổng giá trị danh mục',
+          data: totalSeries,
+          borderColor: '#059669',
+          backgroundColor: 'rgba(5, 150, 105, 0.12)',
+          borderWidth: 2.5,
+          fill: true,
+          tension: 0.25,
+          pointRadius: 3,
+          pointHoverRadius: 5
+        },
+        {
+          label: 'Sức mua thực tế (trừ lạm phát)',
+          data: realSeries,
+          borderColor: '#d97706',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [6, 4],
+          fill: false,
+          tension: 0.25,
+          pointRadius: 2,
+          pointHoverRadius: 5
+        },
+        {
+          label: 'Vốn gốc tự bỏ ra',
+          data: principalSeries,
+          borderColor: '#64748b',
+          backgroundColor: 'rgba(100, 116, 139, 0.10)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.1,
+          pointRadius: 2,
+          pointHoverRadius: 5
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+            usePointStyle: true,
+            padding: 14
+          }
+        },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          titleFont: { family: "'Be Vietnam Pro', sans-serif", size: 13 },
+          bodyFont: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+          padding: 12,
+          callbacks: {
+            label: function(context) {
+              return ' ' + context.dataset.label + ': ' + fmt(context.parsed.y);
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { family: "'Be Vietnam Pro', sans-serif", size: 11 } }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: '#f1f5f9' },
+          ticks: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 11 },
+            callback: function(value) { return fmtShort(value); }
+          }
+        }
+      }
+    }
+  });
+}
 
- let requiredMonthly = 0;
- if (target > fvInitial) {
- if (r > 0) {
- requiredMonthly = (target - fvInitial) / ((Math.pow(1 + r, m) - 1) / r);
- } else {
- requiredMonthly = (target - fvInitial) / m;
- }
- }
+function calcSIP() {
+  const P = Math.max(0, parseFloat(document.getElementById('initial')?.value) || 0);
+  const basePMT = Math.max(0, parseFloat(document.getElementById('monthly')?.value) || 0);
+  const stepUpPct = Math.max(0, parseFloat(document.getElementById('sip-stepup')?.value) || 0);
+  const years = Math.min(Math.max(parseInt(document.getElementById('years')?.value, 10) || 1, 1), 40);
+  const annualPct = getSipAnnualRate();
+  const annualRate = annualPct / 100;
+  const inf = Math.max(0, parseFloat(document.getElementById('inflation')?.value) || 0) / 100;
 
- const totalPrincipal = P + requiredMonthly * m;
- const profitHelp = Math.max(0, target - totalPrincipal);
- const profitSharePct = target > 0 ? ((profitHelp / target) * 100).toFixed(1).replace('.', ',') : '0';
+  updateMoneyHint('hint-initial', P);
+  updateMoneyHint('hint-monthly', basePMT);
 
- document.getElementById('goal-res-monthly').innerText = fmt(requiredMonthly) + ' / tháng';
- document.getElementById('goal-res-principal').innerText = fmt(totalPrincipal);
- document.getElementById('goal-res-profit').innerText = '+' + fmt(profitHelp);
- document.getElementById('goal-res-note').innerHTML =
- requiredMonthly === 0
- ? `Vốn ban đầu <strong>${fmt(P)}</strong> tự sinh lời kép đã đủ chạm mục tiêu <strong>${fmt(target)}</strong> sau ${years} năm!`
- : `Lãi kép đóng góp tới <strong>${profitSharePct}%</strong> tổng tài sản mục tiêu, giúp bạn chỉ cần tự bỏ ra <strong>${fmt(totalPrincipal)}</strong>.`;
- }
+  const r = Math.pow(1 + annualRate, 1 / 12) - 1;
+  const labels = ['Bắt đầu'];
+  const totalSeries = [Math.round(P)];
+  const principalSeries = [Math.round(P)];
+  const realSeries = [Math.round(P)];
 
- /* --- Tool 3: Fund vs Bank Savings Comparison --- */
- function renderCompareChart(labels, fundSeries, bankSeries, principalSeries) {
- if (typeof Chart === 'undefined') return;
- const canvas = document.getElementById('compareChart');
- if (!canvas) return;
- const ctx = canvas.getContext('2d');
+  let curVal = P;
+  let curPrin = P;
 
- if (compareChartInstance) {
- compareChartInstance.data.labels = labels;
- compareChartInstance.data.datasets[0].data = fundSeries;
- compareChartInstance.data.datasets[1].data = bankSeries;
- compareChartInstance.data.datasets[2].data = principalSeries;
- compareChartInstance.update();
- return;
- }
+  for (let y = 1; y <= years; y++) {
+    const yearPMT = basePMT * Math.pow(1 + stepUpPct / 100, y - 1);
+    for (let m = 0; m < 12; m++) {
+      curVal = (curVal + yearPMT) * (1 + r);
+      curPrin += yearPMT;
+    }
+    const real = curVal / Math.pow(1 + inf, y);
+    labels.push('Năm ' + y);
+    totalSeries.push(Math.round(curVal));
+    principalSeries.push(Math.round(curPrin));
+    realSeries.push(Math.round(real));
+  }
 
- compareChartInstance = new Chart(ctx, {
- type: 'line',
- data: {
- labels: labels,
- datasets: [
- {
- label: 'Tích sản Quỹ mở',
- data: fundSeries,
- borderColor: '#059669',
- backgroundColor: 'rgba(5, 150, 105, 0.12)',
- borderWidth: 2.5,
- fill: true,
- tension: 0.25,
- pointRadius: 3
- },
- {
- label: 'Tiết kiệm Ngân hàng',
- data: bankSeries,
- borderColor: '#2563eb',
- backgroundColor: 'rgba(37, 99, 235, 0.08)',
- borderWidth: 2.2,
- fill: true,
- tension: 0.25,
- pointRadius: 2.5
- },
- {
- label: 'Vốn gốc góp vào',
- data: principalSeries,
- borderColor: '#64748b',
- backgroundColor: 'transparent',
- borderWidth: 1.8,
- borderDash: [5, 4],
- fill: false,
- tension: 0.1,
- pointRadius: 2
- }
- ]
- },
- options: {
- responsive: true,
- maintainAspectRatio: false,
- interaction: { mode: 'index', intersect: false },
- plugins: {
- legend: {
- position: 'top',
- labels: {
- font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
- usePointStyle: true,
- padding: 14
- }
- },
- tooltip: {
- backgroundColor: '#0f172a',
- titleFont: { family: "'Be Vietnam Pro', sans-serif", size: 13 },
- bodyFont: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
- padding: 12,
- callbacks: {
- label: function(context) {
- return ' ' + context.dataset.label + ': ' + fmt(context.parsed.y);
- }
- }
- }
- },
- scales: {
- x: {
- grid: { display: false },
- ticks: { font: { family: "'Be Vietnam Pro', sans-serif", size: 11 } }
- },
- y: {
- beginAtZero: true,
- grid: { color: '#f1f5f9' },
- ticks: {
- font: { family: "'Be Vietnam Pro', sans-serif", size: 11 },
- callback: function(value) { return fmtShort(value); }
- }
- }
- }
- }
- });
- }
+  const finalTotal = totalSeries[totalSeries.length - 1];
+  const finalPrincipal = principalSeries[principalSeries.length - 1];
+  const finalProfit = finalTotal - finalPrincipal;
+  const finalReal = realSeries[realSeries.length - 1];
+  const multiple = finalPrincipal > 0 ? (finalTotal / finalPrincipal) : 1;
 
- function calcCompareChannels() {
- const PMT = parseFloat(document.getElementById('cmp-monthly').value) || 0;
- const years = Math.min(Math.max(parseInt(document.getElementById('cmp-years').value, 10) || 1, 1), 35);
- const bankAnnual = (parseFloat(document.getElementById('cmp-bank-rate').value) || 0) / 100;
- const fundAnnual = (parseFloat(document.getElementById('cmp-fund-rate').value) || 0) / 100;
+  document.getElementById('res-total').innerText = fmt(finalTotal);
+  document.getElementById('res-principal').innerText = fmt(finalPrincipal);
+  document.getElementById('res-profit').innerText = '+' + fmt(finalProfit);
+  document.getElementById('res-real').innerText = fmt(finalReal);
 
- const rBank = Math.pow(1 + bankAnnual, 1/12) - 1;
- const rFund = Math.pow(1 + fundAnnual, 1/12) - 1;
+  const multEl = document.getElementById('res-multiple');
+  if (multEl) {
+    multEl.innerText = `Hệ số nhân tài sản: Gấp ${multiple.toFixed(2).replace('.', ',')} lần vốn tự bỏ`;
+  }
 
- const labels = ['Bắt đầu'];
- const fundSeries = [0];
- const bankSeries = [0];
- const principalSeries = [0];
+  toolSnapshots.sip = {
+    title: 'BIỂU ĐỒ GIẢ LẬP TÍCH SẢN ĐỊNH KỲ & LÃI KÉP',
+    subTitle: `Vốn đầu: ${fmt(P)}  •  Góp tháng đầu: ${fmt(basePMT)} (Step-up +${stepUpPct}%/năm)  •  Thời gian: ${years} năm  •  Kỳ vọng: ${annualPct}%/năm`,
+    fileName: `fsip365-laikep-tich-san-${years}nam.png`,
+    kpis: [
+      { color: '#059669', text: `Tổng tài sản ước tính sau ${years} năm: ${fmt(finalTotal)} (Gấp ${multiple.toFixed(2).replace('.', ',')} lần vốn tự bỏ)` },
+      { color: '#64748b', text: `Tổng vốn gốc tự bỏ: ${fmt(finalPrincipal)}  |  Lợi nhuận Lãi kép tạo ra: +${fmt(finalProfit)}` },
+      { color: '#d97706', text: `Giá trị quy đổi theo sức mua hiện tại (trừ lạm phát ${(inf * 100).toFixed(1).replace('.', ',')}%/năm): ${fmt(finalReal)}` }
+    ]
+  };
 
- for (let y = 1; y <= years; y++) {
- const m = y * 12;
- const vFund = rFund > 0 ? PMT * ((Math.pow(1 + rFund, m) - 1) / rFund) : PMT * m;
- const vBank = rBank > 0 ? PMT * ((Math.pow(1 + rBank, m) - 1) / rBank) : PMT * m;
- const prin = PMT * m;
+  renderSipChart(labels, totalSeries, principalSeries, realSeries);
+}
 
- labels.push('Năm ' + y);
- fundSeries.push(Math.round(vFund));
- bankSeries.push(Math.round(vBank));
- principalSeries.push(Math.round(prin));
- }
+/* ================= TOOL 2: THIẾT LẬP MỤC TIÊU TỰ DO TÀI CHÍNH ================= */
+function toggleGoalInflation() {
+  const chk = document.getElementById('goal-adjust-inf');
+  const wrap = document.getElementById('goal-inf-wrap');
+  if (!chk || !wrap) return;
+  wrap.style.display = chk.checked ? 'block' : 'none';
+}
 
- const finalFund = fundSeries[fundSeries.length - 1];
- const finalBank = bankSeries[bankSeries.length - 1];
- const diff = finalFund - finalBank;
+function renderGoalChart(labels, principalSeries, profitSeries, targetLineSeries) {
+  if (typeof Chart === 'undefined') return;
+  const canvas = document.getElementById('goalChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
 
- document.getElementById('cmp-res-fund').innerText = fmt(finalFund);
- document.getElementById('cmp-res-bank').innerText = fmt(finalBank);
- document.getElementById('cmp-res-diff').innerText = (diff >= 0 ? '+' : '') + fmt(diff);
- document.getElementById('cmp-res-note').innerHTML =
- `Sau <strong>${years} năm</strong> cùng góp <strong>${fmt(PMT)}/tháng</strong>, danh mục Quỹ mở tạo ra phần chênh lệch <strong>${fmt(Math.abs(diff))}</strong> so với Sổ tiết kiệm.`;
+  if (goalChartInstance) {
+    goalChartInstance.data.labels = labels;
+    goalChartInstance.data.datasets[0].data = principalSeries;
+    goalChartInstance.data.datasets[1].data = profitSeries;
+    goalChartInstance.data.datasets[2].data = targetLineSeries;
+    goalChartInstance.update();
+    return;
+  }
 
- renderCompareChart(labels, fundSeries, bankSeries, principalSeries);
- }
+  goalChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Vốn tự bỏ tích lũy',
+          data: principalSeries,
+          backgroundColor: 'rgba(100, 116, 139, 0.78)',
+          borderRadius: 4,
+          stack: 'wealth',
+          order: 2
+        },
+        {
+          label: 'Lợi nhuận Lãi kép gánh hộ',
+          data: profitSeries,
+          backgroundColor: 'rgba(5, 150, 105, 0.85)',
+          borderRadius: 4,
+          stack: 'wealth',
+          order: 2
+        },
+        {
+          type: 'line',
+          label: 'Mục tiêu cần đạt',
+          data: targetLineSeries,
+          borderColor: '#d97706',
+          backgroundColor: 'transparent',
+          borderWidth: 2.2,
+          borderDash: [6, 4],
+          pointRadius: 0,
+          fill: false,
+          order: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+            usePointStyle: true,
+            padding: 14
+          }
+        },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          padding: 12,
+          callbacks: {
+            label: function(context) {
+              return ' ' + context.dataset.label + ': ' + fmt(context.parsed.y);
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          stacked: true,
+          grid: { display: false },
+          ticks: { font: { family: "'Be Vietnam Pro', sans-serif", size: 11 } }
+        },
+        y: {
+          stacked: true,
+          beginAtZero: true,
+          grid: { color: '#f1f5f9' },
+          ticks: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 11 },
+            callback: function(value) { return fmtShort(value); }
+          }
+        }
+      }
+    }
+  });
+}
 
- /* --- Tool 4: Buy the Dip / DCA Recovery --- */
- function calcDip() {
- const invested = parseFloat(document.getElementById('dip-invested').value) || 0;
- const lossPct = Math.min(Math.max(parseFloat(document.getElementById('dip-loss').value) || 0, 0), 95);
- const add = parseFloat(document.getElementById('dip-add').value) || 0;
+function calcGoal() {
+  const baseTarget = Math.max(0, parseFloat(document.getElementById('goal-target')?.value) || 0);
+  const P = Math.max(0, parseFloat(document.getElementById('goal-initial')?.value) || 0);
+  const years = Math.min(Math.max(parseInt(document.getElementById('goal-years')?.value, 10) || 1, 1), 40);
+  const annualPct = parseFloat(document.getElementById('goal-rate')?.value) || 0;
+  const annualRate = annualPct / 100;
+  const adjustInf = Boolean(document.getElementById('goal-adjust-inf')?.checked);
+  const infRate = adjustInf ? (Math.max(0, parseFloat(document.getElementById('goal-inflation')?.value) || 0) / 100) : 0;
 
- const lossRatio = lossPct / 100;
- const currentVal = invested * (1 - lossRatio);
- const totalInvested = invested + add;
- const totalCurrentVal = currentVal + add;
+  updateMoneyHint('hint-goal-target', baseTarget);
+  updateMoneyHint('hint-goal-initial', P);
 
- const newLossPct = totalInvested > 0 ? ((totalInvested - totalCurrentVal) / totalInvested) * 100 : 0;
- const recoveryWithoutDip = lossRatio < 1 ? (lossRatio / (1 - lossRatio)) * 100 : 0;
- const recoveryWithDip = totalCurrentVal > 0 ? ((totalInvested - totalCurrentVal) / totalCurrentVal) * 100 : 0;
+  const effectiveTarget = adjustInf ? baseTarget * Math.pow(1 + infRate, years) : baseTarget;
+  const m = years * 12;
+  const r = Math.pow(1 + annualRate, 1 / 12) - 1;
+  const fvInitial = P * Math.pow(1 + r, m);
 
- const reboundMultiplier = lossRatio < 1 ? (1 / (1 - lossRatio)) : 1;
- const valAtOldPeak = totalCurrentVal * reboundMultiplier;
- const profitAtOldPeak = valAtOldPeak - totalInvested;
+  let requiredMonthly = 0;
+  if (effectiveTarget > fvInitial) {
+    if (r > 0) {
+      requiredMonthly = (effectiveTarget - fvInitial) / ((Math.pow(1 + r, m) - 1) / r);
+    } else {
+      requiredMonthly = (effectiveTarget - fvInitial) / m;
+    }
+  }
 
- document.getElementById('dip-res-newloss').innerText = `-${newLossPct.toFixed(2).replace('.', ',')}%`;
- document.getElementById('dip-res-breakeven').innerText = `+${recoveryWithDip.toFixed(2).replace('.', ',')}%`;
- document.getElementById('dip-res-profit').innerText = `+${fmt(profitAtOldPeak)}`;
- document.getElementById('dip-res-note').innerHTML =
- `Nếu đứng im không mua thêm, quỹ cần hồi <strong>+${recoveryWithoutDip.toFixed(2).replace('.', ',')}%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc thị trường chiết khấu, điểm hòa vốn rút xuống chỉ còn <strong>+${recoveryWithDip.toFixed(2).replace('.', ',')}%</strong>!`;
- }
+  const totalPrincipal = P + requiredMonthly * m;
+  const profitHelp = Math.max(0, effectiveTarget - totalPrincipal);
+  const profitSharePct = effectiveTarget > 0 ? ((profitHelp / effectiveTarget) * 100).toFixed(1).replace('.', ',') : '0';
+
+  document.getElementById('goal-res-monthly').innerText = fmt(requiredMonthly) + ' / tháng';
+  document.getElementById('goal-res-principal').innerText = fmt(totalPrincipal);
+  document.getElementById('goal-res-profit').innerText = '+' + fmt(profitHelp);
+
+  const nomWrap = document.getElementById('goal-res-nominal-wrap');
+  if (nomWrap) {
+    if (adjustInf && infRate > 0) {
+      nomWrap.style.display = 'block';
+      nomWrap.innerText = `Sức mua ${fmtShort(baseTarget)} hôm nay tương đương mục tiêu danh nghĩa ${fmt(effectiveTarget)} sau ${years} năm.`;
+    } else {
+      nomWrap.style.display = 'none';
+    }
+  }
+
+  document.getElementById('goal-res-note').innerHTML =
+    requiredMonthly === 0
+      ? `Vốn ban đầu <strong>${fmt(P)}</strong> tự sinh lời kép đã đủ chạm mục tiêu <strong>${fmt(effectiveTarget)}</strong> sau ${years} năm!`
+      : `Lãi kép đóng góp tới <strong>${profitSharePct}%</strong> tổng tài sản mục tiêu, giúp bạn chỉ cần tự bỏ ra <strong>${fmt(totalPrincipal)}</strong>.`;
+
+  const labels = [];
+  const principalSeries = [];
+  const profitSeries = [];
+  const targetLineSeries = [];
+
+  for (let y = 1; y <= years; y++) {
+    const monthsElapsed = y * 12;
+    let totalAtY = P * Math.pow(1 + r, monthsElapsed);
+    if (r > 0) {
+      totalAtY += requiredMonthly * ((Math.pow(1 + r, monthsElapsed) - 1) / r);
+    } else {
+      totalAtY += requiredMonthly * monthsElapsed;
+    }
+    const prinAtY = P + requiredMonthly * monthsElapsed;
+    const profAtY = Math.max(0, totalAtY - prinAtY);
+
+    labels.push('Năm ' + y);
+    principalSeries.push(Math.round(prinAtY));
+    profitSeries.push(Math.round(profAtY));
+    targetLineSeries.push(Math.round(effectiveTarget));
+  }
+
+  toolSnapshots.goal = {
+    requiredMonthly,
+    title: 'BIỂU ĐỒ LỘ TRÌNH THIẾT LẬP MỤC TIÊU TÀI CHÍNH',
+    subTitle: `Mục tiêu: ${fmt(effectiveTarget)}  •  Vốn đầu: ${fmt(P)}  •  Thời gian: ${years} năm  •  Kỳ vọng: ${annualPct}%/năm`,
+    fileName: `fsip365-muc-tieu-${years}nam.png`,
+    kpis: [
+      { color: '#d97706', text: `Số tiền cần tích sản đều mỗi tháng: ${fmt(requiredMonthly)} / tháng trong ${years} năm` },
+      { color: '#64748b', text: `Tổng vốn gốc tự bỏ: ${fmt(totalPrincipal)}  |  Lãi kép gánh hộ: +${fmt(profitHelp)} (${profitSharePct}% mục tiêu)` }
+    ]
+  };
+
+  renderGoalChart(labels, principalSeries, profitSeries, targetLineSeries);
+}
+
+/* ================= TOOL 3: SO SÁNH QUỸ MỞ VS TIẾT KIỆM NGÂN HÀNG ================= */
+function renderCompareChart(labels, fundSeries, bankSeries, principalSeries) {
+  if (typeof Chart === 'undefined') return;
+  const canvas = document.getElementById('compareChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  if (compareChartInstance) {
+    compareChartInstance.data.labels = labels;
+    compareChartInstance.data.datasets[0].data = fundSeries;
+    compareChartInstance.data.datasets[1].data = bankSeries;
+    compareChartInstance.data.datasets[2].data = principalSeries;
+    compareChartInstance.update();
+    return;
+  }
+
+  compareChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Tích sản Quỹ mở',
+          data: fundSeries,
+          borderColor: '#059669',
+          backgroundColor: 'rgba(5, 150, 105, 0.12)',
+          borderWidth: 2.5,
+          fill: true,
+          tension: 0.25,
+          pointRadius: 3
+        },
+        {
+          label: 'Tiết kiệm Ngân hàng',
+          data: bankSeries,
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.08)',
+          borderWidth: 2.2,
+          fill: true,
+          tension: 0.25,
+          pointRadius: 2.5
+        },
+        {
+          label: 'Vốn gốc góp vào',
+          data: principalSeries,
+          borderColor: '#64748b',
+          backgroundColor: 'transparent',
+          borderWidth: 1.8,
+          borderDash: [5, 4],
+          fill: false,
+          tension: 0.1,
+          pointRadius: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+            usePointStyle: true,
+            padding: 14
+          }
+        },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          titleFont: { family: "'Be Vietnam Pro', sans-serif", size: 13 },
+          bodyFont: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+          padding: 12,
+          callbacks: {
+            label: function(context) {
+              return ' ' + context.dataset.label + ': ' + fmt(context.parsed.y);
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { family: "'Be Vietnam Pro', sans-serif", size: 11 } }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: '#f1f5f9' },
+          ticks: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 11 },
+            callback: function(value) { return fmtShort(value); }
+          }
+        }
+      }
+    }
+  });
+}
+
+function calcCompareChannels() {
+  const P = Math.max(0, parseFloat(document.getElementById('cmp-initial')?.value) || 0);
+  const PMT = Math.max(0, parseFloat(document.getElementById('cmp-monthly')?.value) || 0);
+  const years = Math.min(Math.max(parseInt(document.getElementById('cmp-years')?.value, 10) || 1, 1), 35);
+  const bankPct = Math.max(0, parseFloat(document.getElementById('cmp-bank-rate')?.value) || 0);
+  const fundPct = Math.max(0, parseFloat(document.getElementById('cmp-fund-rate')?.value) || 0);
+
+  updateMoneyHint('hint-cmp-initial', P);
+  updateMoneyHint('hint-cmp-monthly', PMT);
+
+  const rBank = Math.pow(1 + bankPct / 100, 1 / 12) - 1;
+  const rFund = Math.pow(1 + fundPct / 100, 1 / 12) - 1;
+
+  const labels = ['Bắt đầu'];
+  const fundSeries = [Math.round(P)];
+  const bankSeries = [Math.round(P)];
+  const principalSeries = [Math.round(P)];
+  let breakoutYear = null;
+
+  for (let y = 1; y <= years; y++) {
+    const m = y * 12;
+    const vFund = P * Math.pow(1 + rFund, m) + (rFund > 0 ? PMT * ((Math.pow(1 + rFund, m) - 1) / rFund) : PMT * m);
+    const vBank = P * Math.pow(1 + rBank, m) + (rBank > 0 ? PMT * ((Math.pow(1 + rBank, m) - 1) / rBank) : PMT * m);
+    const prin = P + PMT * m;
+
+    const profitFund = vFund - prin;
+    const profitBank = vBank - prin;
+    if (breakoutYear === null && profitBank > 0 && profitFund >= profitBank * 2) {
+      breakoutYear = y;
+    }
+
+    labels.push('Năm ' + y);
+    fundSeries.push(Math.round(vFund));
+    bankSeries.push(Math.round(vBank));
+    principalSeries.push(Math.round(prin));
+  }
+
+  const finalFund = fundSeries[fundSeries.length - 1];
+  const finalBank = bankSeries[bankSeries.length - 1];
+  const diff = finalFund - finalBank;
+
+  document.getElementById('cmp-res-fund').innerText = fmt(finalFund);
+  document.getElementById('cmp-res-bank').innerText = fmt(finalBank);
+  document.getElementById('cmp-res-diff').innerText = (diff >= 0 ? '+' : '') + fmt(diff);
+
+  const breakoutTxt = breakoutYear
+    ? ` Từ <strong>năm thứ ${breakoutYear}</strong>, tiền lãi của Quỹ mở đã gấp đôi tiền lãi Tiết kiệm và bứt tốc mạnh mẽ.`
+    : '';
+  document.getElementById('cmp-res-note').innerHTML =
+    `Sau <strong>${years} năm</strong> cùng mức góp <strong>${fmt(PMT)}/tháng</strong>, danh mục Quỹ mở tạo ra phần chênh lệch <strong>${fmt(Math.abs(diff))}</strong> so với Sổ tiết kiệm.${breakoutTxt}`;
+
+  toolSnapshots.compare = {
+    title: 'BIỂU ĐỒ ĐỐI CHIẾU QUỸ MỞ VS. TIẾT KIỆM NGÂN HÀNG',
+    subTitle: `Vốn đầu: ${fmt(P)}  •  Góp tháng: ${fmt(PMT)}  •  Thời gian: ${years} năm  •  Quỹ mở ${fundPct}%/năm vs Tiết kiệm ${bankPct}%/năm`,
+    fileName: `fsip365-so-sanh-quy-tiet-kiem-${years}nam.png`,
+    kpis: [
+      { color: '#059669', text: `Tích sản Quỹ mở (${fundPct}%/năm): ${fmt(finalFund)}` },
+      { color: '#2563eb', text: `Sổ Tiết kiệm Ngân hàng (${bankPct}%/năm): ${fmt(finalBank)}  |  Chênh lệch: ${(diff >= 0 ? '+' : '') + fmt(diff)}` }
+    ]
+  };
+
+  renderCompareChart(labels, fundSeries, bankSeries, principalSeries);
+}
+
+/* ================= TOOL 4: TRUNG BÌNH GIÁ & KHẢ NĂNG VỀ BỜ ================= */
+function calcReverseDipAmount() {
+  const invested = Math.max(0, parseFloat(document.getElementById('dip-invested')?.value) || 0);
+  const lossPct = Math.min(Math.max(parseFloat(document.getElementById('dip-loss')?.value) || 0, 1), 95);
+  const targetRecPct = Math.max(1, parseFloat(document.getElementById('dip-target-rebound')?.value) || 10);
+
+  const L = lossPct / 100;
+  const R = targetRecPct / 100;
+  const rawNeed = invested * ((L / R) - (1 - L));
+  const neededAdd = Math.max(0, Math.round(rawNeed / 100000) * 100000);
+
+  const addInput = document.getElementById('dip-add');
+  if (addInput) addInput.value = neededAdd;
+
+  const hintEl = document.getElementById('dip-reverse-hint');
+  if (hintEl) {
+    if (neededAdd === 0) {
+      hintEl.innerHTML = `Danh mục hiện chỉ cần hồi dưới <strong>+${targetRecPct}%</strong> là đã về bờ nên chưa cần nạp thêm.`;
+    } else {
+      hintEl.innerHTML = `Cần nạp thêm tối thiểu <strong>${fmt(neededAdd)}</strong> để rút ngắn mức hồi phục về bờ xuống còn <strong>+${targetRecPct}%</strong>.`;
+    }
+  }
+  calcDip();
+}
+
+function renderDipChart(invested, currentVal, totalInvested, totalCurrentVal, valAtOldPeak) {
+  if (typeof Chart === 'undefined') return;
+  const canvas = document.getElementById('dipChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  const labels = [
+    '1. Trước khi nạp thêm',
+    '2. Sau trung bình giá',
+    '3. Khi hồi về đỉnh cũ'
+  ];
+  const costData = [Math.round(invested), Math.round(totalInvested), Math.round(totalInvested)];
+  const valData = [Math.round(currentVal), Math.round(totalCurrentVal), Math.round(valAtOldPeak)];
+
+  if (dipChartInstance) {
+    dipChartInstance.data.datasets[0].data = costData;
+    dipChartInstance.data.datasets[1].data = valData;
+    dipChartInstance.update();
+    return;
+  }
+
+  dipChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Tổng vốn đã bỏ ra',
+          data: costData,
+          backgroundColor: 'rgba(100, 116, 139, 0.80)',
+          borderRadius: 6
+        },
+        {
+          label: 'Giá trị danh mục thực tế',
+          data: valData,
+          backgroundColor: ['#dc2626', '#d97706', '#059669'],
+          borderRadius: 6
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+            usePointStyle: true,
+            padding: 14
+          }
+        },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          padding: 12,
+          callbacks: {
+            label: function(context) {
+              return ' ' + context.dataset.label + ': ' + fmt(context.parsed.y);
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { family: "'Be Vietnam Pro', sans-serif", size: 12, weight: '600' } }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: '#f1f5f9' },
+          ticks: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 11 },
+            callback: function(value) { return fmtShort(value); }
+          }
+        }
+      }
+    }
+  });
+}
+
+function calcDip() {
+  const invested = Math.max(0, parseFloat(document.getElementById('dip-invested')?.value) || 0);
+  const lossPct = Math.min(Math.max(parseFloat(document.getElementById('dip-loss')?.value) || 0, 0), 95);
+  const add = Math.max(0, parseFloat(document.getElementById('dip-add')?.value) || 0);
+
+  updateMoneyHint('hint-dip-invested', invested);
+  updateMoneyHint('hint-dip-add', add);
+
+  const lossRatio = lossPct / 100;
+  const currentVal = invested * (1 - lossRatio);
+  const totalInvested = invested + add;
+  const totalCurrentVal = currentVal + add;
+
+  const newLossPct = totalInvested > 0 ? ((totalInvested - totalCurrentVal) / totalInvested) * 100 : 0;
+  const recoveryWithoutDip = lossRatio < 1 ? (lossRatio / (1 - lossRatio)) * 100 : 0;
+  const recoveryWithDip = totalCurrentVal > 0 ? ((totalInvested - totalCurrentVal) / totalCurrentVal) * 100 : 0;
+
+  const reboundMultiplier = lossRatio < 1 ? (1 / (1 - lossRatio)) : 1;
+  const valAtOldPeak = totalCurrentVal * reboundMultiplier;
+  const profitAtOldPeak = valAtOldPeak - totalInvested;
+
+  document.getElementById('dip-res-newloss').innerText = `-${newLossPct.toFixed(2).replace('.', ',')}%`;
+  document.getElementById('dip-res-breakeven').innerText = `+${recoveryWithDip.toFixed(2).replace('.', ',')}%`;
+  document.getElementById('dip-res-profit').innerText = `+${fmt(profitAtOldPeak)}`;
+  document.getElementById('dip-res-note').innerHTML =
+    `Nếu đứng im không mua thêm, quỹ cần hồi <strong>+${recoveryWithoutDip.toFixed(2).replace('.', ',')}%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc thị trường chiết khấu, điểm hòa vốn rút xuống chỉ còn <strong>+${recoveryWithDip.toFixed(2).replace('.', ',')}%</strong>!`;
+
+  toolSnapshots.dip = {
+    title: 'BIỂU ĐỒ TRUNG BÌNH GIÁ & KHẢ NĂNG VỀ BỜ KHI GIẢM ĐIỂM',
+    subTitle: `Vốn cũ: ${fmt(invested)} (tạm lỗ -${lossPct}%)  •  Nạp thêm chiết khấu: +${fmt(add)}`,
+    fileName: `fsip365-ve-bo-trung-binh-gia.png`,
+    kpis: [
+      { color: '#d97706', text: `Tỷ lệ tạm lỗ sau trung bình giá: -${newLossPct.toFixed(2).replace('.', ',')}%  |  Mức cần hồi phục để về bờ: +${recoveryWithDip.toFixed(2).replace('.', ',')}% (so với +${recoveryWithoutDip.toFixed(2).replace('.', ',')}% nếu đứng im)` },
+      { color: '#059669', text: `Nếu thị trường hồi về đúng đỉnh cũ: Tài sản đạt ${fmt(valAtOldPeak)} (Lãi ròng +${fmt(profitAtOldPeak)})` }
+    ]
+  };
+
+  renderDipChart(invested, currentVal, totalInvested, totalCurrentVal, valAtOldPeak);
+}
+
+/* ================= XUẤT ẢNH PNG BIỂU ĐỒ KÈM WATERMARK CHUẨN FSIP365 ================= */
+function exportToolChartPng(toolKind) {
+  if (typeof Chart === 'undefined') {
+    if (typeof showFsipToast === 'function') showFsipToast('Thư viện biểu đồ chưa sẵn sàng, vui lòng thử lại.');
+    return;
+  }
+
+  const chartMap = {
+    sip: sipChartInstance,
+    goal: goalChartInstance,
+    compare: compareChartInstance,
+    dip: dipChartInstance
+  };
+
+  const sourceChart = chartMap[toolKind];
+  const snap = toolSnapshots[toolKind];
+  if (!sourceChart || !snap) {
+    if (typeof showFsipToast === 'function') showFsipToast('Chưa có dữ liệu biểu đồ để xuất ảnh.');
+    return;
+  }
+
+  const kpiList = snap.kpis || [];
+  const kpiLineHeight = 25;
+  const footerBoxH = 54 + kpiList.length * kpiLineHeight;
+  const W = 1360;
+  const H = 654 + footerBoxH + 30;
+
+  const exportCanvas = document.createElement('canvas');
+  exportCanvas.width = W;
+  exportCanvas.height = H;
+  const ctx = exportCanvas.getContext('2d');
+
+  // Nền trắng & dải viền thương hiệu trên cùng
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, W, 10);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(0, 10, W, 4);
+
+  // Tiêu đề & phụ đề kịch bản
+  ctx.fillStyle = '#0f172a';
+  ctx.font = "700 26px 'Be Vietnam Pro', sans-serif";
+  ctx.fillText(snap.title, 44, 56);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = "500 15.5px 'Be Vietnam Pro', sans-serif";
+  ctx.fillText(snap.subTitle, 44, 86);
+
+  // Huy hiệu góc phải FSIP365.com
+  ctx.fillStyle = '#fef3c7';
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(W - 235, 30, 191, 44, 10);
+  } else {
+    ctx.rect(W - 235, 30, 191, 44);
+  }
+  ctx.fill();
+  ctx.strokeStyle = '#fcd34d';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#92400e';
+  ctx.font = "700 18px 'Be Vietnam Pro', sans-serif";
+  ctx.textAlign = 'center';
+  ctx.fillText('FSIP365.com', W - 139, 58);
+  ctx.textAlign = 'left';
+
+  // Render lại biểu đồ ở độ phân giải chuẩn PC + Watermark giữa biểu đồ
+  const chartW = 1272;
+  const chartH = 530;
+  const tmpCanvas = document.createElement('canvas');
+  tmpCanvas.width = chartW;
+  tmpCanvas.height = chartH;
+  const tmpCtx = tmpCanvas.getContext('2d');
+
+  const clonedDatasets = sourceChart.data.datasets.map(ds => ({
+    ...ds,
+    data: Array.isArray(ds.data) ? ds.data.slice() : ds.data,
+    backgroundColor: Array.isArray(ds.backgroundColor) ? ds.backgroundColor.slice() : ds.backgroundColor
+  }));
+
+  const centerWatermarkPlugin = {
+    id: 'fsipToolCenterWatermark',
+    afterDatasetsDraw(chart) {
+      const { ctx: c, chartArea } = chart;
+      if (!chartArea) return;
+      const cx = (chartArea.left + chartArea.right) / 2;
+      const cy = (chartArea.top + chartArea.bottom) / 2;
+      const areaW = chartArea.right - chartArea.left;
+      const areaH = chartArea.bottom - chartArea.top;
+
+      const baseMainFont = 232;
+      const baseSubFont = 72;
+      const baseMainY = -40;
+      const baseSubY = 112;
+
+      c.save();
+      c.font = `700 ${baseMainFont}px 'Be Vietnam Pro', sans-serif`;
+      const mainWidth = c.measureText('fsip365.com').width;
+      c.font = `600 ${baseSubFont}px 'Be Vietnam Pro', sans-serif`;
+      const subWidth = c.measureText('Open Mindset • Công cụ Lãi kép & Tích sản').width;
+
+      const maxAllowedW = areaW * 0.94;
+      const scaleW = Math.min(1, maxAllowedW / Math.max(mainWidth, subWidth, 1));
+      const scaleH = Math.min(1, (areaH * 0.88) / 280);
+      const scale = Math.min(scaleW, scaleH);
+
+      const mainFontSize = Math.max(24, Math.round(baseMainFont * scale));
+      const subFontSize = Math.max(10, Math.round(baseSubFont * scale));
+      const mainOffsetY = Math.round(baseMainY * scale);
+      const subOffsetY = Math.round(baseSubY * scale);
+
+      c.translate(cx, cy);
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = `700 ${mainFontSize}px 'Be Vietnam Pro', sans-serif`;
+      c.fillStyle = 'rgba(15, 23, 42, 0.075)';
+      c.fillText('fsip365.com', 0, mainOffsetY);
+      c.font = `600 ${subFontSize}px 'Be Vietnam Pro', sans-serif`;
+      c.fillStyle = 'rgba(15, 23, 42, 0.06)';
+      c.fillText('Open Mindset • Công cụ Lãi kép & Tích sản', 0, subOffsetY);
+      c.restore();
+    }
+  };
+
+  const isGoalStacked = toolKind === 'goal';
+  const tmpChart = new Chart(tmpCtx, {
+    type: sourceChart.config.type || 'line',
+    data: {
+      labels: sourceChart.data.labels.slice(),
+      datasets: clonedDatasets
+    },
+    options: {
+      responsive: false,
+      animation: false,
+      devicePixelRatio: 1,
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 13, weight: '600' },
+            usePointStyle: true,
+            padding: 16
+          }
+        },
+        tooltip: { enabled: false }
+      },
+      scales: {
+        x: {
+          stacked: isGoalStacked,
+          grid: { display: false },
+          ticks: { font: { family: "'Be Vietnam Pro', sans-serif", size: 12 } }
+        },
+        y: {
+          stacked: isGoalStacked,
+          beginAtZero: true,
+          grid: { color: '#e2e8f0' },
+          ticks: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+            callback: function(value) { return fmtShort(value); }
+          }
+        }
+      }
+    },
+    plugins: [centerWatermarkPlugin]
+  });
+
+  ctx.drawImage(tmpCanvas, 44, 108);
+  tmpChart.destroy();
+
+  // Khung tóm tắt KPI & Nguồn phía dưới
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(44, 654, W - 88, footerBoxH);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(44, 654, W - 88, footerBoxH);
+
+  kpiList.forEach((item, idx) => {
+    ctx.fillStyle = item.color || '#059669';
+    ctx.beginPath();
+    ctx.arc(64, 679 + idx * kpiLineHeight, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = "600 14px 'Be Vietnam Pro', sans-serif";
+    ctx.fillText(item.text, 76, 684 + idx * kpiLineHeight);
+  });
+
+  const sourceY = 684 + kpiList.length * kpiLineHeight + 4;
+  ctx.fillStyle = '#64748b';
+  ctx.font = "500 13px 'Be Vietnam Pro', sans-serif";
+  ctx.fillText('Nguồn công cụ: https://fsip365.com — Dự án Giáo dục Tài chính Cá nhân Open Mindset', 60, sourceY);
+
+  exportCanvas.toBlob(blob => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = snap.fileName || 'fsip365-laikep-bieudo.png';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    if (typeof showFsipToast === 'function') {
+      showFsipToast(`📸 Đã tải ảnh ${snap.fileName} (có watermark fsip365.com)!`);
+    }
+  }, 'image/png');
+}

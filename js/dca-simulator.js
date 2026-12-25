@@ -2758,9 +2758,27 @@ function buildDcaShareUrl() {
  }
  ];
 
- let compassAnswers = { q1: null, q2: null, q3: null, q4: null };
- let compassStepIndex = 0;
- let compassOpen = true;
+    let compassAnswers = { q1: null, q2: null, q3: null, q4: null };
+    let compassStepIndex = 0;
+    let compassOpen = true;
+    let compassPlanMoney = { initial: 10000000, periodic: 3000000 };
+
+    function updateCompassMoney(field, rawVal) {
+      const num = Math.max(0, parseFloat(rawVal) || 0);
+      compassPlanMoney[field] = num;
+      const hintEl = document.getElementById(field === 'initial' ? 'compass-initial-hint' : 'compass-periodic-hint');
+      if (hintEl && typeof fmtMoneyCompact === 'function') {
+        hintEl.innerText = num > 0 ? `(= ${fmtMoneyCompact(num)})` : '(= 0 đ)';
+      }
+    }
+
+    function setCompassMoneyQuick(field, val) {
+      compassPlanMoney[field] = val;
+      const inputEl = document.getElementById(field === 'initial' ? 'compass-initial' : 'compass-periodic');
+      if (inputEl) inputEl.value = val;
+      updateCompassMoney(field, val);
+    }
+    
 
  function toggleCompassCard() {
  compassOpen = !compassOpen;
@@ -2923,51 +2941,119 @@ function buildDcaShareUrl() {
  return;
  }
 
- const rec = getCompassRecommendation();
- resBox.innerHTML = `
- <div class="compass-res-info">
- <span class="compass-res-tag">${rec.tag} • Tổng điểm: ${rec.total}/12 điểm</span>
- <div class="compass-res-title">${rec.title}</div>
- <div class="compass-res-desc">${rec.desc}</div>
- <div class="compass-reason-box">
- <div class="compass-reason-score">📌 Giải thích logic phân bổ từ 4 câu trả lời của bạn:</div>
- <ul class="compass-reason-list">
- ${rec.reasons.map(r => `<li>${r}</li>`).join('')}
- </ul>
- </div>
- </div>
- <button type="button" class="btn btn-gold" onclick="applyCompassToBacktest(${rec.stockW}, ${rec.bondW})">
- 🚀 Backtest với tỷ trọng ${rec.stockW}/${rec.bondW} này →
- </button>
- `;
- }
+      const rec = getCompassRecommendation();
+      const initHintTxt = compassPlanMoney.initial > 0 ? `(= ${fmtMoneyCompact(compassPlanMoney.initial)})` : '(= 0 đ)';
+      const perHintTxt = compassPlanMoney.periodic > 0 ? `(= ${fmtMoneyCompact(compassPlanMoney.periodic)})` : '(= 0 đ)';
 
- function applyCompassToBacktest(stockW, bondW) {
- const allKeys = Object.keys(histData.assets);
- const stockFund = ['VESAF', 'DCDS', 'VMEEF'].find(c => histData.assets[c]) || allKeys[0];
- const bondFund = allKeys.find(c => {
- const a = histData.assets[c];
- const st = (a.subType || '').toLowerCase();
- return c !== stockFund && st.includes('trái phiếu');
- }) || allKeys.find(c => c !== stockFund) || stockFund;
+      resBox.innerHTML = `
+      <div class="compass-res-info">
+        <span class="compass-res-tag">${rec.tag} • Tổng điểm: ${rec.total}/12 điểm</span>
+        <div class="compass-res-title">${rec.title}</div>
+        <div class="compass-res-desc">${rec.desc}</div>
+        <div class="compass-reason-box">
+          <div class="compass-reason-score">📌 Giải thích logic phân bổ từ 4 câu trả lời của bạn:</div>
+          <ul class="compass-reason-list">
+            ${rec.reasons.map(r => `<li>${r}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
 
- dcaSelectedCodes = stockFund === bondFund ? [stockFund] : [stockFund, bondFund];
- dcaWeights = dcaSelectedCodes.length === 2
- ? { [stockFund]: stockW, [bondFund]: bondW }
- : { [stockFund]: 100 };
- dcaRebalanceFreq = '12m';
- document.getElementById('dca-strategy').value = 'standard';
- renderStrategyExtra();
- setDcaTimeRange('3y', false);
- setDcaMode('portfolio');
- renderDcaSelectedChips();
- renderPortfolioWeightBox();
- renderDcaAssetPool();
- runDcaSimulation();
- const targetEl = document.getElementById('dca-summary-wrap') || document.getElementById('gia-lap-dca');
- targetEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
- showFsipToast(`🧭 Đã áp dụng danh mục ${stockFund} (${stockW}%) + ${bondFund} (${bondW}%) vào Backtest!`);
- }
+      <div class="compass-money-box">
+        <div class="compass-money-title">💰 Nhập số tiền dự kiến của bạn để chạy mô phỏng ngay:</div>
+        <div class="compass-money-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Vốn ban đầu (VNĐ) <span class="money-hint" id="compass-initial-hint">${initHintTxt}</span></label>
+            <input type="number" id="compass-initial" value="${compassPlanMoney.initial}" step="1000000" oninput="updateCompassMoney('initial', this.value)">
+            <div class="quick-pills">
+              <button type="button" class="quick-pill" onclick="setCompassMoneyQuick('initial', 0)">0 đ</button>
+              <button type="button" class="quick-pill" onclick="setCompassMoneyQuick('initial', 10000000)">10 Tr</button>
+              <button type="button" class="quick-pill" onclick="setCompassMoneyQuick('initial', 50000000)">50 Tr</button>
+              <button type="button" class="quick-pill" onclick="setCompassMoneyQuick('initial', 100000000)">100 Tr</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Số tiền tích sản mỗi tháng (VNĐ) <span class="money-hint" id="compass-periodic-hint">${perHintTxt}</span></label>
+            <input type="number" id="compass-periodic" value="${compassPlanMoney.periodic}" step="500000" oninput="updateCompassMoney('periodic', this.value)">
+            <div class="quick-pills">
+              <button type="button" class="quick-pill" onclick="setCompassMoneyQuick('periodic', 1000000)">1 Tr</button>
+              <button type="button" class="quick-pill" onclick="setCompassMoneyQuick('periodic', 3000000)">3 Tr</button>
+              <button type="button" class="quick-pill" onclick="setCompassMoneyQuick('periodic', 5000000)">5 Tr</button>
+              <button type="button" class="quick-pill" onclick="setCompassMoneyQuick('periodic', 10000000)">10 Tr</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="compass-action-row">
+        <button type="button" class="btn btn-gold" onclick="applyCompassToBacktest(${rec.stockW}, ${rec.bondW})">
+          🚀 Backtest với tỷ trọng ${rec.stockW}/${rec.bondW} & số tiền này →
+        </button>
+        <button type="button" class="btn btn-primary" onclick="applyCompassToSip(${rec.stockW})">
+          📈 Tính Lãi kép dự phóng với mức tiền này
+        </button>
+      </div>
+      `;
+    }
+
+    function applyCompassToBacktest(stockW, bondW) {
+      const initInput = document.getElementById('compass-initial');
+      const perInput = document.getElementById('compass-periodic');
+      if (initInput) compassPlanMoney.initial = Math.max(0, parseFloat(initInput.value) || 0);
+      if (perInput) compassPlanMoney.periodic = Math.max(0, parseFloat(perInput.value) || 0);
+
+      const dcaInitEl = document.getElementById('dca-initial');
+      const dcaPerEl = document.getElementById('dca-periodic');
+      if (dcaInitEl) dcaInitEl.value = compassPlanMoney.initial;
+      if (dcaPerEl) dcaPerEl.value = compassPlanMoney.periodic;
+
+      const allKeys = Object.keys(histData.assets);
+      const stockFund = ['VESAF', 'DCDS', 'VMEEF'].find(c => histData.assets[c]) || allKeys[0];
+      const bondFund = allKeys.find(c => {
+        const a = histData.assets[c];
+        const st = (a.subType || '').toLowerCase();
+        return c !== stockFund && st.includes('trái phiếu');
+      }) || allKeys.find(c => c !== stockFund) || stockFund;
+
+      dcaSelectedCodes = stockFund === bondFund ? [stockFund] : [stockFund, bondFund];
+      dcaWeights = dcaSelectedCodes.length === 2
+        ? { [stockFund]: stockW, [bondFund]: bondW }
+        : { [stockFund]: 100 };
+      dcaRebalanceFreq = '12m';
+      document.getElementById('dca-strategy').value = 'standard';
+      renderStrategyExtra();
+      setDcaTimeRange('3y', false);
+      setDcaMode('portfolio');
+      renderDcaSelectedChips();
+      renderPortfolioWeightBox();
+      renderDcaAssetPool();
+      runDcaSimulation();
+      const targetEl = document.getElementById('gia-lap-dca') || document.getElementById('dca-summary-wrap');
+      targetEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showFsipToast(`🧭 Đã chuyển ${stockFund} (${stockW}%) + ${bondFund} (${bondW}%) & số tiền sang Mô phỏng Backtest!`);
+    }
+
+    function applyCompassToSip(stockW) {
+      const initInput = document.getElementById('compass-initial');
+      const perInput = document.getElementById('compass-periodic');
+      if (initInput) compassPlanMoney.initial = Math.max(0, parseFloat(initInput.value) || 0);
+      if (perInput) compassPlanMoney.periodic = Math.max(0, parseFloat(perInput.value) || 0);
+
+      const sipInit = document.getElementById('initial');
+      const sipMonthly = document.getElementById('monthly');
+      const sipRate = document.getElementById('rate');
+      if (sipInit) sipInit.value = compassPlanMoney.initial;
+      if (sipMonthly) sipMonthly.value = compassPlanMoney.periodic;
+      if (sipRate) {
+        sipRate.value = stockW <= 30 ? '7' : (stockW <= 50 ? '10' : '13');
+        if (typeof toggleSipCustomRate === 'function') toggleSipCustomRate();
+      }
+      const sipTabBtn = document.querySelector('.tool-tab-btn[data-tab="sip"]');
+      if (sipTabBtn && typeof switchToolTab === 'function') {
+        switchToolTab('sip', sipTabBtn);
+      }
+      showFsipToast('📈 Đã nạp số tiền & tỷ suất tham chiếu sang tab Tích sản định kỳ!');
+    }
+    
 
   /* --- Mobile Sticky Mini-Bar cho khu vực Nhập liệu Backtest --- */
   let dcaMobileHasData = false;
