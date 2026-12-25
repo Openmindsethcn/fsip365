@@ -179,7 +179,7 @@
  </select>
  </div>
 
- <div id="dca-strategy-extra"></div>
+<div id="dca-strategy-extra" class="dca-strategy-extra"></div>
 
  <div class="dca-form-row">
  <div class="form-group">
@@ -781,7 +781,15 @@
  </div>
 </section>
 
-<div id="fsip-toast" class="fsip-toast" role="status" aria-live="polite"></div>
+  <div id="dca-mobile-sticky" class="dca-mobile-sticky" aria-live="polite">
+    <div class="dca-ms-info">
+      <span class="dca-ms-label" id="dca-ms-label">Giá trị cuối kỳ</span>
+      <span class="dca-ms-val" id="dca-ms-val">—</span>
+    </div>
+    <button type="button" class="dca-ms-btn" onclick="document.getElementById('dca-summary-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Xem kết quả ↓</button>
+  </div>
+
+  <div id="fsip-toast" class="fsip-toast" role="status" aria-live="polite"></div>
 
 <footer>
  <div class="container">
@@ -805,8 +813,7 @@
   calcCompareChannels();
   calcDip();
   renderCompassQuiz();
-  initDcaSimulator();
-  applyUrlParamsIfAny();
+    initDcaSimulator();
   updateFilterCounts();
   renderComparison();
   renderFunds();

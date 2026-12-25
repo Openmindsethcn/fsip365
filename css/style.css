@@ -1874,3 +1874,62 @@
  background: #059669;
  color: #ffffff;
 }
+
+/* ================= MOBILE STICKY MINI-BAR ================= */
+.dca-mobile-sticky {
+  display: none;
+}
+@media (max-width: 768px) {
+  .dca-mobile-sticky.visible {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 90;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    padding: 10px 16px;
+    border-top: 2px solid #f59e0b;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.22);
+  }
+  .dca-ms-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .dca-ms-label {
+    font-size: 0.72rem;
+    color: #cbd5e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dca-ms-val {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fde68a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dca-ms-btn {
+    flex-shrink: 0;
+    background: #d97706;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  body.has-dca-sticky .fsip-toast {
+    bottom: 68px;
+  }
+}
