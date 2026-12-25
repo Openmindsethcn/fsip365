@@ -16,7 +16,7 @@
  html { scroll-behavior: smooth; }
  html, body {
  max-width: 100%;
- overflow-x: hidden;
+ overflow-x: clip;
  }
  body {
  font-family: 'Be Vietnam Pro', sans-serif;
@@ -1392,9 +1392,22 @@
  .calc-grid, .grid-3, .commitments, .paths-grid { grid-template-columns: 1fr; }
  .nav-links { display: none; }
  .mobile-nav-wrap { display: block; }
- .nav { height: 56px; }
+ .nav {
+ height: 54px;
+ transition: height 0.2s ease, opacity 0.2s ease;
+ overflow: hidden;
+ }
  .nav .btn { padding: 7px 13px; font-size: 0.84rem; }
- section { scroll-margin-top: 112px; padding: 20px 0; }
+ header.is-scrolled .nav {
+ height: 0;
+ opacity: 0;
+ pointer-events: none;
+ }
+ header.is-scrolled .mobile-nav-wrap {
+ border-top: none;
+ box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+ }
+ section { scroll-margin-top: 56px; padding: 20px 0; }
  .section-frame { padding: 20px 14px; border-radius: 14px; }
  .hero { padding: 40px 0 32px; }
  .hero h1 { font-size: 1.7rem; }
@@ -2055,4 +2068,142 @@
   .compass-action-row .btn {
     width: 100%;
   }
+}
+
+
+/* ================= ĐỒNG BỘ TIÊU ĐỀ 2 CHIẾN LƯỢC (DCA VS ALL-IN) ================= */
+.dca-strategy-block {
+ border-radius: 14px;
+ padding: 16px;
+ margin-bottom: 14px;
+ border: 1.5px solid #93c5fd;
+ background: #f8fbff;
+}
+.dca-strategy-block.strat-allin {
+ border-color: #d8b4fe;
+ background: #faf5ff;
+ margin-bottom: 0;
+}
+.dca-strategy-header {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 10px;
+ padding: 12px 16px;
+ border-radius: 10px;
+ margin-bottom: 14px;
+ background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+ color: #ffffff;
+ box-shadow: 0 4px 12px rgba(37, 99, 235, 0.16);
+}
+.dca-strategy-block.strat-allin .dca-strategy-header {
+ background: linear-gradient(135deg, #581c87 0%, #7c3aed 100%);
+ box-shadow: 0 4px 12px rgba(124, 58, 237, 0.16);
+}
+.dca-strategy-title {
+ font-size: 1.02rem;
+ font-weight: 700;
+ letter-spacing: 0.2px;
+ display: flex;
+ align-items: center;
+ gap: 8px;
+}
+.dca-strategy-badges {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ align-items: center;
+}
+.dca-strat-pill {
+ display: inline-flex;
+ align-items: center;
+ gap: 5px;
+ font-size: 0.82rem;
+ font-weight: 600;
+ padding: 4px 11px;
+ border-radius: 999px;
+ background: rgba(255, 255, 255, 0.16);
+ color: #ffffff;
+ border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+/* ================= CỤM LIÊN HỆ HUB 3 KÊNH & NÚT TRONG THẺ ================= */
+.hub-channels-grid {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 12px;
+ margin-bottom: 24px;
+}
+.hub-channel-btn {
+ display: flex;
+ flex-direction: column;
+ justify-content: center;
+ gap: 3px;
+ padding: 14px 18px;
+ border-radius: 12px;
+ color: #ffffff;
+ border: 1px solid rgba(255, 255, 255, 0.18);
+ transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.hub-channel-btn:hover {
+ transform: translateY(-2px);
+ filter: brightness(1.06);
+ box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+}
+.hub-channel-btn.hub-yt {
+ background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+}
+.hub-channel-btn.hub-fb {
+ background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+}
+.hub-channel-btn.hub-zalo {
+ background: linear-gradient(135deg, #059669 0%, #047857 100%);
+}
+.hub-ch-title {
+ font-size: 0.96rem;
+ font-weight: 700;
+}
+.hub-ch-sub {
+ font-size: 0.8rem;
+ color: rgba(255, 255, 255, 0.88);
+}
+.path-sub-note {
+ margin-top: 8px;
+ padding-top: 8px;
+ border-top: 1px dashed rgba(255, 255, 255, 0.16);
+ font-size: 0.85rem;
+ color: #cbd5e1;
+}
+.zalo-inline-link {
+ color: #6ee7b7;
+ text-decoration: underline;
+ font-weight: 700;
+}
+.path-card-actions {
+ display: flex;
+ flex-direction: column;
+ gap: 9px;
+ margin-top: 12px;
+}
+.path-card-actions .btn {
+ width: 100%;
+ padding: 11px 16px;
+ font-size: 0.9rem;
+ line-height: 1.4;
+}
+@media (max-width: 768px) {
+ .hub-channels-grid {
+ grid-template-columns: 1fr;
+ gap: 10px;
+ }
+ .dca-strategy-block {
+ padding: 12px;
+ }
+ .dca-strategy-header {
+ padding: 11px 13px;
+ }
+ .dca-strategy-title {
+ font-size: 0.94rem;
+ }
 }

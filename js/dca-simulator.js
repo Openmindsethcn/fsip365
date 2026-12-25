@@ -1621,11 +1621,15 @@
  `).join('');
 
  wrap.innerHTML = `
- <div class="dca-applied-banner">
- <span>📅 Giai đoạn áp dụng: <strong>${formatVnDate(appliedStartStr)}</strong> → <strong>${formatVnDate(results[0].effectiveEnd)}</strong></span>
- <span>⚙️ Kỷ luật: <strong>${stratLabelMap[stratOpts.strategy]}</strong></span>
+ <div class="dca-strategy-block strat-dca">
+ <div class="dca-strategy-header">
+ <div class="dca-strategy-title">📈 CHIẾN LƯỢC 1: ĐẦU TƯ ĐỊNH KỲ (DCA)</div>
+ <div class="dca-strategy-badges">
+ <span class="dca-strat-pill">📅 ${formatVnDate(appliedStartStr)} → ${formatVnDate(results[0].effectiveEnd)}</span>
+ <span class="dca-strat-pill">⚙️ Kỷ luật: ${stratLabelMap[stratOpts.strategy]}</span>
  </div>
- <div class="compare-table-wrap" style="border-color:var(--border);">
+ </div>
+ <div class="compare-table-wrap" style="border-color:#bfdbfe;">
  <table class="compare-table">
  <thead>
  <tr>
@@ -1712,6 +1716,7 @@
  </tbody>
  </table>
  </div>
+ </div>
  <div class="dca-share-bar">
  <span style="font-size:0.83rem; color:var(--slate);">📤 <strong>Lưu hoặc gửi kịch bản này:</strong> Link giữ nguyên toàn bộ quỹ, ngày bắt đầu & chiến lược bạn vừa chọn.</span>
  <div class="dca-share-btns">
@@ -1741,10 +1746,13 @@
  `).join('');
 
  wrap.innerHTML = `
- <div class="dca-allin-section">
- <div class="dca-allin-header">
- <div class="dca-allin-title">💎 Bảng Kết quả Riêng: Bỏ 100% vốn từ đầu (All-in 1 lần)</div>
- <span class="dca-allin-badge">Cùng tổng vốn thực nạp của từng kênh • Tính trên toàn bộ ${allInResults[0].totalSessions} phiên dữ liệu</span>
+ <div class="dca-strategy-block strat-allin">
+ <div class="dca-strategy-header">
+ <div class="dca-strategy-title">💎 CHIẾN LƯỢC 2: BỎ 100% VỐN TỪ ĐẦU (ALL-IN)</div>
+ <div class="dca-strategy-badges">
+ <span class="dca-strat-pill">📅 ${formatVnDate(allInResults[0].firstExecDate)} → ${formatVnDate(allInResults[0].effectiveEnd)}</span>
+ <span class="dca-strat-pill">💰 Giải ngân 1 lần • Cùng tổng vốn (${allInResults[0].totalSessions} phiên)</span>
+ </div>
  </div>
  <div class="compare-table-wrap" style="border-color:#d8b4fe;">
  <table class="compare-table">

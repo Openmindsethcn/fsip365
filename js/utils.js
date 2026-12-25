@@ -24,18 +24,26 @@
  });
  });
 
+ const siteHeader = document.getElementById('site-header');
  let scrollTicking = false;
  window.addEventListener('scroll', () => {
  if (scrollTicking) return;
  scrollTicking = true;
  requestAnimationFrame(() => {
- const offset = window.innerWidth <= 768 ? 140 : 100;
- const scrollPos = window.scrollY + offset;
+ const isMobile = window.innerWidth <= 768;
+ if (siteHeader) {
+ siteHeader.classList.toggle('is-scrolled', isMobile && window.scrollY > 56);
+ }
+ const headerH = siteHeader ? siteHeader.offsetHeight : (isMobile ? 48 : 64);
+ const scrollPos = window.scrollY + headerH + 24;
  let currentId = trackedSections[0] ? trackedSections[0].id : '';
  for (const sec of trackedSections) {
  if (sec.offsetTop <= scrollPos) {
  currentId = sec.id;
  }
+ }
+ if (trackedSections.length > 0 && (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 24)) {
+ currentId = trackedSections[trackedSections.length - 1].id;
  }
  if (currentId) {
  setActiveMobilePill(currentId);
