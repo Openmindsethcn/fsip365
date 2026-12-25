@@ -3007,8 +3007,8 @@ function buildDcaShareUrl() {
     const sign = top.roiPct >= 0 ? '+' : '';
     if (labelEl) {
       labelEl.innerText = results.length > 1
-        ? `Dẫn đầu: ${top.asset.code} • Giá trị cuối kỳ`
-        : `${top.asset.code} • Giá trị cuối kỳ`;
+        ? `Dẫn đầu: ${top.asset.code}`
+        : `Giá trị cuối: ${top.asset.code}`;
     }
     if (valEl) {
       valEl.innerText = `${fmt(top.finalValue)} (${sign}${top.roiPct.toFixed(1).replace('.', ',')}%)`;

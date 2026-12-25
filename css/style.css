@@ -14,6 +14,10 @@
  }
  * { box-sizing: border-box; margin: 0; padding: 0; }
  html { scroll-behavior: smooth; }
+ html, body {
+ max-width: 100%;
+ overflow-x: hidden;
+ }
  body {
  font-family: 'Be Vietnam Pro', sans-serif;
  background: var(--bg);
@@ -492,7 +496,7 @@
  grid-template-columns: 1fr 1fr;
  gap: 32px;
  }
- .form-group { margin-bottom: 16px; }
+ .form-group { margin-bottom: 16px; min-width: 0; }
  .form-group label {
  display: block;
  font-size: 0.9rem;
@@ -501,11 +505,14 @@
  color: var(--slate);
  }
  .form-group input, .form-group select {
+ display: block;
  width: 100%;
- padding: 10px 14px;
+ min-width: 0;
+ max-width: 100%;
+ padding: 10px 12px;
  border: 1px solid var(--border);
  border-radius: 8px;
- font-size: 1rem;
+ font-size: 0.95rem;
  font-family: inherit;
  background: #fff;
  }
@@ -1886,31 +1893,37 @@
     bottom: 0;
     left: 0;
     right: 0;
+    width: 100%;
+    max-width: 100vw;
+    box-sizing: border-box;
     z-index: 90;
-    background: rgba(15, 23, 42, 0.96);
+    background: rgba(15, 23, 42, 0.97);
     backdrop-filter: blur(8px);
     color: #ffffff;
-    padding: 10px 16px;
+    padding: 9px 14px calc(9px + env(safe-area-inset-bottom, 0px));
     border-top: 2px solid #f59e0b;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.22);
   }
   .dca-ms-info {
     display: flex;
     flex-direction: column;
     min-width: 0;
+    flex: 1 1 auto;
   }
   .dca-ms-label {
     font-size: 0.72rem;
+    line-height: 1.25;
     color: #cbd5e1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .dca-ms-val {
-    font-size: 0.95rem;
+    font-size: 0.88rem;
+    line-height: 1.3;
     font-weight: 700;
     color: #fde68a;
     white-space: nowrap;
@@ -1918,15 +1931,16 @@
     text-overflow: ellipsis;
   }
   .dca-ms-btn {
-    flex-shrink: 0;
+    flex: 0 0 auto;
     background: #d97706;
     color: #ffffff;
     border: none;
     border-radius: 8px;
-    padding: 8px 13px;
+    padding: 8px 11px;
     font-family: inherit;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
   }
   body.has-dca-sticky .fsip-toast {
