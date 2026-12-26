@@ -1,0 +1,83 @@
+name: Auto Bundle Code for AI
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'ALL_CODE.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Generate ALL_CODE.txt
+        run: |
+          python3 - << 'EOF'
+          import os
+
+          IGNORE_DIRS = {".git", ".github", "node_modules", "__pycache__"}
+          SAMPLE_FILES = {"funds.json", "funds-data.js"}
+          CODE_EXTS = (".html", ".css", ".js", ".py")
+          SEP = "=" * 60
+
+          code_files = []
+          sample_files = []
+
+          for root, dirs, files in os.walk("."):
+              dirs[:] = sorted([d for d in dirs if d not in IGNORE_DIRS])
+              for f in sorted(files):
+                  rel_path = os.path.relpath(os.path.join(root, f), ".")
+                  if f in SAMPLE_FILES:
+                      sample_files.append(rel_path)
+                  elif f.endswith(CODE_EXTS) and f != "ALL_CODE.txt":
+                      code_files.append(rel_path)
+
+          with open("ALL_CODE.txt", "w", encoding="utf-8") as out:
+              out.write("DANH SACH FILE TRONG DU AN FSIP365:\n")
+              for p in code_files:
+                  out.write(f"- [FULL CODE] {p}\n")
+              for p in sample_files:
+                  out.write(f"- [MAU DU LIEU 20 DONG DAU] {p}\n")
+              out.write("\n")
+
+              for p in code_files:
+                  out.write(f"\n{SEP}\nFILE: {p}\n{SEP}\n")
+                  with open(p, "r", encoding="utf-8", errors="ignore") as f:
+                      out.write(f.read() + "\n")
+
+              for p in sample_files:
+                  out.write(f"\n{SEP}\nFILE DU LIEU MAU (20 DONG DAU): {p}\n{SEP}\n")
+                  with open(p, "r", encoding="utf-8", errors="ignore") as f:
+                      lines = []
+                      for _ in range(20):
+                          line = f.readline()
+                          if not line:
+                              break
+                          if len(line) > 500:
+                              line = line[:500] + "... [DA CAT BOT DONG QUA DAI]\n"
+                          lines.append(line)
+                      out.write("".join(lines) + "\n... [DA CAT BOT DU LIEU THO] ...\n")
+          EOF
+
+      - name: Commit and push ALL_CODE.txt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ALL_CODE.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-update ALL_CODE.txt [skip ci]"
+            git push
+          fi
