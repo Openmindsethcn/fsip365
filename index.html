@@ -940,14 +940,9 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-(function() {
-  var v = Date.now();
-  ['history-data.js', 'funds-data.js', 'market-data.js'].forEach(function(src) {
-    document.write('<script src="' + src + '?v=' + v + '"><\/script>');
-  });
-})();
-</script>
+<script src="history-data.js"></script>
+<script src="funds-data.js"></script>
+<script src="market-data.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/dca-simulator.js"></script>
 <script src="js/tools-sip.js"></script>
