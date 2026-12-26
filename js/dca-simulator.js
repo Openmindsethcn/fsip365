@@ -51,6 +51,111 @@
  let dcaDrawdownChartInstance = null;
  let dcaLogOpen = false;
 
+ const FSIP_STORAGE_KEY = 'fsip365_user_prefs_v2';
+ let isViewingSharedLink = false;
+ let compassForceResultView = false;
+
+ function saveUserPrefs(forceCompassOnly = false) {
+   try {
+     let prev = {};
+     try {
+       prev = JSON.parse(localStorage.getItem(FSIP_STORAGE_KEY) || '{}') || {};
+     } catch (e) {}
+
+     const nextData = { ...prev };
+     if (typeof compassAnswers !== 'undefined') {
+       nextData.compassAnswers = { ...compassAnswers };
+     }
+     if (typeof compassPlanMoney !== 'undefined') {
+       nextData.compassPlanMoney = { ...compassPlanMoney };
+     }
+     if (!forceCompassOnly && !isViewingSharedLink) {
+       nextData.dcaSelectedCodes = dcaSelectedCodes.slice();
+       nextData.dcaMode = dcaMode;
+       nextData.dcaWeights = { ...dcaWeights };
+       nextData.dcaRebalanceFreq = dcaRebalanceFreq;
+     }
+     localStorage.setItem(FSIP_STORAGE_KEY, JSON.stringify(nextData));
+   } catch (e) {}
+ }
+
+ function loadUserPrefs() {
+   try {
+     const raw = localStorage.getItem(FSIP_STORAGE_KEY);
+     if (!raw) return null;
+     const data = JSON.parse(raw);
+     if (!data || typeof data !== 'object') return null;
+
+     if (data.compassAnswers && typeof data.compassAnswers === 'object') {
+       ['q1', 'q2', 'q3', 'q4'].forEach(k => {
+         if (data.compassAnswers[k] !== undefined) {
+           compassAnswers[k] = data.compassAnswers[k];
+         }
+       });
+       const allDone = ['q1', 'q2', 'q3', 'q4'].every(k => compassAnswers[k] !== null && compassAnswers[k] !== undefined);
+       if (allDone) compassForceResultView = true;
+     }
+     if (data.compassPlanMoney && typeof data.compassPlanMoney === 'object') {
+       if (typeof data.compassPlanMoney.initial === 'number') compassPlanMoney.initial = data.compassPlanMoney.initial;
+       if (typeof data.compassPlanMoney.periodic === 'number') compassPlanMoney.periodic = data.compassPlanMoney.periodic;
+     }
+     if (Array.isArray(data.dcaSelectedCodes)) {
+       const validCodes = data.dcaSelectedCodes.filter(c => histData.assets[c]).slice(0, 3);
+       if (validCodes.length > 0) {
+         dcaSelectedCodes = validCodes;
+         if (data.dcaMode === 'portfolio' || data.dcaMode === 'compare') dcaMode = data.dcaMode;
+         if (data.dcaWeights && typeof data.dcaWeights === 'object') dcaWeights = { ...data.dcaWeights };
+         if (data.dcaRebalanceFreq) dcaRebalanceFreq = data.dcaRebalanceFreq;
+       }
+     }
+     return data;
+   } catch (e) {
+     return null;
+   }
+ }
+
+ function resetDcaSavedPrefs() {
+   isViewingSharedLink = false;
+   const allKeys = Object.keys(histData.assets);
+   const defaultPair = ['VESAF', 'DCDS'].filter(c => histData.assets[c]);
+   dcaSelectedCodes = defaultPair.length >= 2 ? defaultPair : allKeys.slice(0, 2);
+   dcaMode = 'compare';
+   dcaRebalanceFreq = '12m';
+   syncDefaultWeights();
+   document.getElementById('btn-mode-compare')?.classList.toggle('active', true);
+   document.getElementById('btn-mode-portfolio')?.classList.toggle('active', false);
+   saveUserPrefs(false);
+   renderDcaSelectedChips();
+   renderPortfolioWeightBox();
+   renderDcaAssetPool();
+   runDcaSimulation();
+   showFsipToast('↺ Đã khôi phục danh mục mặc định (VESAF, DCDS)!');
+ }
+
+ function saveSharedScenarioAsMine() {
+   isViewingSharedLink = false;
+   saveUserPrefs(false);
+   renderDcaSelectedChips();
+   showFsipToast('💾 Đã lưu kịch bản này làm cấu hình cá nhân của bạn!');
+ }
+
+ function restoreMySavedPortfolio() {
+   isViewingSharedLink = false;
+   const allKeys = Object.keys(histData.assets);
+   const defaultPair = ['VESAF', 'DCDS'].filter(c => histData.assets[c]);
+   dcaSelectedCodes = defaultPair.length >= 2 ? defaultPair : allKeys.slice(0, 2);
+   dcaMode = 'compare';
+   syncDefaultWeights();
+   loadUserPrefs();
+   document.getElementById('btn-mode-compare')?.classList.toggle('active', dcaMode === 'compare');
+   document.getElementById('btn-mode-portfolio')?.classList.toggle('active', dcaMode === 'portfolio');
+   renderDcaSelectedChips();
+   renderPortfolioWeightBox();
+   renderDcaAssetPool();
+   runDcaSimulation();
+   showFsipToast('✅ Đã quay lại danh mục cá nhân đã lưu của bạn!');
+ }
+
  function parseIsoDate(str) {
  const [y, m, d] = str.split('-').map(Number);
  return new Date(y, m - 1, d);
@@ -100,6 +205,9 @@
  const defaultPair = ['VESAF', 'DCDS'].filter(c => histData.assets[c]);
  dcaSelectedCodes = defaultPair.length >= 2 ? defaultPair : allKeys.slice(0, 2);
  syncDefaultWeights();
+ loadUserPrefs();
+ document.getElementById('btn-mode-compare')?.classList.toggle('active', dcaMode === 'compare');
+ document.getElementById('btn-mode-portfolio')?.classList.toggle('active', dcaMode === 'portfolio');
 
  let maxDate = '2020-01-01';
  allKeys.forEach(k => {
@@ -146,6 +254,7 @@
  const sum = dcaSelectedCodes.reduce((acc, c) => acc + (Number(dcaWeights[c]) || 0), 0);
  if (Math.abs(sum - 100) > 0.1) syncDefaultWeights();
  }
+ saveUserPrefs(false);
  renderPortfolioWeightBox();
  runDcaSimulation();
  }
@@ -160,6 +269,7 @@
 
  function updateSingleWeight(code, val) {
  dcaWeights[code] = Math.max(0, Math.min(100, parseFloat(val) || 0));
+ saveUserPrefs(false);
  updateWeightSumBadge();
  runDcaSimulation();
  }
@@ -244,17 +354,21 @@
  <strong style="color:#92400e;">⚖️ Phân bổ tỷ trọng danh mục:</strong>
  <span id="dca-weight-sum-badge"></span>
  </div>
- ${rows}
- <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; padding-top:8px; border-top:1px dashed #fcd34d;">
- <div class="quick-pills" style="margin-top:0;">${presetBtns}</div>
- <select id="dca-rebalance-select" onchange="dcaRebalanceFreq = this.value; runDcaSimulation();" style="padding:5px 8px; border-radius:6px; border:1px solid #cbd5e1; font-family:inherit; font-size:0.8rem; font-weight:600; background:#fff;">
- <option value="12m" ${dcaRebalanceFreq === '12m' ? 'selected' : ''}>Tái cân bằng: Mỗi 12 tháng</option>
- <option value="6m" ${dcaRebalanceFreq === '6m' ? 'selected' : ''}>Tái cân bằng: Mỗi 6 tháng</option>
- <option value="none" ${dcaRebalanceFreq === 'none' ? 'selected' : ''}>Không tái cân bằng (Thả nổi)</option>
- </select>
- </div>
- `;
- updateWeightSumBadge();
+ ${(() => {
+   const hasDefensive = dcaSelectedCodes.some(c => {
+     if ((Number(dcaWeights[c]) || 0) <= 0) return false;
+     const a = histData.assets[c];
+     if (!a) return false;
+     const st = (a.subType || '').toLowerCase();
+     const grp = (a.group || '').toLowerCase();
+     return st.includes('trái phiếu') || st.includes('cân bằng') || grp.includes('vàng') || c === 'XAU_VND';
+   });
+   if (hasDefensive) return '';
+   return `<div style="margin-top:8px; padding:7px 10px; border-radius:7px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; font-size:0.79rem; line-height:1.45;">
+     ⚠️ <strong>Lưu ý lớp đệm phòng thủ:</strong> Danh mục hiện phân bổ 100% nhóm cổ phiếu/tăng trưởng, chưa có <strong>Quỹ trái phiếu</strong> hoặc <strong>Vàng</strong> để giảm xóc khi thị trường giảm sâu.
+   </div>`;
+ })()}
+ \1
  }
 
  function renderStrategyExtra() {
@@ -432,7 +546,16 @@
  `;
  }).join('<span style="font-weight:700; color:var(--slate);">,</span>');
 
- bar.innerHTML = `<span style="font-size:0.84rem; font-weight:700; color:var(--navy);">Đã chọn ${dcaSelectedCodes.length}/3:</span> ${chipsHtml}`;
+ const sharedNotice = isViewingSharedLink
+   ? `<div style="width:100%; margin-top:6px; padding-top:6px; border-top:1px dashed #cbd5e1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.78rem; color:#1e40af;">
+       <span>🔗 Đang xem kịch bản chia sẻ (dữ liệu cá nhân của bạn vẫn được giữ nguyên).</span>
+       <span style="display:flex; gap:6px;">
+         <button type="button" class="quick-pill" style="margin-top:0;" onclick="saveSharedScenarioAsMine()">💾 Lưu làm của tôi</button>
+         <button type="button" class="quick-pill" style="margin-top:0;" onclick="restoreMySavedPortfolio()">↺ Về danh mục cũ</button>
+       </span>
+     </div>`
+   : '';
+ bar.innerHTML = `<span style="font-size:0.84rem; font-weight:700; color:var(--navy);">Đã chọn ${dcaSelectedCodes.length}/3:</span> ${chipsHtml}${sharedNotice}`;
  }
 
  function renderDcaAssetPool() {
@@ -487,6 +610,7 @@
  dcaSelectedCodes.push(code);
  }
  syncDefaultWeights();
+ saveUserPrefs(false);
  renderDcaSelectedChips();
  renderPortfolioWeightBox();
  renderDcaAssetPool();
@@ -1245,10 +1369,10 @@
  let totalInvested = 0;
  let dipTriggerCount = 0;
  let rebalanceCount = 0;
-
+ const rebalanceDates = [];
  let peakNavIndex = 0;
  let lastDipBuyTime = -Infinity;
- let lastRebalanceDate = parseIsoDate(firstExecDate);
+ let lastRebalanceDate = null;
  const rebalanceMonths = rebalanceFreq === '6m' ? 6 : (rebalanceFreq === '12m' ? 12 : 0);
 
  let maxDrawdown = 0;
@@ -1339,9 +1463,12 @@
  }
 
       // 3. Kiểm tra Tái cân bằng định kỳ (Rebalance)
-      if (rebalanceMonths > 0 && totalInvested > 0) {
-        const daysSinceRebal = (curDt.getTime() - lastRebalanceDate.getTime()) / 86400000;
-        if (daysSinceRebal >= rebalanceMonths * 30.4375 - 1) {
+ if (rebalanceMonths > 0 && totalInvested > 0) {
+ if (lastRebalanceDate === null) {
+ lastRebalanceDate = curDt;
+ } else {
+ const daysSinceRebal = (curDt.getTime() - lastRebalanceDate.getTime()) / 86400000;
+ if (daysSinceRebal >= rebalanceMonths * 30.4375 - 1) {
  let totalPortVal = 0;
  selectedAssets.forEach(a => { totalPortVal += unitsHeld[a.code] * prices[a.code]; });
  if (totalPortVal > 0) {
@@ -1350,6 +1477,8 @@
  });
  lastRebalanceDate = curDt;
  rebalanceCount++;
+ rebalanceDates.push(dStr);
+ }
  }
  }
  }
@@ -1435,6 +1564,7 @@
  isPortfolio: true,
  breakdown,
  rebalanceCount,
+ rebalanceDates,
  firstExecDate: transactions[0].execDate,
  effectiveEnd,
  hasInitial,
@@ -1653,7 +1783,8 @@
  const dipCapStr = r.dipMaxTriggers > 0 ? `/${r.dipMaxTriggers}` : '';
  const dipBadge = r.dipTriggerCount > 0 ? ` <span class="best-badge" style="background:#fef3c7; color:#92400e;">+${r.dipTriggerCount}${dipCapStr} bắt đáy</span>` : '';
  const initStr = r.hasInitial ? ' + 1 vốn đầu' : '';
- return `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><strong>${r.periodicCount} kỳ định kỳ</strong>${initStr}${dipBadge}</div></td>`;
+ const rebBadge = (r.isPortfolio && r.rebalanceCount > 0) ? ` <span class="best-badge" style="background:#dbeafe; color:#1e40af;">⚖️ ${r.rebalanceCount} lần tái cân bằng</span>` : '';
+ return `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><strong>${r.periodicCount} kỳ định kỳ</strong>${initStr}${dipBadge}${rebBadge}</div></td>`;
  }).join('')}
  </tr>
  <tr>
@@ -2435,43 +2566,58 @@
     if (!logWrap) return;
 
     const dateSet = new Set();
-    results.forEach(r => r.transactions.forEach(tx => dateSet.add(tx.execDate)));
-    const allExecDatesDesc = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+ results.forEach(r => {
+   r.transactions.forEach(tx => dateSet.add(tx.execDate));
+   (r.rebalanceDates || []).forEach(d => dateSet.add(d));
+ });
+ const allExecDatesDesc = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
 
-    const rowsHtml = allExecDatesDesc.map((dStr, idx) => {
-      const periodNum = allExecDatesDesc.length - idx;
-      let hasBonus = false;
-      const noteTags = [];
+ const rowsHtml = allExecDatesDesc.map((dStr, idx) => {
+   const periodNum = allExecDatesDesc.length - idx;
+   let hasBonus = false;
+   let hasRebalance = false;
+   const noteTags = [];
 
-      const assetCols = results.map(r => {
-        const dayTxs = r.transactions.filter(t => t.execDate === dStr);
-        if (dayTxs.length === 0) {
-          return `<td>—</td><td>—</td>`;
-        }
-        let dayAmt = 0;
-        let dayUnits = 0;
-        dayTxs.forEach(t => {
-          dayAmt += t.amount;
-          dayUnits += t.unitsBought;
-          if (t.note && t.note.includes('Bắt đáy')) hasBonus = true;
-          if (t.note) {
-            const prefix = results.length > 1 ? `[${r.asset.code}] ` : '';
-            const fullTag = prefix + t.note;
-            if (!noteTags.includes(fullTag)) noteTags.push(fullTag);
-          }
-        });
-        const lastTx = dayTxs[dayTxs.length - 1];
-        const priceText = r.isPortfolio
-          ? `Chỉ số ${Number(lastTx.price).toFixed(1)}`
-          : `${Number(lastTx.price).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} (${dayUnits.toFixed(2)} đv)`;
+   const assetCols = results.map(r => {
+     const dayTxs = r.transactions.filter(t => t.execDate === dStr);
+     const isRebDay = (r.rebalanceDates || []).includes(dStr);
+     if (isRebDay) {
+       hasRebalance = true;
+       const prefix = results.length > 1 ? `[${r.asset.code}] ` : '';
+       const rebTag = prefix + '⚖️ Tái cân bằng tỷ trọng';
+       if (!noteTags.includes(rebTag)) noteTags.push(rebTag);
+     }
+     if (dayTxs.length === 0) {
+       if (isRebDay) {
+         const valAtReb = r.valMap.get(dStr) || 0;
+         return `<td><span style="color:#1e40af; font-weight:600;">Tái cân bằng</span><span class="sub-note">Đưa về tỷ trọng chuẩn</span></td><td><strong>${fmt(valAtReb)}</strong></td>`;
+       }
+       return `<td>—</td><td>—</td>`;
+     }
+     let dayAmt = 0;
+     let dayUnits = 0;
+     dayTxs.forEach(t => {
+       dayAmt += t.amount;
+       dayUnits += t.unitsBought;
+       if (t.note && t.note.includes('Bắt đáy')) hasBonus = true;
+       if (t.note) {
+         const prefix = results.length > 1 ? `[${r.asset.code}] ` : '';
+         const fullTag = prefix + t.note;
+         if (!noteTags.includes(fullTag)) noteTags.push(fullTag);
+       }
+     });
+     const lastTx = dayTxs[dayTxs.length - 1];
+     const priceText = r.isPortfolio
+       ? `Chỉ số ${Number(lastTx.price).toFixed(1)}`
+       : `${Number(lastTx.price).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} (${dayUnits.toFixed(2)} đv)`;
 
-        return `
-          <td><strong>${fmt(dayAmt)}</strong><span class="sub-note">${priceText}</span></td>
-          <td><strong>${fmt(lastTx.marketValue)}</strong></td>
-        `;
-      }).join('');
+     return `
+       <td><strong>${fmt(dayAmt)}</strong><span class="sub-note">${priceText}</span></td>
+       <td><strong>${fmt(lastTx.marketValue)}</strong></td>
+     `;
+   }).join('');
 
-      const rowStyle = hasBonus ? 'background:#fffbeb;' : '';
+   const rowStyle = hasBonus ? 'background:#fffbeb;' : (hasRebalance ? 'background:#eff6ff;' : '');
       const noteHtml = noteTags.join(' • ');
 
       return `
@@ -2590,6 +2736,7 @@ function buildDcaShareUrl() {
  const rawAssets = (params.get('assets') || '').split(',').map(s => s.trim().toUpperCase()).filter(c => histData.assets[c]);
  if (rawAssets.length === 0) return false;
 
+ isViewingSharedLink = true;
  dcaSelectedCodes = rawAssets.slice(0, 3);
  const mode = params.get('mode') === 'portfolio' ? 'portfolio' : 'compare';
  dcaMode = mode;
@@ -2774,6 +2921,7 @@ function buildDcaShareUrl() {
     function updateCompassMoney(field, rawVal) {
       const num = Math.max(0, parseFloat(rawVal) || 0);
       compassPlanMoney[field] = num;
+      saveUserPrefs(true);
       const hintEl = document.getElementById(field === 'initial' ? 'compass-initial-hint' : 'compass-periodic-hint');
       if (hintEl && typeof fmtMoneyCompact === 'function') {
         hintEl.innerText = num > 0 ? `(= ${fmtMoneyCompact(num)})` : '(= 0 đ)';
@@ -2804,6 +2952,13 @@ function buildDcaShareUrl() {
  function resetCompassQuiz() {
  compassAnswers = { q1: null, q2: null, q3: null, q4: null };
  compassStepIndex = 0;
+ compassForceResultView = false;
+ saveUserPrefs(true);
+ renderCompassQuiz();
+ }
+
+ function toggleCompassQuestionsView() {
+ compassForceResultView = !compassForceResultView;
  renderCompassQuiz();
  }
 
@@ -2812,7 +2967,11 @@ function buildDcaShareUrl() {
  const currentIdx = COMPASS_QUESTIONS.findIndex(item => item.id === qId);
  if (currentIdx !== -1 && currentIdx < COMPASS_QUESTIONS.length - 1) {
  compassStepIndex = currentIdx + 1;
+ } else {
+ const allDoneNow = COMPASS_QUESTIONS.every(item => compassAnswers[item.id] !== null);
+ if (allDoneNow) compassForceResultView = true;
  }
+ saveUserPrefs(true);
  renderCompassQuiz();
  const allAnswered = COMPASS_QUESTIONS.every(item => compassAnswers[item.id] !== null);
  if (allAnswered && window.innerWidth <= 768) {
@@ -2880,6 +3039,10 @@ function buildDcaShareUrl() {
  }
 
  function renderCompassQuiz() {
+ if (!window._compassPrefsLoaded) {
+   window._compassPrefsLoaded = true;
+   loadUserPrefs();
+ }
  const progressWrap = document.getElementById('compass-progress-wrap');
  const grid = document.getElementById('compass-questions-grid');
  const resBox = document.getElementById('compass-result-box');
@@ -2888,7 +3051,21 @@ function buildDcaShareUrl() {
  const answeredCount = COMPASS_QUESTIONS.filter(q => compassAnswers[q.id] !== null).length;
  const pct = Math.round((answeredCount / COMPASS_QUESTIONS.length) * 100);
 
+ const isAllAnswered = answeredCount === COMPASS_QUESTIONS.length;
  if (progressWrap) {
+ if (isAllAnswered && compassForceResultView) {
+ progressWrap.innerHTML = `
+ <div class="compass-progress-wrap" style="background:#ecfdf5; border-color:#6ee7b7;">
+ <div class="compass-progress-top" style="margin-bottom:0;">
+ <span class="compass-progress-count" style="color:#065f46;">✅ Đã hoàn thành 4/4 câu hỏi La bàn phân bổ</span>
+ <div class="compass-step-pills">
+ <button type="button" class="compass-step-pill" onclick="toggleCompassQuestionsView()">✏️ Xem / sửa 4 câu trả lời</button>
+ <button type="button" class="compass-step-pill active" style="background:#059669; border-color:#059669;" onclick="resetCompassQuiz()">🔄 Làm lại trắc nghiệm</button>
+ </div>
+ </div>
+ </div>
+ `;
+ } else {
  const pillsHtml = COMPASS_QUESTIONS.map((q, idx) => {
  const isDone = compassAnswers[q.id] !== null;
  const isActive = idx === compassStepIndex;
@@ -2902,6 +3079,7 @@ function buildDcaShareUrl() {
  <span class="compass-progress-count">Tiến trình trắc nghiệm: Câu ${answeredCount}/4 (${pct}%)</span>
  <div class="compass-step-pills">
  ${pillsHtml}
+ ${isAllAnswered ? `<button type="button" class="compass-step-pill done" onclick="toggleCompassQuestionsView()">Thu gọn câu hỏi ↑</button>` : ''}
  ${answeredCount > 0 ? `<button type="button" class="compass-step-pill" onclick="resetCompassQuiz()" title="Chọn lại từ câu 1">🔄 Làm lại</button>` : ''}
  </div>
  </div>
@@ -2911,7 +3089,13 @@ function buildDcaShareUrl() {
  </div>
  `;
  }
+ }
 
+ if (isAllAnswered && compassForceResultView) {
+ grid.style.display = 'none';
+ grid.innerHTML = '';
+ } else {
+ grid.style.display = 'grid';
  const q = COMPASS_QUESTIONS[compassStepIndex];
  const prevBtn = compassStepIndex > 0
  ? `<button type="button" class="quick-pill" onclick="goCompassStep(${compassStepIndex - 1})">← Quay lại Câu ${compassStepIndex}</button>`
@@ -2936,6 +3120,7 @@ function buildDcaShareUrl() {
  </div>
  </div>
  `;
+ }
 
  if (answeredCount < COMPASS_QUESTIONS.length) {
  const statusTag = answeredCount === 0 ? 'Chưa trả lời (0/4 câu)' : `Đang thực hiện: Câu ${answeredCount}/4`;

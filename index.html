@@ -8,6 +8,8 @@
  <link rel="canonical" href="https://fsip365.com/" />
  <link rel="icon" type="image/png" href="/favicon.png" />
  <link rel="apple-touch-icon" href="/favicon.png" />
+ <link rel="manifest" href="/manifest.json" />
+ <meta name="theme-color" content="#0f172a" />
 
  <!-- Open Graph / Zalo & Facebook Link Preview -->
  <meta property="og:type" content="website" />
@@ -32,6 +34,23 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
  <link rel="stylesheet" href="css/style.css" />
+ <script type="application/ld+json">
+ {
+   "@context": "https://schema.org",
+   "@type": "WebApplication",
+   "name": "FSIP365 — Dữ liệu Quỹ mở & Công cụ Tích sản Minh bạch",
+   "url": "https://fsip365.com/",
+   "applicationCategory": "FinanceApplication",
+   "operatingSystem": "All",
+   "inLanguage": "vi",
+   "description": "Nền tảng tra cứu dữ liệu NAV quỹ mở, mô phỏng tích sản định kỳ SIP/DCA bằng dữ liệu lịch sử thực tế, la bàn phân bổ danh mục và theo dõi giá vàng, VN-Index tại Việt Nam.",
+   "creator": {
+     "@type": "Organization",
+     "name": "Open Mindset",
+     "email": "info@fsip365.com"
+   }
+ }
+ </script>
 </head>
 <body>
 
@@ -97,7 +116,10 @@
  <div class="dca-box">
  <div class="dca-box-title">
  <span>Bước 1: Chọn Quỹ/Kênh và Phương thức giải ngân</span>
+ <div style="display:flex; align-items:center; gap:8px;">
  <span style="font-size:0.8rem; color:var(--muted);" id="dca-picked-count">Đã chọn 2/3</span>
+ <button type="button" class="quick-pill" style="margin-top:0; padding:2px 8px; font-size:0.74rem;" onclick="resetDcaSavedPrefs()" title="Khôi phục danh mục mặc định">↺ Mặc định</button>
+ </div>
  </div>
 
  <!-- Chuyển đổi So sánh độc lập vs Phối trộn Danh mục -->
@@ -373,6 +395,7 @@
               </div>
               <div class="tool-bridge-wrap">
                 <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeSipToBacktest()">🧪 Kiểm chứng mức tiền này trên dữ liệu lịch sử ↑</button>
+                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText(\'sip\')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
               </div>
             </div>
           </div>
@@ -461,6 +484,7 @@
               </div>
               <div class="tool-bridge-wrap">
                 <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeGoalToBacktest()">🧪 Kiểm chứng mức góp này trên dữ liệu lịch sử ↑</button>
+                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText(\'goal\')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
               </div>
             </div>
           </div>
@@ -544,6 +568,7 @@
               </div>
               <div class="tool-bridge-wrap">
                 <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeCompareToBacktest()">🧪 Đối chiếu thực tế trên dữ liệu lịch sử ↑</button>
+                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText(\'compare\')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
               </div>
             </div>
           </div>
@@ -629,6 +654,7 @@
               </div>
               <div class="tool-bridge-wrap">
                 <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeDipToSmartDca()">🧪 Thử nghiệm Smart DCA Bắt đáy trên dữ liệu lịch sử ↑</button>
+                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText(\'dip\')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
               </div>
             </div>
           </div>
@@ -903,7 +929,7 @@
 
 <footer>
  <div class="container">
- <p><strong>FSIP365.com</strong> là công cụ Backtest và Theo dõi thị trường thuộc Dự án Giáo dục Tài chính Cá nhân <strong>Open Mindset</strong> với triết lý <strong>Hiểu Chính Nó - Tự do tại mình</strong> | Founder: Nguyễn Khang • Zalo/Hotline: 0921.990.001.</p>
+ <p><strong>FSIP365.com</strong> là công cụ Backtest và Theo dõi thị trường | Email: info@fsip365.com • Zalo: 0921.990.001.</p>
  <p style="margin-top:6px;">Tuyên bố miễn trừ trách nhiệm: Mọi số liệu và công cụ giả lập trên website chỉ mang tính chất tham khảo giáo dục, không phải khuyến nghị đầu tư hay cam kết lợi nhuận.</p>
  <div class="footer-counter-row">
  <span class="footer-counter-pill" id="site-view-counter" title="Tổng số lượt mở trang trên FSIP365.com">
@@ -914,9 +940,14 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="history-data.js"></script>
-<script src="funds-data.js"></script>
-<script src="market-data.js"></script>
+<script>
+(function() {
+  var v = Date.now();
+  ['history-data.js', 'funds-data.js', 'market-data.js'].forEach(function(src) {
+    document.write('<script src="' + src + '?v=' + v + '"><\/script>');
+  });
+})();
+</script>
 <script src="js/utils.js"></script>
 <script src="js/dca-simulator.js"></script>
 <script src="js/tools-sip.js"></script>

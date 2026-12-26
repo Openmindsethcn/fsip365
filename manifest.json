@@ -1,0 +1,24 @@
+{
+  "name": "FSIP365 — Dữ liệu Quỹ mở & Công cụ Tích sản Minh bạch",
+  "short_name": "FSIP365",
+  "description": "Tra cứu dữ liệu NAV quỹ mở, mô phỏng tích sản định kỳ SIP/DCA bằng dữ liệu lịch sử thực tế, la bàn phân bổ và theo dõi giá vàng, VN-Index.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

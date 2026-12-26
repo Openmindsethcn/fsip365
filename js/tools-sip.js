@@ -994,3 +994,24 @@ function exportToolChartPng(toolKind) {
     }
   }, 'image/png');
 }
+
+
+/* ================= COPY TÓM TẮT KẾT QUẢ RA TEXT (ZALO / FACEBOOK) ================= */
+function copyToolSummaryText(toolKind) {
+  const snap = toolSnapshots[toolKind];
+  if (!snap) {
+    if (typeof showFsipToast === 'function') showFsipToast('Chưa có dữ liệu kết quả để sao chép.');
+    return;
+  }
+  const lines = [
+    `📊 ${snap.title} — FSIP365.com`,
+    `⚙️ ${snap.subTitle}`
+  ];
+  (snap.kpis || []).forEach(k => {
+    lines.push(`• ${k.text}`);
+  });
+  lines.push(`👉 Tự tính toán miễn phí tại: https://fsip365.com/#cong-cu`);
+  if (typeof copyTextToClipboard === 'function') {
+    copyTextToClipboard(lines.join('\n'), '📋 Đã copy tóm tắt kết quả! Bạn có thể dán ngay vào Zalo hoặc Facebook.');
+  }
+}

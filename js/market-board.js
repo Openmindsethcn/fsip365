@@ -106,13 +106,14 @@
  const buy = item.buyLuong * factor;
  const sell = item.sellLuong * factor;
  const spread = (item.sellLuong - item.buyLuong) * factor;
+ const breakEvenPct = item.buyLuong > 0 ? ((item.sellLuong - item.buyLuong) / item.buyLuong) * 100 : 0;
  return `
  <tr>
  <td><strong>${item.brand}</strong></td>
  <td><span class="brand-badge ${item.badgeClass}">${item.tag}</span></td>
  <td data-label="Mua vào"><span class="price-strong">${fmtVi(buy, 2)}</span> <span style="font-size:0.82rem; color:#64748b;">${unitLabel}</span></td>
  <td data-label="Bán ra"><span class="price-strong" style="color:#d97706;">${fmtVi(sell, 2)}</span> <span style="font-size:0.82rem; color:#64748b;">${unitLabel}</span></td>
- <td data-label="Chênh lệch"><span class="spread-tag">${fmtVi(spread, 2)} ${unitLabel}</span></td>
+ <td data-label="Chênh lệch"><span class="spread-tag">${fmtVi(spread, 2)} ${unitLabel}</span><span class="sub-note">Hòa vốn: +${fmtVi(breakEvenPct, 2)}%</span></td>
  </tr>
  `;
  }).join('');

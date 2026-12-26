@@ -210,6 +210,31 @@
  <td class="metric-label">Từ khi thành lập</td>
  ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${fmtPct(f.inception, f.code === bestInc)}</div></td>`).join('')}
  </tr>
+ ${(() => {
+   const getHoldingsSummary = (f) => {
+     const raw = f.topHoldings || f.holdings || f.assetAllocation || f.allocation;
+     if (!raw) return null;
+     if (typeof raw === 'string') return raw;
+     if (Array.isArray(raw)) {
+       return raw.slice(0, 5).map(item => {
+         if (typeof item === 'string') return item;
+         const c = item.code || item.symbol || item.name || '';
+         const p = item.pct !== undefined ? item.pct : (item.weight !== undefined ? item.weight : item.ratio);
+         return p !== undefined ? `${c} (${p}%)` : c;
+       }).filter(Boolean).join(', ');
+     }
+     if (typeof raw === 'object') {
+       return Object.entries(raw).map(([k, v]) => `${k}: ${v}%`).join(' • ');
+     }
+     return null;
+   };
+   const hasAnyHoldings = selectedFunds.some(f => Boolean(getHoldingsSummary(f)));
+   if (!hasAnyHoldings) return '';
+   return `<tr>
+     <td class="metric-label">Danh mục / Tỷ trọng nổi bật</td>
+     ${selectedFunds.map(f => `<td style="font-size:0.83rem; color:#334155;"><span class="m-col-head">${f.code}</span><div class="m-col-val">${getHoldingsSummary(f) || '—'}</div></td>`).join('')}
+   </tr>`;
+ })()}
  </tbody>
  </table>
  </div>
@@ -229,7 +254,11 @@
  return matchType && matchKey;
  });
 
- list.sort((a, b) => (Number(b[sortBy]) || -9999) - (Number(a[sortBy]) || -9999));
+ const getSortVal = (item) => {
+   const raw = item[sortBy];
+   return (raw !== null && raw !== undefined && raw !== '' && !isNaN(Number(raw))) ? Number(raw) : -9999;
+ };
+ list.sort((a, b) => getSortVal(b) - getSortVal(a));
 
  const isMobile = window.innerWidth <= 768;
  const moreWrap = document.getElementById('mobile-more-wrap');

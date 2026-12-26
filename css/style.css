@@ -1224,37 +1224,7 @@
  gap: 8px;
  }
 
- /* Knowledge & Media Section */
- .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
- .topic-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
- .topic-card p { font-size: 0.9rem; color: var(--muted); }
- .media-banner {
- margin-top: 16px;
- background: var(--surface);
- border: 1.5px solid #fcd34d;
- border-radius: 14px;
- padding: 26px 28px;
- display: flex;
- justify-content: space-between;
- align-items: center;
- gap: 24px;
- flex-wrap: wrap;
- box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
- }
- .media-info { flex: 1 1 460px; }
- .media-badge {
- display: inline-block;
- background: var(--gold-light);
- color: #92400e;
- font-size: 0.78rem;
- font-weight: 700;
- padding: 4px 10px;
- border-radius: 6px;
- margin-bottom: 8px;
- }
- .media-info h3 { font-size: 1.2rem; margin-bottom: 6px; color: var(--navy); }
- .media-info p { font-size: 0.93rem; color: var(--slate); }
- .media-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+ 
 
  /* Two Pathways Section (#dong-hanh) */
  .course-box {
@@ -1333,31 +1303,7 @@
  line-height: 1.55;
  }
  .path-fee-box strong { color: #fde68a; }
- .schedule-banner {
- background: rgba(255, 255, 255, 0.08);
- border: 1px solid rgba(255, 255, 255, 0.18);
- border-radius: 12px;
- padding: 20px 24px;
- margin-bottom: 24px;
- display: flex;
- justify-content: space-between;
- align-items: center;
- flex-wrap: wrap;
- gap: 16px;
- }
- .schedule-text { font-size: 0.94rem; color: #e2e8f0; flex: 1 1 400px; }
- .schedule-text strong { color: #fde68a; }
- .schedule-actions {
- display: flex;
- gap: 10px;
- flex-wrap: wrap;
- align-items: center;
- }
- .schedule-actions .btn {
- padding: 11px 18px;
- font-size: 0.92rem;
- line-height: 1.4;
- }
+ 
  .commitments-title {
  font-size: 0.95rem;
  font-weight: 700;
@@ -1389,7 +1335,7 @@
  .dca-layout { grid-template-columns: minmax(0, 1fr); }
  }
  @media (max-width: 768px) {
- .calc-grid, .grid-3, .commitments, .paths-grid { grid-template-columns: 1fr; }
+ .calc-grid, .commitments, .paths-grid { grid-template-columns: 1fr; }
  .nav-links { display: none; }
  .mobile-nav-wrap { display: block; }
  .nav {
@@ -1415,8 +1361,7 @@
  .course-box { padding: 24px 18px; }
  .course-header h2 { font-size: 1.45rem; }
  .path-card { padding: 22px 18px; }
- .schedule-actions, .schedule-actions .btn { width: 100%; }
- .media-actions, .media-actions .btn { width: 100%; }
+ 
  .card { padding: 18px; min-width: 0; }
  .dca-box { padding: 14px; min-width: 0; max-width: 100%; }
  .dca-presets .quick-pill {
@@ -1790,61 +1735,6 @@
  line-height: 1.5;
 }
 
-/* Dòng trạng thái Giai đoạn áp dụng & Kỷ luật nổi bật */
-.dca-applied-banner {
- display: flex;
- justify-content: space-between;
- align-items: center;
- flex-wrap: wrap;
- gap: 10px;
- background: linear-gradient(135deg, #eff6ff 0%, #fefce8 100%);
- border: 1.5px solid #93c5fd;
- border-left: 5px solid #2563eb;
- border-radius: 10px;
- padding: 13px 16px;
- margin-bottom: 14px;
- font-size: 1.04rem;
- font-weight: 600;
- color: #0f172a;
- box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06);
-}
-.dca-applied-banner strong {
- color: #1e3a8a;
- font-weight: 700;
-}
-
-/* Bảng All-in & Thẻ mốc lãi/lỗ */
-.dca-allin-section {
- background: #faf5ff;
- border: 1.5px solid #d8b4fe;
- border-radius: 12px;
- padding: 16px;
-}
-.dca-allin-header {
- display: flex;
- justify-content: space-between;
- align-items: center;
- flex-wrap: wrap;
- gap: 8px;
- margin-bottom: 12px;
-}
-.dca-allin-title {
- font-size: 1rem;
- font-weight: 700;
- color: #581c87;
- display: flex;
- align-items: center;
- gap: 6px;
-}
-.dca-allin-badge {
- font-size: 0.78rem;
- font-weight: 600;
- background: #f3e8ff;
- color: #6b21a8;
- border: 1px solid #d8b4fe;
- padding: 3px 10px;
- border-radius: 999px;
-}
 .milestone-pills {
  display: flex;
  flex-wrap: wrap;
@@ -1961,7 +1851,6 @@
   }
 }
 
-
 /* ================= BỔ SUNG LA BÀN TRONG LÃI KÉP & NÂNG CẤP 4 CÔNG CỤ ================= */
 .tool-tabs.tool-tabs-5 {
   grid-template-columns: repeat(5, 1fr);
@@ -2069,7 +1958,6 @@
     width: 100%;
   }
 }
-
 
 /* ================= ĐỒNG BỘ TIÊU ĐỀ 2 CHIẾN LƯỢC (DCA VS ALL-IN) ================= */
 .dca-strategy-block {
@@ -2207,7 +2095,6 @@
  font-size: 0.94rem;
  }
 }
-
 
 /* ================= BỘ ĐẾM LƯỢT TRUY CẬP FOOTER ================= */
 .footer-counter-row {
