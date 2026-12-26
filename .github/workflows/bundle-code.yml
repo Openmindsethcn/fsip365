@@ -29,28 +29,29 @@ jobs:
           import os
 
           IGNORE_DIRS = {".git", ".github", "node_modules", "__pycache__"}
-          SAMPLE_FILES = {"funds.json", "funds-data.js"}
           CODE_EXTS = (".html", ".css", ".js", ".py")
           SEP = "=" * 60
 
           code_files = []
-          sample_files = []
+          data_files = []
 
           for root, dirs, files in os.walk("."):
               dirs[:] = sorted([d for d in dirs if d not in IGNORE_DIRS])
               for f in sorted(files):
+                  if f == "ALL_CODE.txt":
+                      continue
                   rel_path = os.path.relpath(os.path.join(root, f), ".")
-                  if f in SAMPLE_FILES:
-                      sample_files.append(rel_path)
-                  elif f.endswith(CODE_EXTS) and f != "ALL_CODE.txt":
+                  if f.endswith(".json") or f.endswith("-data.js"):
+                      data_files.append(rel_path)
+                  elif f.endswith(CODE_EXTS):
                       code_files.append(rel_path)
 
           with open("ALL_CODE.txt", "w", encoding="utf-8") as out:
-              out.write("DANH SACH FILE TRONG DU AN FSIP365:\n")
+              out.write("MUC LUC DU AN FSIP365:\n")
               for p in code_files:
-                  out.write(f"- [FULL CODE] {p}\n")
-              for p in sample_files:
-                  out.write(f"- [MAU DU LIEU 20 DONG DAU] {p}\n")
+                  out.write(f"- [CODE] {p}\n")
+              for p in data_files:
+                  out.write(f"- [MAU DU LIEU 15 DONG] {p}\n")
               out.write("\n")
 
               for p in code_files:
@@ -58,18 +59,20 @@ jobs:
                   with open(p, "r", encoding="utf-8", errors="ignore") as f:
                       out.write(f.read() + "\n")
 
-              for p in sample_files:
-                  out.write(f"\n{SEP}\nFILE DU LIEU MAU (20 DONG DAU): {p}\n{SEP}\n")
+              for p in data_files:
+                  out.write(f"\n{SEP}\nFILE DU LIEU MAU (15 DONG DAU): {p}\n{SEP}\n")
                   with open(p, "r", encoding="utf-8", errors="ignore") as f:
-                      lines = []
-                      for _ in range(20):
+                      for _ in range(15):
                           line = f.readline()
                           if not line:
                               break
-                          if len(line) > 500:
-                              line = line[:500] + "... [DA CAT BOT DONG QUA DAI]\n"
-                          lines.append(line)
-                      out.write("".join(lines) + "\n... [DA CAT BOT DU LIEU THO] ...\n")
+                          if len(line) > 300:
+                              line = line[:300] + "... [DA CAT BOT DONG DAI]\n"
+                          out.write(line)
+                      out.write("\n... [DA CAT BOT DU LIEU LICH SU] ...\n")
+
+          size_kb = os.path.getsize("ALL_CODE.txt") / 1024
+          print(f"Kich thuoc ALL_CODE.txt sau khi toi uu: {size_kb:.1f} KB")
           EOF
 
       - name: Commit and push ALL_CODE.txt
