@@ -354,6 +354,7 @@
  <strong style="color:#92400e;">⚖️ Phân bổ tỷ trọng danh mục:</strong>
  <span id="dca-weight-sum-badge"></span>
  </div>
+ ${rows}
  ${(() => {
    const hasDefensive = dcaSelectedCodes.some(c => {
      if ((Number(dcaWeights[c]) || 0) <= 0) return false;
@@ -368,7 +369,16 @@
      ⚠️ <strong>Lưu ý lớp đệm phòng thủ:</strong> Danh mục hiện phân bổ 100% nhóm cổ phiếu/tăng trưởng, chưa có <strong>Quỹ trái phiếu</strong> hoặc <strong>Vàng</strong> để giảm xóc khi thị trường giảm sâu.
    </div>`;
  })()}
- \1
+ <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; padding-top:8px; border-top:1px dashed #fcd34d;">
+ <div class="quick-pills" style="margin-top:0;">${presetBtns}</div>
+ <select id="dca-rebalance-select" onchange="dcaRebalanceFreq = this.value; saveUserPrefs(false); runDcaSimulation();" style="padding:5px 8px; border-radius:6px; border:1px solid #cbd5e1; font-family:inherit; font-size:0.8rem; font-weight:600; background:#fff;">
+ <option value="12m" ${dcaRebalanceFreq === '12m' ? 'selected' : ''}>Tái cân bằng: Mỗi 12 tháng</option>
+ <option value="6m" ${dcaRebalanceFreq === '6m' ? 'selected' : ''}>Tái cân bằng: Mỗi 6 tháng</option>
+ <option value="none" ${dcaRebalanceFreq === 'none' ? 'selected' : ''}>Không tái cân bằng (Thả nổi)</option>
+ </select>
+ </div>
+ `;
+ updateWeightSumBadge();
  }
 
  function renderStrategyExtra() {
@@ -1370,6 +1380,7 @@
  let dipTriggerCount = 0;
  let rebalanceCount = 0;
  const rebalanceDates = [];
+
  let peakNavIndex = 0;
  let lastDipBuyTime = -Infinity;
  let lastRebalanceDate = null;
@@ -1463,25 +1474,25 @@
  }
 
       // 3. Kiểm tra Tái cân bằng định kỳ (Rebalance)
- if (rebalanceMonths > 0 && totalInvested > 0) {
- if (lastRebalanceDate === null) {
- lastRebalanceDate = curDt;
- } else {
- const daysSinceRebal = (curDt.getTime() - lastRebalanceDate.getTime()) / 86400000;
- if (daysSinceRebal >= rebalanceMonths * 30.4375 - 1) {
- let totalPortVal = 0;
- selectedAssets.forEach(a => { totalPortVal += unitsHeld[a.code] * prices[a.code]; });
- if (totalPortVal > 0) {
- selectedAssets.forEach(a => {
- unitsHeld[a.code] = (totalPortVal * normWeights[a.code]) / prices[a.code];
- });
- lastRebalanceDate = curDt;
- rebalanceCount++;
- rebalanceDates.push(dStr);
- }
- }
- }
- }
+      if (rebalanceMonths > 0 && totalInvested > 0) {
+        if (lastRebalanceDate === null) {
+          lastRebalanceDate = curDt;
+        } else {
+          const daysSinceRebal = (curDt.getTime() - lastRebalanceDate.getTime()) / 86400000;
+          if (daysSinceRebal >= rebalanceMonths * 30.4375 - 1) {
+            let totalPortVal = 0;
+            selectedAssets.forEach(a => { totalPortVal += unitsHeld[a.code] * prices[a.code]; });
+            if (totalPortVal > 0) {
+              selectedAssets.forEach(a => {
+                unitsHeld[a.code] = (totalPortVal * normWeights[a.code]) / prices[a.code];
+              });
+              lastRebalanceDate = curDt;
+              rebalanceCount++;
+              rebalanceDates.push(dStr);
+            }
+          }
+        }
+      }
 
  if (totalInvested <= 0) continue;
 
@@ -2566,58 +2577,43 @@
     if (!logWrap) return;
 
     const dateSet = new Set();
- results.forEach(r => {
-   r.transactions.forEach(tx => dateSet.add(tx.execDate));
-   (r.rebalanceDates || []).forEach(d => dateSet.add(d));
- });
- const allExecDatesDesc = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+    results.forEach(r => r.transactions.forEach(tx => dateSet.add(tx.execDate)));
+    const allExecDatesDesc = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
 
- const rowsHtml = allExecDatesDesc.map((dStr, idx) => {
-   const periodNum = allExecDatesDesc.length - idx;
-   let hasBonus = false;
-   let hasRebalance = false;
-   const noteTags = [];
+    const rowsHtml = allExecDatesDesc.map((dStr, idx) => {
+      const periodNum = allExecDatesDesc.length - idx;
+      let hasBonus = false;
+      const noteTags = [];
 
-   const assetCols = results.map(r => {
-     const dayTxs = r.transactions.filter(t => t.execDate === dStr);
-     const isRebDay = (r.rebalanceDates || []).includes(dStr);
-     if (isRebDay) {
-       hasRebalance = true;
-       const prefix = results.length > 1 ? `[${r.asset.code}] ` : '';
-       const rebTag = prefix + '⚖️ Tái cân bằng tỷ trọng';
-       if (!noteTags.includes(rebTag)) noteTags.push(rebTag);
-     }
-     if (dayTxs.length === 0) {
-       if (isRebDay) {
-         const valAtReb = r.valMap.get(dStr) || 0;
-         return `<td><span style="color:#1e40af; font-weight:600;">Tái cân bằng</span><span class="sub-note">Đưa về tỷ trọng chuẩn</span></td><td><strong>${fmt(valAtReb)}</strong></td>`;
-       }
-       return `<td>—</td><td>—</td>`;
-     }
-     let dayAmt = 0;
-     let dayUnits = 0;
-     dayTxs.forEach(t => {
-       dayAmt += t.amount;
-       dayUnits += t.unitsBought;
-       if (t.note && t.note.includes('Bắt đáy')) hasBonus = true;
-       if (t.note) {
-         const prefix = results.length > 1 ? `[${r.asset.code}] ` : '';
-         const fullTag = prefix + t.note;
-         if (!noteTags.includes(fullTag)) noteTags.push(fullTag);
-       }
-     });
-     const lastTx = dayTxs[dayTxs.length - 1];
-     const priceText = r.isPortfolio
-       ? `Chỉ số ${Number(lastTx.price).toFixed(1)}`
-       : `${Number(lastTx.price).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} (${dayUnits.toFixed(2)} đv)`;
+      const assetCols = results.map(r => {
+        const dayTxs = r.transactions.filter(t => t.execDate === dStr);
+        if (dayTxs.length === 0) {
+          return `<td>—</td><td>—</td>`;
+        }
+        let dayAmt = 0;
+        let dayUnits = 0;
+        dayTxs.forEach(t => {
+          dayAmt += t.amount;
+          dayUnits += t.unitsBought;
+          if (t.note && t.note.includes('Bắt đáy')) hasBonus = true;
+          if (t.note) {
+            const prefix = results.length > 1 ? `[${r.asset.code}] ` : '';
+            const fullTag = prefix + t.note;
+            if (!noteTags.includes(fullTag)) noteTags.push(fullTag);
+          }
+        });
+        const lastTx = dayTxs[dayTxs.length - 1];
+        const priceText = r.isPortfolio
+          ? `Chỉ số ${Number(lastTx.price).toFixed(1)}`
+          : `${Number(lastTx.price).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} (${dayUnits.toFixed(2)} đv)`;
 
-     return `
-       <td><strong>${fmt(dayAmt)}</strong><span class="sub-note">${priceText}</span></td>
-       <td><strong>${fmt(lastTx.marketValue)}</strong></td>
-     `;
-   }).join('');
+        return `
+          <td><strong>${fmt(dayAmt)}</strong><span class="sub-note">${priceText}</span></td>
+          <td><strong>${fmt(lastTx.marketValue)}</strong></td>
+        `;
+      }).join('');
 
-   const rowStyle = hasBonus ? 'background:#fffbeb;' : (hasRebalance ? 'background:#eff6ff;' : '');
+      const rowStyle = hasBonus ? 'background:#fffbeb;' : '';
       const noteHtml = noteTags.join(' • ');
 
       return `
@@ -3050,8 +3046,8 @@ function buildDcaShareUrl() {
 
  const answeredCount = COMPASS_QUESTIONS.filter(q => compassAnswers[q.id] !== null).length;
  const pct = Math.round((answeredCount / COMPASS_QUESTIONS.length) * 100);
-
  const isAllAnswered = answeredCount === COMPASS_QUESTIONS.length;
+
  if (progressWrap) {
  if (isAllAnswered && compassForceResultView) {
  progressWrap.innerHTML = `
