@@ -245,6 +245,9 @@
  <!-- HỘP CHẨN ĐOÁN & BÀI HỌC TỰ ĐỘNG (OPEN MINDSET) -->
  <div id="dca-insight-wrap"></div>
 
+ <!-- HỘP SOI ĐỘ TRÙNG LẶP DANH MỤC (PORTFOLIO OVERLAP) -->
+ <div id="dca-overlap-wrap"></div>
+
  <!-- BIỂU ĐỒ KÉP 2 TẦNG: TĂNG TRƯỞNG TÀI SẢN + ĐỘ SÂU SỤT GIẢM TÂM LÝ -->
  <div class="chart-section" style="margin-top:0; padding-top:16px;">
  <div class="chart-header">
@@ -395,7 +398,7 @@
               </div>
               <div class="tool-bridge-wrap">
                 <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeSipToBacktest()">🧪 Kiểm chứng mức tiền này trên dữ liệu lịch sử ↑</button>
-                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText(\'sip\')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
+                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText('sip')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
               </div>
             </div>
           </div>
@@ -484,7 +487,7 @@
               </div>
               <div class="tool-bridge-wrap">
                 <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeGoalToBacktest()">🧪 Kiểm chứng mức góp này trên dữ liệu lịch sử ↑</button>
-                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText(\'goal\')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
+                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText('goal')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
               </div>
             </div>
           </div>
@@ -568,7 +571,7 @@
               </div>
               <div class="tool-bridge-wrap">
                 <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeCompareToBacktest()">🧪 Đối chiếu thực tế trên dữ liệu lịch sử ↑</button>
-                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText(\'compare\')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
+                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText('compare')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
               </div>
             </div>
           </div>
@@ -654,7 +657,7 @@
               </div>
               <div class="tool-bridge-wrap">
                 <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeDipToSmartDca()">🧪 Thử nghiệm Smart DCA Bắt đáy trên dữ liệu lịch sử ↑</button>
-                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText(\'dip\')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
+                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText('dip')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
               </div>
             </div>
           </div>
@@ -698,10 +701,23 @@
  </div>
  <div class="search-sort">
  <input type="text" id="search-input" placeholder="Tìm mã quỹ, công ty..." oninput="renderFunds()">
+ <select id="company-filter" onchange="renderFunds()" aria-label="Lọc theo công ty quản lý quỹ">
+ <option value="ALL">Tất cả công ty QLQ</option>
+ </select>
+ <select id="risk-filter" onchange="renderFunds()" aria-label="Lọc theo mức độ rủi ro">
+ <option value="ALL">Mọi mức rủi ro</option>
+ </select>
  <select id="sort-select" onchange="renderFunds()">
  <option value="y1">Sắp xếp: Lợi nhuận 1 năm</option>
  <option value="y3">Sắp xếp: Lợi nhuận 3 năm</option>
+ <option value="y5">Sắp xếp: Lợi nhuận 5 năm</option>
+ <option value="ytd">Sắp xếp: Từ đầu năm (YTD)</option>
  <option value="m6">Sắp xếp: Lợi nhuận 6 tháng</option>
+ <option value="m3">Sắp xếp: Lợi nhuận 3 tháng</option>
+ <option value="m1">Sắp xếp: Lợi nhuận 1 tháng</option>
+ <option value="inception">Sắp xếp: Từ khi thành lập</option>
+ <option value="aum">Sắp xếp: Quy mô AUM lớn nhất</option>
+ <option value="managementFee">Sắp xếp: Phí quản lý thấp nhất</option>
  <option value="nav">Sắp xếp: Giá NAV cao nhất</option>
  </select>
  </div>
@@ -711,13 +727,15 @@
  <thead>
  <tr>
  <th class="chk-cell">So sánh</th>
- <th>Mã quỹ</th>
- <th>Công ty QLQ</th>
- <th>Loại quỹ</th>
+ <th>Mã quỹ & Xu hướng 1N</th>
+ <th>Công ty QLQ & AUM</th>
+ <th>Loại & Rủi ro</th>
  <th>Giá NAV</th>
- <th>6 tháng</th>
- <th>1 năm</th>
- <th>3 năm</th>
+ <th>Phí QL</th>
+ <th id="th-col-1">6 tháng</th>
+ <th id="th-col-2">1 năm</th>
+ <th id="th-col-3">3 năm</th>
+ <th id="th-col-4">Từ thành lập</th>
  </tr>
  </thead>
  <tbody id="fund-tbody"></tbody>
@@ -926,6 +944,20 @@
   </div>
 
   <div id="fsip-toast" class="fsip-toast" role="status" aria-live="polite"></div>
+
+  <!-- MODAL HỒ SƠ CHI TIẾT QUỸ MỞ -->
+  <div id="fund-detail-modal" class="fund-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fund-modal-title" onclick="if(event.target===this) closeFundDetailModal()">
+    <div class="fund-modal-card">
+      <div class="fund-modal-header">
+        <div>
+          <span class="fund-modal-badge" id="fund-modal-badge">QUỸ MỞ</span>
+          <h3 id="fund-modal-title">Hồ sơ chi tiết quỹ</h3>
+        </div>
+        <button type="button" class="fund-modal-close" onclick="closeFundDetailModal()" aria-label="Đóng cửa sổ">×</button>
+      </div>
+      <div class="fund-modal-body" id="fund-modal-body"></div>
+    </div>
+  </div>
 
 <footer>
  <div class="container">

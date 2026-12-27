@@ -2123,3 +2123,412 @@
  font-weight: 700;
  font-variant-numeric: tabular-nums;
 }
+
+
+/* ================= NÂNG CẤP BẢNG QUỸ, BIỂU PHÍ, TRÙNG LẶP & MODAL CHI TIẾT ================= */
+.fund-code-link {
+ background: none;
+ border: none;
+ padding: 0;
+ font-family: inherit;
+ font-size: 0.98rem;
+ font-weight: 700;
+ color: var(--navy);
+ cursor: pointer;
+ text-decoration: underline;
+ text-decoration-color: rgba(37, 99, 235, 0.35);
+ text-underline-offset: 2px;
+}
+.fund-code-link:hover {
+ color: var(--blue);
+ text-decoration-color: var(--blue);
+}
+.btn-mini-detail {
+ display: inline-flex;
+ align-items: center;
+ gap: 4px;
+ margin-top: 5px;
+ padding: 3px 9px;
+ border-radius: 6px;
+ border: 1px solid #cbd5e1;
+ background: #f8fafc;
+ color: var(--slate);
+ font-family: inherit;
+ font-size: 0.75rem;
+ font-weight: 600;
+ cursor: pointer;
+ transition: 0.15s;
+}
+.btn-mini-detail:hover {
+ background: var(--navy);
+ color: #ffffff;
+ border-color: var(--navy);
+}
+.fund-aum-note {
+ display: block;
+ font-size: 0.76rem;
+ font-weight: 600;
+ color: #059669;
+ margin-top: 2px;
+}
+.fund-sparkline {
+ display: inline-block;
+ vertical-align: middle;
+ flex-shrink: 0;
+}
+.fee-tier-list {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 4px;
+}
+.fee-tier-pill {
+ display: inline-block;
+ font-size: 0.76rem;
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ border-radius: 5px;
+ padding: 2px 6px;
+ color: var(--slate);
+ white-space: nowrap;
+}
+
+/* Hộp Soi độ trùng lặp danh mục */
+.overlap-card {
+ margin-top: 14px;
+ margin-bottom: 16px;
+ padding: 14px 16px;
+ border-radius: 12px;
+ border: 1px solid #cbd5e1;
+ background: #ffffff;
+}
+.overlap-card.level-high {
+ background: #fef2f2;
+ border-color: #fecaca;
+}
+.overlap-card.level-mid {
+ background: #fffbeb;
+ border-color: #fde68a;
+}
+.overlap-card.level-low {
+ background: #ecfdf5;
+ border-color: #a7f3d0;
+}
+.overlap-head {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-bottom: 8px;
+}
+.overlap-title {
+ font-size: 0.92rem;
+ font-weight: 700;
+ color: var(--navy);
+}
+.overlap-badge {
+ font-size: 0.76rem;
+ font-weight: 700;
+ padding: 3px 10px;
+ border-radius: 999px;
+}
+.overlap-badge.high { background: #fee2e2; color: #991b1b; }
+.overlap-badge.mid { background: #fef3c7; color: #92400e; }
+.overlap-badge.low { background: #d1fae5; color: #065f46; }
+.overlap-pills {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ margin-bottom: 8px;
+}
+.overlap-pill {
+ font-size: 0.78rem;
+ padding: 3px 8px;
+ border-radius: 6px;
+ background: rgba(255, 255, 255, 0.85);
+ border: 1px solid rgba(15, 23, 42, 0.12);
+ color: var(--slate);
+}
+.overlap-ind-row {
+ font-size: 0.82rem;
+ color: var(--slate);
+ margin-bottom: 6px;
+}
+.overlap-note {
+ font-size: 0.84rem;
+ color: var(--slate);
+ line-height: 1.5;
+}
+
+/* Modal Hồ sơ chi tiết quỹ */
+.fund-modal-backdrop {
+ display: none;
+ position: fixed;
+ inset: 0;
+ background: rgba(15, 23, 42, 0.62);
+ backdrop-filter: blur(3px);
+ z-index: 1000;
+ padding: 20px;
+ overflow-y: auto;
+ align-items: flex-start;
+ justify-content: center;
+}
+.fund-modal-backdrop.open {
+ display: flex;
+}
+.fund-modal-card {
+ width: 100%;
+ max-width: 780px;
+ background: #ffffff;
+ border-radius: 16px;
+ box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+ overflow: hidden;
+ margin: auto;
+}
+.fund-modal-header {
+ background: var(--navy);
+ color: #ffffff;
+ padding: 18px 22px;
+ display: flex;
+ justify-content: space-between;
+ align-items: flex-start;
+ gap: 12px;
+}
+.fund-modal-badge {
+ display: inline-block;
+ font-size: 0.74rem;
+ font-weight: 700;
+ padding: 2px 9px;
+ border-radius: 999px;
+ background: rgba(251, 191, 36, 0.2);
+ color: #fde68a;
+ margin-bottom: 5px;
+}
+.fund-modal-header h3 {
+ font-size: 1.12rem;
+ line-height: 1.35;
+ color: #ffffff;
+}
+.fund-modal-close {
+ background: rgba(255, 255, 255, 0.14);
+ border: none;
+ color: #ffffff;
+ width: 32px;
+ height: 32px;
+ border-radius: 8px;
+ font-size: 1.3rem;
+ line-height: 1;
+ cursor: pointer;
+ flex-shrink: 0;
+}
+.fund-modal-close:hover {
+ background: rgba(255, 255, 255, 0.26);
+}
+.fund-modal-body {
+ padding: 20px 22px 26px;
+ max-height: calc(100vh - 130px);
+ overflow-y: auto;
+}
+.fm-actions-top {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-bottom: 16px;
+}
+.fm-kpi-grid {
+ display: grid;
+ grid-template-columns: repeat(4, 1fr);
+ gap: 10px;
+ margin-bottom: 18px;
+}
+.fm-kpi {
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ padding: 10px 12px;
+}
+.fm-kpi-lbl {
+ display: block;
+ font-size: 0.75rem;
+ color: var(--muted);
+ margin-bottom: 2px;
+}
+.fm-kpi strong {
+ font-size: 0.96rem;
+ color: var(--navy);
+}
+.fm-section {
+ margin-top: 16px;
+ padding-top: 14px;
+ border-top: 1px dashed var(--border);
+}
+.fm-section h4 {
+ font-size: 0.94rem;
+ color: var(--navy);
+ margin-bottom: 10px;
+}
+.fm-legal-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 8px 16px;
+ font-size: 0.85rem;
+ color: var(--slate);
+}
+.fm-legal-grid span { color: var(--muted); }
+.fm-fee-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 10px;
+}
+.fm-fee-box {
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ border-radius: 9px;
+ padding: 10px 12px;
+ font-size: 0.83rem;
+}
+.fm-fee-box > span {
+ display: block;
+ font-weight: 700;
+ color: var(--navy);
+ margin-bottom: 6px;
+}
+.fm-perf-grid {
+ display: grid;
+ grid-template-columns: repeat(4, 1fr);
+ gap: 8px;
+}
+.fm-perf-box {
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ padding: 8px 10px;
+ text-align: center;
+}
+.fm-perf-lbl {
+ display: block;
+ font-size: 0.74rem;
+ color: var(--muted);
+ margin-bottom: 2px;
+}
+.fm-perf-val {
+ font-size: 0.9rem;
+ font-weight: 700;
+}
+.fund-donut-wrap {
+ display: flex;
+ align-items: center;
+ gap: 20px;
+ flex-wrap: wrap;
+}
+.fund-donut-legend {
+ display: flex;
+ flex-direction: column;
+ gap: 6px;
+ font-size: 0.86rem;
+}
+.donut-legend-item {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+}
+.donut-dot {
+ width: 11px;
+ height: 11px;
+ border-radius: 3px;
+ flex-shrink: 0;
+}
+.fm-holdings-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 6px 14px;
+}
+.fm-holding-row {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ padding: 6px 10px;
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ border-radius: 7px;
+ font-size: 0.84rem;
+}
+.fm-ind-list {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 8px 16px;
+}
+.fm-ind-top {
+ display: flex;
+ justify-content: space-between;
+ font-size: 0.82rem;
+ margin-bottom: 3px;
+}
+.fm-ind-bar {
+ height: 6px;
+ background: #e2e8f0;
+ border-radius: 999px;
+ overflow: hidden;
+}
+.fm-ind-bar > div {
+ height: 100%;
+ background: #2563eb;
+ border-radius: 999px;
+}
+.fm-desc {
+ font-size: 0.86rem;
+ color: var(--slate);
+ line-height: 1.6;
+}
+.fm-docs-row {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+}
+.fm-doc-link {
+ display: inline-flex;
+ align-items: center;
+ gap: 5px;
+ padding: 6px 11px;
+ border-radius: 7px;
+ border: 1px solid #bfdbfe;
+ background: #eff6ff;
+ color: #1d4ed8;
+ font-size: 0.82rem;
+ font-weight: 600;
+}
+.fm-doc-link:hover {
+ background: #dbeafe;
+}
+
+@media (max-width: 768px) {
+ .funds-table td:nth-child(6),
+ .funds-table td:nth-child(7),
+ .funds-table td:nth-child(8),
+ .funds-table td:nth-child(9),
+ .funds-table td:nth-child(10) {
+  background: #ffffff !important;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 4px;
+  text-align: center;
+  font-size: 0.83rem;
+ }
+ .funds-table td:nth-child(6) { grid-column: 1 / 5; }
+ .funds-table td:nth-child(7) { grid-column: 5 / 9; }
+ .funds-table td:nth-child(8) { grid-column: 9 / 13; }
+ .funds-table td:nth-child(9) { grid-column: 1 / 7; }
+ .funds-table td:nth-child(10) { grid-column: 7 / 13; }
+ .funds-table td:nth-child(9)::before,
+ .funds-table td:nth-child(10)::before {
+  content: attr(data-label);
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 2px;
+ }
+ .fund-modal-backdrop { padding: 10px; }
+ .fm-kpi-grid, .fm-perf-grid { grid-template-columns: repeat(2, 1fr); }
+ .fm-legal-grid, .fm-fee-grid, .fm-holdings-grid, .fm-ind-list { grid-template-columns: 1fr; }
+}

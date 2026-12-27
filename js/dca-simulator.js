@@ -761,17 +761,41 @@
  return dates;
  }
 
- // Tính biểu phí bán & thuế TNCN 0,1% theo tuổi nắm giữ của từng lô
+ // Tính biểu phí bán & thuế TNCN 0,1% theo tuổi nắm giữ của từng lô (ưu tiên biểu phí thật từ Fmarket)
+ function matchSellFeeTier(tiers, daysHeld) {
+ for (let i = 0; i < tiers.length; i++) {
+ const t = tiers[i];
+ const val = t.unit === 'DAY' ? daysHeld : (daysHeld / 30.4375);
+ const minV = t.min !== null && t.min !== undefined ? Number(t.min) : null;
+ const maxV = t.max !== null && t.max !== undefined ? Number(t.max) : null;
+ const okMin = minV === null ? true : (t.minOp === '>' ? val > minV : val >= minV);
+ const okMax = maxV === null ? true : (t.maxOp === '<=' ? val <= maxV : val < maxV);
+ if (okMin && okMax) return Number(t.fee) || 0;
+ }
+ return null;
+ }
+
  function estimateRedemptionFeeRate(asset, daysHeld) {
  const grp = asset.group || '';
  const sub = (asset.subType || '').toLowerCase();
  if (grp === 'Quỹ mở') {
+ const fData = typeof getFundByCode === 'function'
+ ? getFundByCode(asset.code)
+ : ((window.FMARKET_DATA && Array.isArray(window.FMARKET_DATA.funds))
+ ? window.FMARKET_DATA.funds.find(f => f.code === asset.code)
+ : null);
+ if (fData && Array.isArray(fData.sellFees) && fData.sellFees.length > 0) {
+ const matchedFeePct = matchSellFeeTier(fData.sellFees, daysHeld);
+ if (matchedFeePct !== null) {
+ return (matchedFeePct / 100) + 0.001;
+ }
+ }
  if (sub.includes('trái phiếu')) {
  if (daysHeld < 90) return 0.005;
  if (daysHeld < 180) return 0.002;
  return 0.0;
  }
- // Quỹ cổ phiếu / cân bằng + 0.1% thuế TNCN
+ // Quỹ cổ phiếu / cân bằng + 0.1% thuế TNCN (dự phòng khi chưa có biểu phí thật)
  if (daysHeld < 180) return 0.015 + 0.001;
  if (daysHeld < 365) return 0.010 + 0.001;
  if (daysHeld < 730) return 0.005 + 0.001;
@@ -1627,16 +1651,28 @@
  }).join('')}</div>`;
  }
 
+ function renderDcaOverlap(codes) {
+ const overlapWrap = document.getElementById('dca-overlap-wrap');
+ if (!overlapWrap) return;
+ if (!codes || codes.length < 2 || typeof renderPortfolioOverlapHtml !== 'function') {
+ overlapWrap.innerHTML = '';
+ return;
+ }
+ overlapWrap.innerHTML = renderPortfolioOverlapHtml(codes, '🧬 Soi độ trùng lặp Top 10 danh mục đang Backtest');
+ }
+
  function runDcaSimulation() {
  const summaryWrap = document.getElementById('dca-summary-wrap');
  const allInWrap = document.getElementById('dca-allin-wrap');
  const insightWrap = document.getElementById('dca-insight-wrap');
+ const overlapWrap = document.getElementById('dca-overlap-wrap');
  const logWrap = document.getElementById('dca-log-wrap');
 
     if (dcaSelectedCodes.length === 0) {
       summaryWrap.innerHTML = `<div class="result-note">Vui lòng chọn ít nhất 1 đến 3 quỹ hoặc kênh đầu tư ở <strong>Bước 1</strong> để chạy mô phỏng.</div>`;
       if (allInWrap) allInWrap.innerHTML = '';
       insightWrap.innerHTML = '';
+      if (overlapWrap) overlapWrap.innerHTML = '';
       logWrap.innerHTML = '';
       if (dcaChartInstance) { dcaChartInstance.destroy(); dcaChartInstance = null; }
       if (dcaDrawdownChartInstance) { dcaDrawdownChartInstance.destroy(); dcaDrawdownChartInstance = null; }
@@ -1727,6 +1763,7 @@
     renderDcaTable(results, startStr, stratOpts);
     renderAllInTable(allInResults, results, showAllIn);
     renderDcaInsights(results, allInResults, stratOpts, showAllIn, periodicAmt);
+    renderDcaOverlap(dcaSelectedCodes);
     renderDcaCharts(results, allInResults, showAllIn);
     renderDcaLog(results);
     updateMobileStickyBar(results);
@@ -1806,8 +1843,10 @@
             <td class="metric-label">Giá trị tài sản cuối kỳ (NAV)</td>
             ${results.map(r => {
               const badge = (results.length > 1 && r.asset.code === bestCodeFinal) ? '<span class="best-badge">Cao nhất</span>' : '';
+              const fObj = typeof getFundByCode === 'function' ? getFundByCode(r.asset.code) : null;
+              const hasRealSellFee = !r.isPortfolio && fObj && Array.isArray(fObj.sellFees) && fObj.sellFees.length > 0;
               const netNote = r.netRedemptionValue !== undefined
-                ? `<span class="sub-note">Thực nhận sau phí & thuế ước tính: <strong>${fmt(r.netRedemptionValue)}</strong></span>`
+                ? `<span class="sub-note">Thực nhận sau ${hasRealSellFee ? 'biểu phí Fmarket' : 'phí ước tính'} & thuế 0,1%: <strong>${fmt(r.netRedemptionValue)}</strong></span>`
                 : '';
               return `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><strong style="font-size:1.05rem; color:${r.colorInfo.hex};">${fmt(r.finalValue)}</strong>${badge}${netNote}</div></td>`;
             }).join('')}
