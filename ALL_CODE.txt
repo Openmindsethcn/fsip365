@@ -21,10 +21,12 @@ FILE: fetch_fmarket.py
 ============================================================
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 import requests
 
 URL = "https://api.fmarket.vn/res/products/filter"
+DETAIL_URL_TMPL = "https://api.fmarket.vn/res/products/{fund_id}"
 
 HEADERS = {
     "Accept": "application/json, text/plain, */*",
@@ -79,16 +81,177 @@ def format_date(ts):
     try:
         vn_tz = timezone(timedelta(hours=7))
         if isinstance(ts, (int, float)):
+            if ts <= 0:
+                return ""
             sec = ts / 1000 if ts > 1e11 else ts
-            return datetime.fromtimestamp(sec, tz=vn_tz).strftime("%d/%m/%Y")
-        return str(ts)[:10]
+            dt = datetime.fromtimestamp(sec, tz=vn_tz)
+            if dt.year < 1995:
+                return ""
+            return dt.strftime("%d/%m/%Y")
+        s = str(ts).strip()
+        if s.startswith("1970"):
+            return ""
+        return s[:10]
     except Exception:
         return ""
 
 
+def parse_fee_tiers(fee_list, fee_type):
+    if not isinstance(fee_list, list):
+        return []
+
+    filtered = [f for f in fee_list if isinstance(f, dict) and f.get("type") == fee_type]
+    normal_only = [
+        f for f in filtered
+        if ((f.get("productProgram") or {}).get("scheme") or {}).get("code") == "NORMAL"
+    ]
+    source = normal_only if normal_only else filtered
+
+    seen = set()
+    tiers = []
+    for f in source:
+        fee_val = f.get("fee")
+        if fee_val is None:
+            continue
+        begin_v = f.get("beginVolume")
+        end_v = f.get("endVolume")
+        begin_op = (f.get("beginRelationalOperator") or {}).get("code") or ">="
+        end_op = (f.get("endRelationalOperator") or {}).get("code") or "<"
+        unit = f.get("feeUnitType") or ("DAY" if f.get("isUnitByDay") else "MONTH")
+        sig = (begin_v, end_v, fee_val, unit)
+        if sig in seen:
+            continue
+        seen.add(sig)
+        tiers.append({
+            "min": begin_v,
+            "minOp": begin_op,
+            "max": end_v,
+            "maxOp": end_op,
+            "fee": round(float(fee_val), 4),
+            "unit": unit,
+        })
+
+    tiers.sort(key=lambda x: (x["min"] if x["min"] is not None else -1))
+    return tiers
+
+
+def fetch_fund_detail(session, fund_id):
+    if not fund_id:
+        return {}
+    try:
+        resp = session.get(DETAIL_URL_TMPL.format(fund_id=fund_id), headers=HEADERS, timeout=15)
+        if resp.status_code != 200:
+            return {}
+        data = resp.json().get("data")
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def build_fund_record(item, detail):
+    owner = item.get("owner") or {}
+    nav_change = item.get("productNavChange") or {}
+    extra = item.get("extra") or {}
+    fund_report = detail.get("fundReport") or {}
+    risk_obj = detail.get("riskLevel") or {}
+    sup_bank = (detail.get("productSupervisoryBankAccount") or {}).get("bank") or {}
+
+    asset_alloc = []
+    for a in (detail.get("productAssetHoldingList") or []):
+        if not isinstance(a, dict) or a.get("assetPercent") is None:
+            continue
+        at = a.get("assetType") or {}
+        asset_alloc.append({
+            "code": at.get("code") or "",
+            "name": at.get("name") or "",
+            "pct": round(float(a.get("assetPercent")), 2),
+            "color": at.get("colorCode") or "",
+        })
+
+    raw_holdings = detail.get("productTopHoldingList") or detail.get("productTopHoldingBondList") or []
+    top_holdings = []
+    for h in raw_holdings[:10]:
+        if not isinstance(h, dict) or not h.get("stockCode"):
+            continue
+        top_holdings.append({
+            "code": h.get("stockCode") or "",
+            "industry": h.get("industry") or "",
+            "pct": round(float(h.get("netAssetPercent")), 2) if h.get("netAssetPercent") is not None else None,
+            "type": h.get("type") or "",
+        })
+
+    industries = []
+    for ind in (detail.get("productIndustriesHoldingList") or []):
+        if not isinstance(ind, dict) or not ind.get("industry") or ind.get("assetPercent") is None:
+            continue
+        industries.append({
+            "name": ind.get("industry"),
+            "pct": round(float(ind.get("assetPercent")), 2),
+        })
+
+    documents = []
+    for doc in (detail.get("productDocuments") or [])[:5]:
+        if not isinstance(doc, dict) or not doc.get("url"):
+            continue
+        doc_type = (doc.get("documentType") or {}).get("name") or ""
+        documents.append({
+            "name": doc.get("fileName") or doc_type or "Tài liệu",
+            "applyAt": doc.get("applyAt") or "",
+            "url": doc.get("url"),
+        })
+
+    fee_list = detail.get("productFeeList") or []
+    buy_fees = parse_fee_tiers(fee_list, "BUY")
+    sell_fees = parse_fee_tiers(fee_list, "SELL")
+    sip_sell_fees = parse_fee_tiers(detail.get("productFeeSipList") or [], "SELL")
+
+    return {
+        "id": item.get("id"),
+        "code": item.get("shortName") or item.get("code") or "",
+        "name": item.get("name") or "",
+        "company": owner.get("shortName") or owner.get("name") or "",
+        "companyFull": owner.get("name") or "",
+        "depository": (owner.get("securityDepositoryCenter") or {}).get("name") or "",
+        "type": detect_fund_type(item),
+        "nav": item.get("nav"),
+        "navDate": format_date(extra.get("lastNAVDate") or item.get("navDate") or nav_change.get("updateAt")),
+        "m1": nav_change.get("navTo1Months"),
+        "m3": nav_change.get("navTo3Months"),
+        "m6": nav_change.get("navTo6Months"),
+        "ytd": nav_change.get("navToLastYear"),
+        "y1": nav_change.get("navTo12Months"),
+        "y3": nav_change.get("navTo36Months"),
+        "y3Ann": nav_change.get("annualizedReturn36Months"),
+        "y5": nav_change.get("navTo60Months"),
+        "y7": nav_change.get("navTo7Years"),
+        "y10": nav_change.get("navTo10Years"),
+        "inception": nav_change.get("navToBeginning") or nav_change.get("navToEstablish"),
+        "inceptionDate": format_date(item.get("firstIssueAt")),
+        "managementFee": item.get("managementFee"),
+        "aum": fund_report.get("totalAssetValue"),
+        "aumStr": fund_report.get("totalAssetValueStr") or "",
+        "riskLevel": risk_obj.get("name") or "",
+        "supervisoryBank": sup_bank.get("shortName") or sup_bank.get("name") or "",
+        "buyMin": detail.get("buyMinValue"),
+        "completeDays": item.get("completeTransactionDuration"),
+        "tradingDays": detail.get("productTransactionDateModelList") or [],
+        "closedOrderAt": detail.get("closedOrderBookAt") or "",
+        "website": item.get("websiteURL") or item.get("website") or "",
+        "description": (item.get("description") or "").strip(),
+        "buyFees": buy_fees,
+        "sellFees": sell_fees,
+        "sipSellFees": sip_sell_fees,
+        "assetAllocation": asset_alloc,
+        "topHoldings": top_holdings,
+        "industries": industries,
+        "documents": documents,
+    }
+
+
 def fetch_funds():
     print("Dang ket noi toi he thong du lieu Fmarket...")
-    resp = requests.post(URL, headers=HEADERS, json=PAYLOAD, timeout=20)
+    session = requests.Session()
+    resp = session.post(URL, headers=HEADERS, json=PAYLOAD, timeout=20)
     resp.raise_for_status()
     raw = resp.json()
 
@@ -96,23 +259,15 @@ def fetch_funds():
     if not rows:
         raise ValueError("Khong nhan duoc danh sach quy tu Fmarket.")
 
-    funds = []
-    for item in rows:
-        owner = item.get("owner") or {}
-        nav_change = item.get("productNavChange") or {}
+    details_by_id = {}
+    fund_ids = [item.get("id") for item in rows if item.get("id")]
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        future_map = {executor.submit(fetch_fund_detail, session, fid): fid for fid in fund_ids}
+        for fut in as_completed(future_map):
+            fid = future_map[fut]
+            details_by_id[fid] = fut.result() or {}
 
-        funds.append({
-            "code": item.get("shortName") or item.get("code") or "",
-            "name": item.get("name") or "",
-            "company": owner.get("shortName") or owner.get("name") or "",
-            "type": detect_fund_type(item),
-            "nav": item.get("nav"),
-            "navDate": format_date(nav_change.get("updateAt") or item.get("navDate")),
-            "m6": nav_change.get("navTo6Months"),
-            "y1": nav_change.get("navTo12Months"),
-            "y3": nav_change.get("navTo36Months"),
-            "inception": nav_change.get("navToBeginning"),
-        })
+    funds = [build_fund_record(item, details_by_id.get(item.get("id"), {})) for item in rows]
 
     vn_tz = timezone(timedelta(hours=7))
     output = {
@@ -133,11 +288,12 @@ def fetch_funds():
         json.dump(output, f, ensure_ascii=False)
         f.write(";\n")
 
-    print(f"Thanh cong! Da keo va phan loai {len(funds)} quy mo.")
+    print(f"Thanh cong! Da keo va phan loai {len(funds)} quy mo (kem chi tiet AUM, bieu phi, danh muc).")
 
 
 if __name__ == "__main__":
     fetch_funds()
+
 
 ============================================================
 FILE: fetch_history.py
@@ -1044,6 +1200,9 @@ FILE: index.html
  <!-- HỘP CHẨN ĐOÁN & BÀI HỌC TỰ ĐỘNG (OPEN MINDSET) -->
  <div id="dca-insight-wrap"></div>
 
+ <!-- HỘP SOI ĐỘ TRÙNG LẶP DANH MỤC (PORTFOLIO OVERLAP) -->
+ <div id="dca-overlap-wrap"></div>
+
  <!-- BIỂU ĐỒ KÉP 2 TẦNG: TĂNG TRƯỞNG TÀI SẢN + ĐỘ SÂU SỤT GIẢM TÂM LÝ -->
  <div class="chart-section" style="margin-top:0; padding-top:16px;">
  <div class="chart-header">
@@ -1194,7 +1353,7 @@ FILE: index.html
               </div>
               <div class="tool-bridge-wrap">
                 <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeSipToBacktest()">🧪 Kiểm chứng mức tiền này trên dữ liệu lịch sử ↑</button>
-                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText(\'sip\')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
+                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText('sip')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
               </div>
             </div>
           </div>
@@ -1283,7 +1442,7 @@ FILE: index.html
               </div>
               <div class="tool-bridge-wrap">
                 <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeGoalToBacktest()">🧪 Kiểm chứng mức góp này trên dữ liệu lịch sử ↑</button>
-                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText(\'goal\')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
+                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText('goal')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
               </div>
             </div>
           </div>
@@ -1367,7 +1526,7 @@ FILE: index.html
               </div>
               <div class="tool-bridge-wrap">
                 <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeCompareToBacktest()">🧪 Đối chiếu thực tế trên dữ liệu lịch sử ↑</button>
-                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText(\'compare\')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
+                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText('compare')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
               </div>
             </div>
           </div>
@@ -1453,7 +1612,7 @@ FILE: index.html
               </div>
               <div class="tool-bridge-wrap">
                 <button type="button" class="btn-share-action primary-share" style="width:100%; justify-content:center;" onclick="bridgeDipToSmartDca()">🧪 Thử nghiệm Smart DCA Bắt đáy trên dữ liệu lịch sử ↑</button>
-                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText(\'dip\')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
+                <button type="button" class="btn-share-action" style="width:100%; justify-content:center; margin-top:8px;" onclick="copyToolSummaryText('dip')">📋 Copy tóm tắt kết quả (Zalo/FB)</button>
               </div>
             </div>
           </div>
@@ -1497,10 +1656,23 @@ FILE: index.html
  </div>
  <div class="search-sort">
  <input type="text" id="search-input" placeholder="Tìm mã quỹ, công ty..." oninput="renderFunds()">
+ <select id="company-filter" onchange="renderFunds()" aria-label="Lọc theo công ty quản lý quỹ">
+ <option value="ALL">Tất cả công ty QLQ</option>
+ </select>
+ <select id="risk-filter" onchange="renderFunds()" aria-label="Lọc theo mức độ rủi ro">
+ <option value="ALL">Mọi mức rủi ro</option>
+ </select>
  <select id="sort-select" onchange="renderFunds()">
  <option value="y1">Sắp xếp: Lợi nhuận 1 năm</option>
  <option value="y3">Sắp xếp: Lợi nhuận 3 năm</option>
+ <option value="y5">Sắp xếp: Lợi nhuận 5 năm</option>
+ <option value="ytd">Sắp xếp: Từ đầu năm (YTD)</option>
  <option value="m6">Sắp xếp: Lợi nhuận 6 tháng</option>
+ <option value="m3">Sắp xếp: Lợi nhuận 3 tháng</option>
+ <option value="m1">Sắp xếp: Lợi nhuận 1 tháng</option>
+ <option value="inception">Sắp xếp: Từ khi thành lập</option>
+ <option value="aum">Sắp xếp: Quy mô AUM lớn nhất</option>
+ <option value="managementFee">Sắp xếp: Phí quản lý thấp nhất</option>
  <option value="nav">Sắp xếp: Giá NAV cao nhất</option>
  </select>
  </div>
@@ -1510,13 +1682,15 @@ FILE: index.html
  <thead>
  <tr>
  <th class="chk-cell">So sánh</th>
- <th>Mã quỹ</th>
- <th>Công ty QLQ</th>
- <th>Loại quỹ</th>
+ <th>Mã quỹ & Xu hướng 1N</th>
+ <th>Công ty QLQ & AUM</th>
+ <th>Loại & Rủi ro</th>
  <th>Giá NAV</th>
- <th>6 tháng</th>
- <th>1 năm</th>
- <th>3 năm</th>
+ <th>Phí QL</th>
+ <th id="th-col-1">6 tháng</th>
+ <th id="th-col-2">1 năm</th>
+ <th id="th-col-3">3 năm</th>
+ <th id="th-col-4">Từ thành lập</th>
  </tr>
  </thead>
  <tbody id="fund-tbody"></tbody>
@@ -1725,6 +1899,20 @@ FILE: index.html
   </div>
 
   <div id="fsip-toast" class="fsip-toast" role="status" aria-live="polite"></div>
+
+  <!-- MODAL HỒ SƠ CHI TIẾT QUỸ MỞ -->
+  <div id="fund-detail-modal" class="fund-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fund-modal-title" onclick="if(event.target===this) closeFundDetailModal()">
+    <div class="fund-modal-card">
+      <div class="fund-modal-header">
+        <div>
+          <span class="fund-modal-badge" id="fund-modal-badge">QUỸ MỞ</span>
+          <h3 id="fund-modal-title">Hồ sơ chi tiết quỹ</h3>
+        </div>
+        <button type="button" class="fund-modal-close" onclick="closeFundDetailModal()" aria-label="Đóng cửa sổ">×</button>
+      </div>
+      <div class="fund-modal-body" id="fund-modal-body"></div>
+    </div>
+  </div>
 
 <footer>
  <div class="container">
@@ -3898,6 +4086,415 @@ FILE: css/style.css
 }
 
 
+/* ================= NÂNG CẤP BẢNG QUỸ, BIỂU PHÍ, TRÙNG LẶP & MODAL CHI TIẾT ================= */
+.fund-code-link {
+ background: none;
+ border: none;
+ padding: 0;
+ font-family: inherit;
+ font-size: 0.98rem;
+ font-weight: 700;
+ color: var(--navy);
+ cursor: pointer;
+ text-decoration: underline;
+ text-decoration-color: rgba(37, 99, 235, 0.35);
+ text-underline-offset: 2px;
+}
+.fund-code-link:hover {
+ color: var(--blue);
+ text-decoration-color: var(--blue);
+}
+.btn-mini-detail {
+ display: inline-flex;
+ align-items: center;
+ gap: 4px;
+ margin-top: 5px;
+ padding: 3px 9px;
+ border-radius: 6px;
+ border: 1px solid #cbd5e1;
+ background: #f8fafc;
+ color: var(--slate);
+ font-family: inherit;
+ font-size: 0.75rem;
+ font-weight: 600;
+ cursor: pointer;
+ transition: 0.15s;
+}
+.btn-mini-detail:hover {
+ background: var(--navy);
+ color: #ffffff;
+ border-color: var(--navy);
+}
+.fund-aum-note {
+ display: block;
+ font-size: 0.76rem;
+ font-weight: 600;
+ color: #059669;
+ margin-top: 2px;
+}
+.fund-sparkline {
+ display: inline-block;
+ vertical-align: middle;
+ flex-shrink: 0;
+}
+.fee-tier-list {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 4px;
+}
+.fee-tier-pill {
+ display: inline-block;
+ font-size: 0.76rem;
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ border-radius: 5px;
+ padding: 2px 6px;
+ color: var(--slate);
+ white-space: nowrap;
+}
+
+/* Hộp Soi độ trùng lặp danh mục */
+.overlap-card {
+ margin-top: 14px;
+ margin-bottom: 16px;
+ padding: 14px 16px;
+ border-radius: 12px;
+ border: 1px solid #cbd5e1;
+ background: #ffffff;
+}
+.overlap-card.level-high {
+ background: #fef2f2;
+ border-color: #fecaca;
+}
+.overlap-card.level-mid {
+ background: #fffbeb;
+ border-color: #fde68a;
+}
+.overlap-card.level-low {
+ background: #ecfdf5;
+ border-color: #a7f3d0;
+}
+.overlap-head {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-bottom: 8px;
+}
+.overlap-title {
+ font-size: 0.92rem;
+ font-weight: 700;
+ color: var(--navy);
+}
+.overlap-badge {
+ font-size: 0.76rem;
+ font-weight: 700;
+ padding: 3px 10px;
+ border-radius: 999px;
+}
+.overlap-badge.high { background: #fee2e2; color: #991b1b; }
+.overlap-badge.mid { background: #fef3c7; color: #92400e; }
+.overlap-badge.low { background: #d1fae5; color: #065f46; }
+.overlap-pills {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ margin-bottom: 8px;
+}
+.overlap-pill {
+ font-size: 0.78rem;
+ padding: 3px 8px;
+ border-radius: 6px;
+ background: rgba(255, 255, 255, 0.85);
+ border: 1px solid rgba(15, 23, 42, 0.12);
+ color: var(--slate);
+}
+.overlap-ind-row {
+ font-size: 0.82rem;
+ color: var(--slate);
+ margin-bottom: 6px;
+}
+.overlap-note {
+ font-size: 0.84rem;
+ color: var(--slate);
+ line-height: 1.5;
+}
+
+/* Modal Hồ sơ chi tiết quỹ */
+.fund-modal-backdrop {
+ display: none;
+ position: fixed;
+ inset: 0;
+ background: rgba(15, 23, 42, 0.62);
+ backdrop-filter: blur(3px);
+ z-index: 1000;
+ padding: 20px;
+ overflow-y: auto;
+ align-items: flex-start;
+ justify-content: center;
+}
+.fund-modal-backdrop.open {
+ display: flex;
+}
+.fund-modal-card {
+ width: 100%;
+ max-width: 780px;
+ background: #ffffff;
+ border-radius: 16px;
+ box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+ overflow: hidden;
+ margin: auto;
+}
+.fund-modal-header {
+ background: var(--navy);
+ color: #ffffff;
+ padding: 18px 22px;
+ display: flex;
+ justify-content: space-between;
+ align-items: flex-start;
+ gap: 12px;
+}
+.fund-modal-badge {
+ display: inline-block;
+ font-size: 0.74rem;
+ font-weight: 700;
+ padding: 2px 9px;
+ border-radius: 999px;
+ background: rgba(251, 191, 36, 0.2);
+ color: #fde68a;
+ margin-bottom: 5px;
+}
+.fund-modal-header h3 {
+ font-size: 1.12rem;
+ line-height: 1.35;
+ color: #ffffff;
+}
+.fund-modal-close {
+ background: rgba(255, 255, 255, 0.14);
+ border: none;
+ color: #ffffff;
+ width: 32px;
+ height: 32px;
+ border-radius: 8px;
+ font-size: 1.3rem;
+ line-height: 1;
+ cursor: pointer;
+ flex-shrink: 0;
+}
+.fund-modal-close:hover {
+ background: rgba(255, 255, 255, 0.26);
+}
+.fund-modal-body {
+ padding: 20px 22px 26px;
+ max-height: calc(100vh - 130px);
+ overflow-y: auto;
+}
+.fm-actions-top {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-bottom: 16px;
+}
+.fm-kpi-grid {
+ display: grid;
+ grid-template-columns: repeat(4, 1fr);
+ gap: 10px;
+ margin-bottom: 18px;
+}
+.fm-kpi {
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ padding: 10px 12px;
+}
+.fm-kpi-lbl {
+ display: block;
+ font-size: 0.75rem;
+ color: var(--muted);
+ margin-bottom: 2px;
+}
+.fm-kpi strong {
+ font-size: 0.96rem;
+ color: var(--navy);
+}
+.fm-section {
+ margin-top: 16px;
+ padding-top: 14px;
+ border-top: 1px dashed var(--border);
+}
+.fm-section h4 {
+ font-size: 0.94rem;
+ color: var(--navy);
+ margin-bottom: 10px;
+}
+.fm-legal-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 8px 16px;
+ font-size: 0.85rem;
+ color: var(--slate);
+}
+.fm-legal-grid span { color: var(--muted); }
+.fm-fee-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 10px;
+}
+.fm-fee-box {
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ border-radius: 9px;
+ padding: 10px 12px;
+ font-size: 0.83rem;
+}
+.fm-fee-box > span {
+ display: block;
+ font-weight: 700;
+ color: var(--navy);
+ margin-bottom: 6px;
+}
+.fm-perf-grid {
+ display: grid;
+ grid-template-columns: repeat(4, 1fr);
+ gap: 8px;
+}
+.fm-perf-box {
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ padding: 8px 10px;
+ text-align: center;
+}
+.fm-perf-lbl {
+ display: block;
+ font-size: 0.74rem;
+ color: var(--muted);
+ margin-bottom: 2px;
+}
+.fm-perf-val {
+ font-size: 0.9rem;
+ font-weight: 700;
+}
+.fund-donut-wrap {
+ display: flex;
+ align-items: center;
+ gap: 20px;
+ flex-wrap: wrap;
+}
+.fund-donut-legend {
+ display: flex;
+ flex-direction: column;
+ gap: 6px;
+ font-size: 0.86rem;
+}
+.donut-legend-item {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+}
+.donut-dot {
+ width: 11px;
+ height: 11px;
+ border-radius: 3px;
+ flex-shrink: 0;
+}
+.fm-holdings-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 6px 14px;
+}
+.fm-holding-row {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ padding: 6px 10px;
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ border-radius: 7px;
+ font-size: 0.84rem;
+}
+.fm-ind-list {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 8px 16px;
+}
+.fm-ind-top {
+ display: flex;
+ justify-content: space-between;
+ font-size: 0.82rem;
+ margin-bottom: 3px;
+}
+.fm-ind-bar {
+ height: 6px;
+ background: #e2e8f0;
+ border-radius: 999px;
+ overflow: hidden;
+}
+.fm-ind-bar > div {
+ height: 100%;
+ background: #2563eb;
+ border-radius: 999px;
+}
+.fm-desc {
+ font-size: 0.86rem;
+ color: var(--slate);
+ line-height: 1.6;
+}
+.fm-docs-row {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+}
+.fm-doc-link {
+ display: inline-flex;
+ align-items: center;
+ gap: 5px;
+ padding: 6px 11px;
+ border-radius: 7px;
+ border: 1px solid #bfdbfe;
+ background: #eff6ff;
+ color: #1d4ed8;
+ font-size: 0.82rem;
+ font-weight: 600;
+}
+.fm-doc-link:hover {
+ background: #dbeafe;
+}
+
+@media (max-width: 768px) {
+ .funds-table td:nth-child(6),
+ .funds-table td:nth-child(7),
+ .funds-table td:nth-child(8),
+ .funds-table td:nth-child(9),
+ .funds-table td:nth-child(10) {
+  background: #ffffff !important;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 4px;
+  text-align: center;
+  font-size: 0.83rem;
+ }
+ .funds-table td:nth-child(6) { grid-column: 1 / 5; }
+ .funds-table td:nth-child(7) { grid-column: 5 / 9; }
+ .funds-table td:nth-child(8) { grid-column: 9 / 13; }
+ .funds-table td:nth-child(9) { grid-column: 1 / 7; }
+ .funds-table td:nth-child(10) { grid-column: 7 / 13; }
+ .funds-table td:nth-child(9)::before,
+ .funds-table td:nth-child(10)::before {
+  content: attr(data-label);
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 2px;
+ }
+ .fund-modal-backdrop { padding: 10px; }
+ .fm-kpi-grid, .fm-perf-grid { grid-template-columns: repeat(2, 1fr); }
+ .fm-legal-grid, .fm-fee-grid, .fm-holdings-grid, .fm-ind-list { grid-template-columns: 1fr; }
+}
+
+
 ============================================================
 FILE: js/dca-simulator.js
 ============================================================
@@ -4664,17 +5261,41 @@ FILE: js/dca-simulator.js
  return dates;
  }
 
- // Tính biểu phí bán & thuế TNCN 0,1% theo tuổi nắm giữ của từng lô
+ // Tính biểu phí bán & thuế TNCN 0,1% theo tuổi nắm giữ của từng lô (ưu tiên biểu phí thật từ Fmarket)
+ function matchSellFeeTier(tiers, daysHeld) {
+ for (let i = 0; i < tiers.length; i++) {
+ const t = tiers[i];
+ const val = t.unit === 'DAY' ? daysHeld : (daysHeld / 30.4375);
+ const minV = t.min !== null && t.min !== undefined ? Number(t.min) : null;
+ const maxV = t.max !== null && t.max !== undefined ? Number(t.max) : null;
+ const okMin = minV === null ? true : (t.minOp === '>' ? val > minV : val >= minV);
+ const okMax = maxV === null ? true : (t.maxOp === '<=' ? val <= maxV : val < maxV);
+ if (okMin && okMax) return Number(t.fee) || 0;
+ }
+ return null;
+ }
+
  function estimateRedemptionFeeRate(asset, daysHeld) {
  const grp = asset.group || '';
  const sub = (asset.subType || '').toLowerCase();
  if (grp === 'Quỹ mở') {
+ const fData = typeof getFundByCode === 'function'
+ ? getFundByCode(asset.code)
+ : ((window.FMARKET_DATA && Array.isArray(window.FMARKET_DATA.funds))
+ ? window.FMARKET_DATA.funds.find(f => f.code === asset.code)
+ : null);
+ if (fData && Array.isArray(fData.sellFees) && fData.sellFees.length > 0) {
+ const matchedFeePct = matchSellFeeTier(fData.sellFees, daysHeld);
+ if (matchedFeePct !== null) {
+ return (matchedFeePct / 100) + 0.001;
+ }
+ }
  if (sub.includes('trái phiếu')) {
  if (daysHeld < 90) return 0.005;
  if (daysHeld < 180) return 0.002;
  return 0.0;
  }
- // Quỹ cổ phiếu / cân bằng + 0.1% thuế TNCN
+ // Quỹ cổ phiếu / cân bằng + 0.1% thuế TNCN (dự phòng khi chưa có biểu phí thật)
  if (daysHeld < 180) return 0.015 + 0.001;
  if (daysHeld < 365) return 0.010 + 0.001;
  if (daysHeld < 730) return 0.005 + 0.001;
@@ -5530,16 +6151,28 @@ FILE: js/dca-simulator.js
  }).join('')}</div>`;
  }
 
+ function renderDcaOverlap(codes) {
+ const overlapWrap = document.getElementById('dca-overlap-wrap');
+ if (!overlapWrap) return;
+ if (!codes || codes.length < 2 || typeof renderPortfolioOverlapHtml !== 'function') {
+ overlapWrap.innerHTML = '';
+ return;
+ }
+ overlapWrap.innerHTML = renderPortfolioOverlapHtml(codes, '🧬 Soi độ trùng lặp Top 10 danh mục đang Backtest');
+ }
+
  function runDcaSimulation() {
  const summaryWrap = document.getElementById('dca-summary-wrap');
  const allInWrap = document.getElementById('dca-allin-wrap');
  const insightWrap = document.getElementById('dca-insight-wrap');
+ const overlapWrap = document.getElementById('dca-overlap-wrap');
  const logWrap = document.getElementById('dca-log-wrap');
 
     if (dcaSelectedCodes.length === 0) {
       summaryWrap.innerHTML = `<div class="result-note">Vui lòng chọn ít nhất 1 đến 3 quỹ hoặc kênh đầu tư ở <strong>Bước 1</strong> để chạy mô phỏng.</div>`;
       if (allInWrap) allInWrap.innerHTML = '';
       insightWrap.innerHTML = '';
+      if (overlapWrap) overlapWrap.innerHTML = '';
       logWrap.innerHTML = '';
       if (dcaChartInstance) { dcaChartInstance.destroy(); dcaChartInstance = null; }
       if (dcaDrawdownChartInstance) { dcaDrawdownChartInstance.destroy(); dcaDrawdownChartInstance = null; }
@@ -5630,6 +6263,7 @@ FILE: js/dca-simulator.js
     renderDcaTable(results, startStr, stratOpts);
     renderAllInTable(allInResults, results, showAllIn);
     renderDcaInsights(results, allInResults, stratOpts, showAllIn, periodicAmt);
+    renderDcaOverlap(dcaSelectedCodes);
     renderDcaCharts(results, allInResults, showAllIn);
     renderDcaLog(results);
     updateMobileStickyBar(results);
@@ -5709,8 +6343,10 @@ FILE: js/dca-simulator.js
             <td class="metric-label">Giá trị tài sản cuối kỳ (NAV)</td>
             ${results.map(r => {
               const badge = (results.length > 1 && r.asset.code === bestCodeFinal) ? '<span class="best-badge">Cao nhất</span>' : '';
+              const fObj = typeof getFundByCode === 'function' ? getFundByCode(r.asset.code) : null;
+              const hasRealSellFee = !r.isPortfolio && fObj && Array.isArray(fObj.sellFees) && fObj.sellFees.length > 0;
               const netNote = r.netRedemptionValue !== undefined
-                ? `<span class="sub-note">Thực nhận sau phí & thuế ước tính: <strong>${fmt(r.netRedemptionValue)}</strong></span>`
+                ? `<span class="sub-note">Thực nhận sau ${hasRealSellFee ? 'biểu phí Fmarket' : 'phí ước tính'} & thuế 0,1%: <strong>${fmt(r.netRedemptionValue)}</strong></span>`
                 : '';
               return `<td><span class="m-col-head"><span class="dca-dot" style="background:${r.colorInfo.hex}; margin-right:0;"></span>${r.asset.code}</span><div class="m-col-val"><strong style="font-size:1.05rem; color:${r.colorInfo.hex};">${fmt(r.finalValue)}</strong>${badge}${netNote}</div></td>`;
             }).join('')}
@@ -7206,323 +7842,877 @@ function buildDcaShareUrl() {
 ============================================================
 FILE: js/funds-board.js
 ============================================================
-/* FSIP365 - Bang Du lieu & Doi chieu Quy mo */
+/* FSIP365 - Bang Du lieu, Ho so Quy, So sanh Phi & Trung lap Danh muc */
 
 /* ================= 3. FUNDS DATA & COMPARISON ================= */
- const fallbackFunds = [
- { code: 'VESAF', name: 'Quỹ Đầu tư Cổ phiếu Tiếp cận Thị trường VinaCapital', company: 'VinaCapital', type: 'Cổ phiếu', nav: 31450, m6: 9.2, y1: 18.4, y3: 52.1, inception: 214.5 },
- { code: 'DCDS', name: 'Quỹ Đầu tư Chứng khoán Năng động DC', company: 'Dragon Capital', type: 'Cổ phiếu', nav: 84200, m6: 10.5, y1: 21.2, y3: 48.6, inception: 742.0 },
- { code: 'VMEEF', name: 'Quỹ Đầu tư Cổ phiếu Kinh tế Hiện đại VinaCapital', company: 'VinaCapital', type: 'Cổ phiếu', nav: 16200, m6: 11.4, y1: 24.8, y3: null, inception: 62.0 }
- ];
+const fallbackFunds = [
+  { code: 'VESAF', name: 'Quỹ Đầu tư Cổ phiếu Tiếp cận Thị trường VinaCapital', company: 'VinaCapital', type: 'Cổ phiếu', nav: 31450, m6: 9.2, y1: 18.4, y3: 52.1, inception: 214.5 },
+  { code: 'DCDS', name: 'Quỹ Đầu tư Chứng khoán Năng động DC', company: 'Dragon Capital', type: 'Cổ phiếu', nav: 84200, m6: 10.5, y1: 21.2, y3: 48.6, inception: 742.0 },
+  { code: 'VMEEF', name: 'Quỹ Đầu tư Cổ phiếu Kinh tế Hiện đại VinaCapital', company: 'VinaCapital', type: 'Cổ phiếu', nav: 16200, m6: 11.4, y1: 24.8, y3: null, inception: 62.0 }
+];
 
- const liveData = (window.FMARKET_DATA && Array.isArray(window.FMARKET_DATA.funds))
- ? window.FMARKET_DATA
- : { updated_at: 'Dữ liệu mẫu', total: fallbackFunds.length, funds: fallbackFunds };
+const liveData = (window.FMARKET_DATA && Array.isArray(window.FMARKET_DATA.funds))
+  ? window.FMARKET_DATA
+  : { updated_at: 'Dữ liệu mẫu', total: fallbackFunds.length, funds: fallbackFunds };
 
- let currentType = 'ALL';
- let selectedCodes = [];
- let showAllMobileFunds = false;
- const MOBILE_INITIAL_LIMIT = 10;
+let currentType = 'ALL';
+let selectedCodes = [];
+let showAllMobileFunds = false;
+const MOBILE_INITIAL_LIMIT = 10;
 
- function updateFilterCounts() {
- const btns = document.querySelectorAll('.filter-btn');
- btns.forEach(btn => {
- const t = btn.getAttribute('data-type');
- const count = t === 'ALL'
- ? liveData.funds.length
- : liveData.funds.filter(f => f.type === t).length;
- const label = t === 'ALL' ? 'Tất cả' : 'Quỹ ' + t;
- btn.innerText = `${label} (${count})`;
- });
- document.getElementById('data-status').innerText =
- `Nguồn dữ liệu: Fmarket • Tổng cộng ${liveData.funds.length} quỹ mở • Tick chọn 2–3 quỹ bất kỳ để đối chiếu trực tiếp • Cập nhật lúc: ${liveData.updated_at}`;
- }
+function getFundByCode(code) {
+  return liveData.funds.find(f => f.code === code) || null;
+}
 
- function setType(type, btn) {
- currentType = type;
- showAllMobileFunds = false;
- document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
- btn.classList.add('active');
- renderFunds();
- }
+function populateExtraFilters() {
+  const companySel = document.getElementById('company-filter');
+  const riskSel = document.getElementById('risk-filter');
 
- function toggleMobileFunds() {
- showAllMobileFunds = !showAllMobileFunds;
- renderFunds();
- if (!showAllMobileFunds) {
- document.getElementById('bang-quy').scrollIntoView({ behavior: 'smooth', block: 'start' });
- }
- }
+  if (companySel) {
+    const prev = companySel.value || 'ALL';
+    const companies = Array.from(new Set(liveData.funds.map(f => f.company).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'vi'));
+    companySel.innerHTML = `<option value="ALL">Tất cả công ty QLQ (${companies.length})</option>` +
+      companies.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    if (companies.includes(prev)) companySel.value = prev;
+  }
 
- function fmtPct(val, isBest = false) {
- if (val === null || val === undefined || isNaN(val)) return '<span style="color:#94a3b8;">—</span>';
- const num = Number(val);
- const sign = num > 0 ? '+' : '';
- const cls = num >= 0 ? 'pos' : 'neg';
- const badge = isBest ? '<span class="best-badge">Cao nhất</span>' : '';
- return `<span class="${cls}">${sign}${num.toFixed(2).replace('.', ',')}%</span>${badge}`;
- }
+  if (riskSel) {
+    const prevR = riskSel.value || 'ALL';
+    const risks = Array.from(new Set(liveData.funds.map(f => f.riskLevel).filter(Boolean)));
+    riskSel.innerHTML = `<option value="ALL">Mọi mức rủi ro</option>` +
+      risks.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+    riskSel.style.display = risks.length > 0 ? '' : 'none';
+    if (risks.includes(prevR)) riskSel.value = prevR;
+  }
+}
 
- function fmtNav(val) {
- if (!val) return '—';
- return Number(val).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' đ';
- }
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
- function getTagClass(type) {
- if (type === 'Cổ phiếu') return 'tag tag-stock';
- if (type === 'Trái phiếu') return 'tag tag-bond';
- if (type === 'Cân bằng') return 'tag tag-balanced';
- return 'tag';
- }
+function updateFilterCounts() {
+  const btns = document.querySelectorAll('.filter-btn');
+  btns.forEach(btn => {
+    const t = btn.getAttribute('data-type');
+    const count = t === 'ALL'
+      ? liveData.funds.length
+      : liveData.funds.filter(f => f.type === t).length;
+    const label = t === 'ALL' ? 'Tất cả' : 'Quỹ ' + t;
+    btn.innerText = `${label} (${count})`;
+  });
+  populateExtraFilters();
+  const statusEl = document.getElementById('data-status');
+  if (statusEl) {
+    statusEl.innerText =
+      `Nguồn dữ liệu: Fmarket • Tổng cộng ${liveData.funds.length} quỹ mở • Tick chọn 2–3 quỹ để đối chiếu phí & trùng lặp danh mục • Cập nhật lúc: ${liveData.updated_at}`;
+  }
+}
 
- function toggleCompare(code) {
- const idx = selectedCodes.indexOf(code);
- if (idx > -1) {
- selectedCodes.splice(idx, 1);
- } else {
- if (selectedCodes.length >= 3) return;
- selectedCodes.push(code);
- }
- renderComparison();
- renderFunds();
- }
+function setType(type, btn) {
+  currentType = type;
+  showAllMobileFunds = false;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFunds();
+}
 
- function clearCompare() {
- selectedCodes = [];
- renderComparison();
- renderFunds();
- }
+function toggleMobileFunds() {
+  showAllMobileFunds = !showAllMobileFunds;
+  renderFunds();
+  if (!showAllMobileFunds) {
+    document.getElementById('bang-quy')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
 
- function selectPreset() {
- const preferred = ['VESAF', 'DCDS', 'VMEEF'];
- const found = preferred.filter(c => liveData.funds.some(f => f.code === c));
- selectedCodes = found.length >= 2
- ? found
- : liveData.funds.slice(0, 3).map(f => f.code);
- renderComparison();
- renderFunds();
- document.getElementById('compare-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
- }
+function fmtPct(val, isBest = false) {
+  if (val === null || val === undefined || isNaN(val)) return '<span style="color:#94a3b8;">—</span>';
+  const num = Number(val);
+  const sign = num > 0 ? '+' : '';
+  const cls = num >= 0 ? 'pos' : 'neg';
+  const badge = isBest ? '<span class="best-badge">Cao nhất</span>' : '';
+  return `<span class="${cls}">${sign}${num.toFixed(2).replace('.', ',')}%</span>${badge}`;
+}
 
- function getBestCode(funds, key) {
- let bestCode = null;
- let maxVal = -Infinity;
- funds.forEach(f => {
- const v = Number(f[key]);
- if (f[key] !== null && f[key] !== undefined && !isNaN(v) && v > maxVal) {
- maxVal = v;
- bestCode = f.code;
- }
- });
- return maxVal > 0 ? bestCode : null;
- }
+function fmtNav(val) {
+  if (!val) return '—';
+  return Number(val).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' đ';
+}
 
- function renderComparison() {
- const panel = document.getElementById('compare-panel');
- const selectedFunds = selectedCodes
- .map(code => liveData.funds.find(f => f.code === code))
- .filter(Boolean);
+function fmtAumShort(fund) {
+  if (fund.aumStr) return fund.aumStr;
+  if (fund.aum && !isNaN(fund.aum)) {
+    const ty = Number(fund.aum) / 1e9;
+    return ty >= 1 ? `${ty.toFixed(1).replace('.', ',')} tỷ` : `${Math.round(Number(fund.aum) / 1e6)} tr`;
+  }
+  return '';
+}
 
- if (selectedFunds.length === 0) {
- panel.classList.remove('visible');
- panel.innerHTML = '';
- return;
- }
+function fmtMgmtFee(val) {
+  if (val === null || val === undefined || val === '' || isNaN(val)) return '—';
+  return `${Number(val).toFixed(2).replace('.', ',')}%/năm`;
+}
 
- panel.classList.add('visible');
+function formatTierRangeLabel(tier, isMoney) {
+  const unitLabel = isMoney ? 'tr' : (tier.unit === 'DAY' ? ' ngày' : 'T');
+  const fmtBound = (v) => {
+    if (v === null || v === undefined) return '';
+    if (isMoney) return Math.round(Number(v) / 1e6) + 'tr';
+    return Number(v) + unitLabel;
+  };
+  const hasMin = tier.min !== null && tier.min !== undefined && Number(tier.min) > 0;
+  const hasMax = tier.max !== null && tier.max !== undefined;
+  if (!hasMin && hasMax) return `<${fmtBound(tier.max)}`;
+  if (hasMin && hasMax) return `${fmtBound(tier.min)}–${fmtBound(tier.max)}`;
+  if (hasMin && !hasMax) return `≥${fmtBound(tier.min)}`;
+  return 'Mọi mức';
+}
 
- const chipsHtml = selectedFunds.map(f => `
- <span class="chip">
- ${f.code}
- <button title="Bỏ chọn ${f.code}" onclick="toggleCompare('${f.code}')">×</button>
- </span>
- `).join('');
+function formatFeeScheduleHtml(tiers, fallbackText = '—') {
+  if (!Array.isArray(tiers) || tiers.length === 0) return `<span style="color:#94a3b8;">${fallbackText}</span>`;
+  const allZero = tiers.every(t => Number(t.fee) === 0);
+  if (allZero) return `<span class="pos">0% (Miễn phí)</span>`;
+  const isMoney = tiers[0].unit === 'MONEY';
+  return `<div class="fee-tier-list">${tiers.map(t => {
+    const range = formatTierRangeLabel(t, isMoney);
+    const feeStr = Number(t.fee) === 0 ? '0%' : `${Number(t.fee).toFixed(2).replace(/\.?0+$/, '').replace('.', ',')}%`;
+    return `<span class="fee-tier-pill">${range}: <strong>${feeStr}</strong></span>`;
+  }).join('')}</div>`;
+}
 
- if (selectedFunds.length === 1) {
- panel.innerHTML = `
- <div class="compare-top" style="margin-bottom:0;">
- <div class="compare-actions">
- <span class="compare-title">Đã chọn 1/3 quỹ:</span>
- ${chipsHtml}
- <span class="compare-note">— Hãy tick chọn thêm <strong>1 đến 2 quỹ nữa</strong> trên danh sách bên dưới để mở bảng đối chiếu trực tiếp.</span>
- </div>
- <button class="btn-clear" onclick="clearCompare()">Bỏ chọn</button>
- </div>
- `;
- return;
- }
+function getTagClass(type) {
+  if (type === 'Cổ phiếu') return 'tag tag-stock';
+  if (type === 'Trái phiếu') return 'tag tag-bond';
+  if (type === 'Cân bằng') return 'tag tag-balanced';
+  return 'tag';
+}
 
- const bestM6 = getBestCode(selectedFunds, 'm6');
- const bestY1 = getBestCode(selectedFunds, 'y1');
- const bestY3 = getBestCode(selectedFunds, 'y3');
- const bestInc = getBestCode(selectedFunds, 'inception');
+/* --- Ý 5: Mini Sparkline 1 năm từ window.HISTORY_DATA --- */
+function renderSparklineSvg(code) {
+  const hAssets = window.HISTORY_DATA && window.HISTORY_DATA.assets;
+  const asset = hAssets && hAssets[code];
+  if (!asset || !Array.isArray(asset.series) || asset.series.length < 5) return '';
 
- const colHeaders = selectedFunds.map(f => `
- <th>
- <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
- <span style="font-size:1.05rem;">${f.code}</span>
- <button class="btn-clear" style="padding:2px 8px;" onclick="toggleCompare('${f.code}')">Bỏ</button>
- </div>
- </th>
- `).join('');
+  const series = asset.series;
+  const lastDateStr = series[series.length - 1][0];
+  const [ly, lm, ld] = lastDateStr.split('-').map(Number);
+  const cutoff = new Date(ly - 1, lm - 1, ld);
+  const cy = cutoff.getFullYear();
+  const cm = String(cutoff.getMonth() + 1).padStart(2, '0');
+  const cd = String(cutoff.getDate()).padStart(2, '0');
+  const cutoffStr = `${cy}-${cm}-${cd}`;
 
- panel.innerHTML = `
- <div class="compare-top">
- <div class="compare-actions">
- <span class="compare-title">⚖️ Bảng Đối chiếu Trực tiếp (${selectedFunds.length}/3 Quỹ mở)</span>
- ${chipsHtml}
- </div>
- <div style="display:flex; gap:8px; flex-wrap:wrap;">
- <button class="btn-share-action primary-share" style="padding:5px 12px; font-size:0.82rem;" onclick="backtestComparedFunds()">🧪 Backtest nhóm quỹ này ↑</button>
- <button class="btn-clear" onclick="clearCompare()">Xóa tất cả</button>
- </div>
- </div>
- <div class="compare-table-wrap">
- <table class="compare-table">
- <thead>
- <tr>
- <th style="width:190px;">Chỉ tiêu so sánh</th>
- ${colHeaders}
- </tr>
- </thead>
- <tbody>
- <tr>
- <td class="metric-label">Tên đầy đủ quỹ</td>
- ${selectedFunds.map(f => `<td style="font-size:0.84rem; color:#475569;"><span class="m-col-head">${f.code}</span><div class="m-col-val">${f.name || '—'}</div></td>`).join('')}
- </tr>
- <tr>
- <td class="metric-label">Công ty Quản lý Quỹ</td>
- ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val"><strong>${f.company || '—'}</strong></div></td>`).join('')}
- </tr>
- <tr>
- <td class="metric-label">Phân loại quỹ</td>
- ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val"><span class="${getTagClass(f.type)}">${f.type}</span></div></td>`).join('')}
- </tr>
- <tr>
- <td class="metric-label">Giá NAV hiện tại</td>
- ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val"><strong>${fmtNav(f.nav)}</strong><span class="fund-name">${f.navDate || ''}</span></div></td>`).join('')}
- </tr>
- <tr>
- <td class="metric-label">Lợi nhuận 6 tháng</td>
- ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${fmtPct(f.m6, f.code === bestM6)}</div></td>`).join('')}
- </tr>
- <tr>
- <td class="metric-label">Lợi nhuận 1 năm</td>
- ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${fmtPct(f.y1, f.code === bestY1)}</div></td>`).join('')}
- </tr>
- <tr>
- <td class="metric-label">Lợi nhuận 3 năm</td>
- ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${fmtPct(f.y3, f.code === bestY3)}</div></td>`).join('')}
- </tr>
- <tr>
- <td class="metric-label">Từ khi thành lập</td>
- ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${fmtPct(f.inception, f.code === bestInc)}</div></td>`).join('')}
- </tr>
- ${(() => {
-   const getHoldingsSummary = (f) => {
-     const raw = f.topHoldings || f.holdings || f.assetAllocation || f.allocation;
-     if (!raw) return null;
-     if (typeof raw === 'string') return raw;
-     if (Array.isArray(raw)) {
-       return raw.slice(0, 5).map(item => {
-         if (typeof item === 'string') return item;
-         const c = item.code || item.symbol || item.name || '';
-         const p = item.pct !== undefined ? item.pct : (item.weight !== undefined ? item.weight : item.ratio);
-         return p !== undefined ? `${c} (${p}%)` : c;
-       }).filter(Boolean).join(', ');
-     }
-     if (typeof raw === 'object') {
-       return Object.entries(raw).map(([k, v]) => `${k}: ${v}%`).join(' • ');
-     }
-     return null;
-   };
-   const hasAnyHoldings = selectedFunds.some(f => Boolean(getHoldingsSummary(f)));
-   if (!hasAnyHoldings) return '';
-   return `<tr>
-     <td class="metric-label">Danh mục / Tỷ trọng nổi bật</td>
-     ${selectedFunds.map(f => `<td style="font-size:0.83rem; color:#334155;"><span class="m-col-head">${f.code}</span><div class="m-col-val">${getHoldingsSummary(f) || '—'}</div></td>`).join('')}
-   </tr>`;
- })()}
- </tbody>
- </table>
- </div>
- `;
- }
+  let sub = series.filter(pt => pt[0] >= cutoffStr);
+  if (sub.length < 4) sub = series.slice(-26);
 
- function renderFunds() {
- const keyword = (document.getElementById('search-input').value || '').trim().toLowerCase();
- const sortBy = document.getElementById('sort-select').value;
+  const maxPts = 26;
+  if (sub.length > maxPts) {
+    const sampled = [];
+    const step = (sub.length - 1) / (maxPts - 1);
+    for (let i = 0; i < maxPts; i++) {
+      sampled.push(sub[Math.round(i * step)]);
+    }
+    sub = sampled;
+  }
 
- let list = liveData.funds.filter(f => {
- const matchType = currentType === 'ALL' || f.type === currentType;
- const matchKey = !keyword ||
- (f.code && f.code.toLowerCase().includes(keyword)) ||
- (f.name && f.name.toLowerCase().includes(keyword)) ||
- (f.company && f.company.toLowerCase().includes(keyword));
- return matchType && matchKey;
- });
+  const vals = sub.map(p => Number(p[1]));
+  const minV = Math.min(...vals);
+  const maxV = Math.max(...vals);
+  const span = maxV - minV || 1;
+  const w = 78;
+  const h = 24;
+  const pad = 2;
 
- const getSortVal = (item) => {
-   const raw = item[sortBy];
-   return (raw !== null && raw !== undefined && raw !== '' && !isNaN(Number(raw))) ? Number(raw) : -9999;
- };
- list.sort((a, b) => getSortVal(b) - getSortVal(a));
+  const pts = vals.map((v, i) => {
+    const x = pad + (i / (vals.length - 1)) * (w - pad * 2);
+    const y = h - pad - ((v - minV) / span) * (h - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
 
- const isMobile = window.innerWidth <= 768;
- const moreWrap = document.getElementById('mobile-more-wrap');
- const moreBtn = document.getElementById('btn-more-funds');
- let visibleList = list;
+  const firstV = vals[0];
+  const lastV = vals[vals.length - 1];
+  const stroke = lastV > firstV * 1.002 ? '#059669' : (lastV < firstV * 0.998 ? '#dc2626' : '#64748b');
 
- if (isMobile && !keyword && list.length > MOBILE_INITIAL_LIMIT) {
- moreWrap.classList.add('has-more');
- if (!showAllMobileFunds) {
- visibleList = list.slice(0, MOBILE_INITIAL_LIMIT);
- moreBtn.innerText = `Xem thêm ${list.length - MOBILE_INITIAL_LIMIT} quỹ mở khác ↓`;
- } else {
- moreBtn.innerText = `Thu gọn danh sách (về ${MOBILE_INITIAL_LIMIT} quỹ đầu) ↑`;
- }
- } else {
- moreWrap.classList.remove('has-more');
- }
+  return `<svg class="fund-sparkline" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+}
 
- const maxReached = selectedCodes.length >= 3;
- const tbody = document.getElementById('fund-tbody');
- tbody.innerHTML = visibleList.map(f => {
- const isChecked = selectedCodes.includes(f.code);
- const disabledAttr = (!isChecked && maxReached) ? 'disabled' : '';
- const hasHist = Boolean(histData.assets && histData.assets[f.code]);
- const btBtnHtml = hasHist
- ? `<button type="button" class="btn-mini-bt" onclick="backtestSingleFund('${f.code}')" title="Chạy giả lập DCA lịch sử cho quỹ ${f.code}">🧪 Backtest</button>`
- : '';
- return `
- <tr class="${isChecked ? 'selected-row' : ''}">
- <td class="chk-cell">
- <input
- type="checkbox"
- class="fund-chk"
- ${isChecked ? 'checked' : ''}
- ${disabledAttr}
- onchange="toggleCompare('${f.code}')"
- title="Chọn để so sánh quỹ ${f.code}"
- />
- </td>
- <td>
- <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
- <strong>${f.code}</strong>
- ${btBtnHtml}
- </div>
- <span class="fund-name">${f.name || ''}</span>
- </td>
- <td>${f.company || '—'}</td>
- <td><span class="${getTagClass(f.type)}">${f.type}</span></td>
- <td><strong>${fmtNav(f.nav)}</strong><span class="fund-name">${f.navDate || ''}</span></td>
- <td data-label="6 tháng">${fmtPct(f.m6)}</td>
- <td data-label="1 năm">${fmtPct(f.y1)}</td>
- <td data-label="3 năm">${fmtPct(f.y3)}</td>
- </tr>
- `;
- }).join('');
- }
+/* --- Ý 4: Phân tích độ trùng lặp danh mục (dùng chung cho Bảng so sánh & Backtest) --- */
+function computePortfolioOverlapData(codes) {
+  const fundsWithHoldings = codes
+    .map(c => getFundByCode(c))
+    .filter(f => f && Array.isArray(f.topHoldings) && f.topHoldings.length > 0);
+
+  if (fundsWithHoldings.length < 2) return null;
+
+  const codeMap = {};
+  fundsWithHoldings.forEach(f => {
+    f.topHoldings.forEach(h => {
+      if (!h.code) return;
+      if (!codeMap[h.code]) codeMap[h.code] = [];
+      codeMap[h.code].push({
+        fundCode: f.code,
+        pct: Number(h.pct) || 0,
+        industry: h.industry || ''
+      });
+    });
+  });
+
+  const sharedHoldings = Object.entries(codeMap)
+    .filter(([, arr]) => arr.length >= 2)
+    .map(([stockCode, arr]) => ({
+      stockCode,
+      industry: arr.find(x => x.industry)?.industry || '',
+      entries: arr,
+      minPct: Math.min(...arr.map(x => x.pct)),
+      avgPct: arr.reduce((s, x) => s + x.pct, 0) / fundsWithHoldings.length
+    }))
+    .sort((a, b) => b.entries.length - a.entries.length || b.minPct - a.minPct);
+
+  let overlapPct = 0;
+  if (fundsWithHoldings.length === 2) {
+    sharedHoldings.forEach(item => { overlapPct += item.minPct; });
+  } else {
+    let pairSum = 0;
+    let pairCount = 0;
+    for (let i = 0; i < fundsWithHoldings.length; i++) {
+      for (let j = i + 1; j < fundsWithHoldings.length; j++) {
+        const f1 = fundsWithHoldings[i];
+        const f2 = fundsWithHoldings[j];
+        const m2 = {};
+        f2.topHoldings.forEach(h => { m2[h.code] = Number(h.pct) || 0; });
+        let pOverlap = 0;
+        f1.topHoldings.forEach(h => {
+          if (m2[h.code]) pOverlap += Math.min(Number(h.pct) || 0, m2[h.code]);
+        });
+        pairSum += pOverlap;
+        pairCount++;
+      }
+    }
+    overlapPct = pairCount > 0 ? (pairSum / pairCount) : 0;
+  }
+
+  const indMap = {};
+  const fundsWithInd = fundsWithHoldings.filter(f => Array.isArray(f.industries) && f.industries.length > 0);
+  if (fundsWithInd.length >= 2) {
+    fundsWithInd.forEach(f => {
+      f.industries.forEach(ind => {
+        if (!indMap[ind.name]) indMap[ind.name] = [];
+        indMap[ind.name].push({ fundCode: f.code, pct: Number(ind.pct) || 0 });
+      });
+    });
+  }
+  const sharedIndustries = Object.entries(indMap)
+    .filter(([, arr]) => arr.length >= 2)
+    .map(([name, arr]) => ({
+      name,
+      avgPct: arr.reduce((s, x) => s + x.pct, 0) / fundsWithInd.length,
+      minPct: Math.min(...arr.map(x => x.pct))
+    }))
+    .sort((a, b) => b.avgPct - a.avgPct)
+    .slice(0, 3);
+
+  return {
+    fundCount: fundsWithHoldings.length,
+    fundCodes: fundsWithHoldings.map(f => f.code),
+    overlapPct: Number(overlapPct.toFixed(1)),
+    sharedHoldings,
+    sharedIndustries
+  };
+}
+
+function renderPortfolioOverlapHtml(codes, titlePrefix = '🧬 Soi độ trùng lặp danh mục') {
+  const data = computePortfolioOverlapData(codes);
+  if (!data) return '';
+
+  const level = data.overlapPct >= 25 ? 'high' : (data.overlapPct >= 10 ? 'mid' : 'low');
+  const levelLabel = level === 'high'
+    ? 'Trùng lặp cao — Rủi ro tập trung'
+    : (level === 'mid' ? 'Trùng lặp vừa phải' : 'Độ phân tán tốt');
+
+  const pillsHtml = data.sharedHoldings.length > 0
+    ? data.sharedHoldings.slice(0, 8).map(item => {
+        const detail = item.entries.map(e => `${e.fundCode}: ${e.pct.toFixed(1).replace('.', ',')}%`).join(' • ');
+        return `<span class="overlap-pill" title="${escapeHtml(detail)}"><strong>${escapeHtml(item.stockCode)}</strong> (${detail})</span>`;
+      }).join('')
+    : '<span style="font-size:0.83rem; color:#475569;">Top 10 danh mục của các quỹ không trùng mã nào với nhau.</span>';
+
+  const indHtml = data.sharedIndustries.length > 0
+    ? `<div class="overlap-ind-row">Ngành tập trung chung: ${data.sharedIndustries.map(i => `<strong>${escapeHtml(i.name)}</strong> (~${i.avgPct.toFixed(1).replace('.', ',')}%)`).join(' • ')}</div>`
+    : '';
+
+  const advice = level === 'high'
+    ? `Top 10 danh mục của <strong>${data.fundCodes.join(', ')}</strong> trùng nhau khoảng <strong>${data.overlapPct.toFixed(1).replace('.', ',')}%</strong>. Mua cả nhóm này chưa chắc giúp đa dạng hóa tốt hơn mà có thể đang dồn vốn vào cùng một rổ cổ phiếu.`
+    : (level === 'mid'
+      ? `Các quỹ trùng nhau khoảng <strong>${data.overlapPct.toFixed(1).replace('.', ',')}%</strong> ở một số mã đầu ngành — mức phổ biến với quỹ cổ phiếu Việt Nam.`
+      : `Mức trùng lặp Top 10 giữa các quỹ chỉ khoảng <strong>${data.overlapPct.toFixed(1).replace('.', ',')}%</strong> — giúp danh mục phân tán rủi ro khá tốt.`);
+
+  return `
+    <div class="overlap-card level-${level}">
+      <div class="overlap-head">
+        <span class="overlap-title">${titlePrefix} (${data.fundCodes.join(' • ')})</span>
+        <span class="overlap-badge ${level}">${levelLabel}: ${data.overlapPct.toFixed(1).replace('.', ',')}%</span>
+      </div>
+      <div class="overlap-pills">${pillsHtml}</div>
+      ${indHtml}
+      <div class="overlap-note">${advice}</div>
+    </div>
+  `;
+}
+
+function toggleCompare(code) {
+  const idx = selectedCodes.indexOf(code);
+  if (idx > -1) {
+    selectedCodes.splice(idx, 1);
+  } else {
+    if (selectedCodes.length >= 3) return;
+    selectedCodes.push(code);
+  }
+  renderComparison();
+  renderFunds();
+}
+
+function clearCompare() {
+  selectedCodes = [];
+  renderComparison();
+  renderFunds();
+}
+
+function selectPreset() {
+  const preferred = ['VESAF', 'DCDS', 'VMEEF'];
+  const found = preferred.filter(c => liveData.funds.some(f => f.code === c));
+  selectedCodes = found.length >= 2
+    ? found
+    : liveData.funds.slice(0, 3).map(f => f.code);
+  renderComparison();
+  renderFunds();
+  document.getElementById('compare-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function getBestCode(funds, key, lowerIsBetter = false) {
+  let bestCode = null;
+  let bestVal = lowerIsBetter ? Infinity : -Infinity;
+  funds.forEach(f => {
+    const raw = f[key];
+    if (raw === null || raw === undefined || raw === '' || isNaN(Number(raw))) return;
+    const v = Number(raw);
+    if (lowerIsBetter ? v < bestVal : v > bestVal) {
+      bestVal = v;
+      bestCode = f.code;
+    }
+  });
+  if (bestCode === null) return null;
+  return lowerIsBetter ? bestCode : (bestVal > 0 ? bestCode : null);
+}
+
+function renderComparison() {
+  const panel = document.getElementById('compare-panel');
+  if (!panel) return;
+  const selectedFunds = selectedCodes
+    .map(code => liveData.funds.find(f => f.code === code))
+    .filter(Boolean);
+
+  if (selectedFunds.length === 0) {
+    panel.classList.remove('visible');
+    panel.innerHTML = '';
+    return;
+  }
+
+  panel.classList.add('visible');
+
+  const chipsHtml = selectedFunds.map(f => `
+    <span class="chip">
+      ${f.code}
+      <button title="Bỏ chọn ${f.code}" onclick="toggleCompare('${f.code}')">×</button>
+    </span>
+  `).join('');
+
+  if (selectedFunds.length === 1) {
+    panel.innerHTML = `
+      <div class="compare-top" style="margin-bottom:0;">
+        <div class="compare-actions">
+          <span class="compare-title">Đã chọn 1/3 quỹ:</span>
+          ${chipsHtml}
+          <span class="compare-note">— Hãy tick chọn thêm <strong>1 đến 2 quỹ nữa</strong> trên danh sách bên dưới để mở bảng đối chiếu trực tiếp.</span>
+        </div>
+        <button class="btn-clear" onclick="clearCompare()">Bỏ chọn</button>
+      </div>
+    `;
+    return;
+  }
+
+  const bestM6 = getBestCode(selectedFunds, 'm6');
+  const bestYtd = getBestCode(selectedFunds, 'ytd');
+  const bestY1 = getBestCode(selectedFunds, 'y1');
+  const bestY3 = getBestCode(selectedFunds, 'y3');
+  const bestY5 = getBestCode(selectedFunds, 'y5');
+  const bestInc = getBestCode(selectedFunds, 'inception');
+  const bestMgmt = getBestCode(selectedFunds, 'managementFee', true);
+  const bestAum = getBestCode(selectedFunds, 'aum');
+
+  const colHeaders = selectedFunds.map(f => `
+    <th>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <button type="button" class="fund-code-link" onclick="openFundDetailModal('${f.code}')">${f.code}</button>
+        <button class="btn-clear" style="padding:2px 8px;" onclick="toggleCompare('${f.code}')">Bỏ</button>
+      </div>
+    </th>
+  `).join('');
+
+  const optionalRows = [];
+  if (selectedFunds.some(f => f.aum || f.aumStr)) {
+    optionalRows.push(`
+      <tr>
+        <td class="metric-label">Quy mô quỹ (AUM)</td>
+        ${selectedFunds.map(f => {
+          const badge = f.code === bestAum ? '<span class="best-badge">Lớn nhất</span>' : '';
+          return `<td><span class="m-col-head">${f.code}</span><div class="m-col-val"><strong>${fmtAumShort(f) || '—'}</strong>${badge}</div></td>`;
+        }).join('')}
+      </tr>
+    `);
+  }
+  if (selectedFunds.some(f => f.inceptionDate)) {
+    optionalRows.push(`
+      <tr>
+        <td class="metric-label">Ngày thành lập</td>
+        ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${f.inceptionDate || '—'}</div></td>`).join('')}
+      </tr>
+    `);
+  }
+  if (selectedFunds.some(f => f.riskLevel)) {
+    optionalRows.push(`
+      <tr>
+        <td class="metric-label">Mức độ rủi ro</td>
+        ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${f.riskLevel || '—'}</div></td>`).join('')}
+      </tr>
+    `);
+  }
+  if (selectedFunds.some(f => f.managementFee !== null && f.managementFee !== undefined)) {
+    optionalRows.push(`
+      <tr>
+        <td class="metric-label">Phí quản lý (%/năm)</td>
+        ${selectedFunds.map(f => {
+          const badge = f.code === bestMgmt ? '<span class="best-badge">Thấp nhất</span>' : '';
+          return `<td><span class="m-col-head">${f.code}</span><div class="m-col-val"><strong>${fmtMgmtFee(f.managementFee)}</strong>${badge}</div></td>`;
+        }).join('')}
+      </tr>
+    `);
+  }
+  if (selectedFunds.some(f => Array.isArray(f.buyFees) && f.buyFees.length > 0)) {
+    optionalRows.push(`
+      <tr>
+        <td class="metric-label">Phí mua (Fmarket)</td>
+        ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${formatFeeScheduleHtml(f.buyFees)}</div></td>`).join('')}
+      </tr>
+    `);
+  }
+  if (selectedFunds.some(f => Array.isArray(f.sellFees) && f.sellFees.length > 0)) {
+    optionalRows.push(`
+      <tr>
+        <td class="metric-label">Phí bán (theo thời gian giữ)</td>
+        ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${formatFeeScheduleHtml(f.sellFees)}</div></td>`).join('')}
+      </tr>
+    `);
+  }
+
+  const getHoldingsSummary = (f) => {
+    const raw = f.topHoldings || f.holdings;
+    if (Array.isArray(raw) && raw.length > 0) {
+      return raw.slice(0, 5).map(item => {
+        if (typeof item === 'string') return item;
+        const c = item.code || item.symbol || item.name || '';
+        const p = item.pct !== undefined && item.pct !== null ? item.pct : (item.weight !== undefined ? item.weight : item.ratio);
+        return p !== undefined && p !== null ? `${c} (${p}%)` : c;
+      }).filter(Boolean).join(', ');
+    }
+    return null;
+  };
+  const getAllocSummary = (f) => {
+    const raw = f.assetAllocation || f.allocation;
+    if (Array.isArray(raw) && raw.length > 0) {
+      return raw.map(a => `${a.name || a.code}: ${a.pct}%`).join(' • ');
+    }
+    return null;
+  };
+
+  const allocRow = selectedFunds.some(f => Boolean(getAllocSummary(f)))
+    ? `<tr>
+        <td class="metric-label">Tỷ trọng tài sản</td>
+        ${selectedFunds.map(f => `<td style="font-size:0.83rem; color:#334155;"><span class="m-col-head">${f.code}</span><div class="m-col-val">${getAllocSummary(f) || '—'}</div></td>`).join('')}
+      </tr>`
+    : '';
+
+  const holdingsRow = selectedFunds.some(f => Boolean(getHoldingsSummary(f)))
+    ? `<tr>
+        <td class="metric-label">Top 5 danh mục nắm giữ</td>
+        ${selectedFunds.map(f => `<td style="font-size:0.83rem; color:#334155;"><span class="m-col-head">${f.code}</span><div class="m-col-val">${getHoldingsSummary(f) || '—'}</div></td>`).join('')}
+      </tr>`
+    : '';
+
+  const ytdRow = selectedFunds.some(f => f.ytd !== null && f.ytd !== undefined)
+    ? `<tr>
+        <td class="metric-label">Từ đầu năm (YTD)</td>
+        ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${fmtPct(f.ytd, f.code === bestYtd)}</div></td>`).join('')}
+      </tr>`
+    : '';
+
+  const y5Row = selectedFunds.some(f => f.y5 !== null && f.y5 !== undefined)
+    ? `<tr>
+        <td class="metric-label">Lợi nhuận 5 năm</td>
+        ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${fmtPct(f.y5, f.code === bestY5)}</div></td>`).join('')}
+      </tr>`
+    : '';
+
+  const overlapHtml = renderPortfolioOverlapHtml(selectedCodes, '🧬 Kiểm tra trùng lặp danh mục');
+
+  panel.innerHTML = `
+    <div class="compare-top">
+      <div class="compare-actions">
+        <span class="compare-title">⚖️ Bảng Đối chiếu Trực tiếp (${selectedFunds.length}/3 Quỹ mở)</span>
+        ${chipsHtml}
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-share-action primary-share" style="padding:5px 12px; font-size:0.82rem;" onclick="backtestComparedFunds()">🧪 Backtest nhóm quỹ này ↑</button>
+        <button class="btn-clear" onclick="clearCompare()">Xóa tất cả</button>
+      </div>
+    </div>
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th style="width:205px;">Chỉ tiêu so sánh</th>
+            ${colHeaders}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="metric-label">Tên đầy đủ quỹ</td>
+            ${selectedFunds.map(f => `<td style="font-size:0.84rem; color:#475569;"><span class="m-col-head">${f.code}</span><div class="m-col-val">${f.name || '—'}</div></td>`).join('')}
+          </tr>
+          <tr>
+            <td class="metric-label">Công ty Quản lý Quỹ</td>
+            ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val"><strong>${f.company || '—'}</strong></div></td>`).join('')}
+          </tr>
+          <tr>
+            <td class="metric-label">Phân loại quỹ</td>
+            ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val"><span class="${getTagClass(f.type)}">${f.type}</span></div></td>`).join('')}
+          </tr>
+          <tr>
+            <td class="metric-label">Giá NAV hiện tại</td>
+            ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val"><strong>${fmtNav(f.nav)}</strong><span class="fund-name">${f.navDate || ''}</span></div></td>`).join('')}
+          </tr>
+          ${optionalRows.join('')}
+          ${ytdRow}
+          <tr>
+            <td class="metric-label">Lợi nhuận 6 tháng</td>
+            ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${fmtPct(f.m6, f.code === bestM6)}</div></td>`).join('')}
+          </tr>
+          <tr>
+            <td class="metric-label">Lợi nhuận 1 năm</td>
+            ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${fmtPct(f.y1, f.code === bestY1)}</div></td>`).join('')}
+          </tr>
+          <tr>
+            <td class="metric-label">Lợi nhuận 3 năm</td>
+            ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${fmtPct(f.y3, f.code === bestY3)}${f.y3Ann !== null && f.y3Ann !== undefined ? `<span class="sub-note">(TB ${Number(f.y3Ann).toFixed(2).replace('.', ',')}%/năm)</span>` : ''}</div></td>`).join('')}
+          </tr>
+          ${y5Row}
+          <tr>
+            <td class="metric-label">Từ khi thành lập</td>
+            ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${fmtPct(f.inception, f.code === bestInc)}</div></td>`).join('')}
+          </tr>
+          ${allocRow}
+          ${holdingsRow}
+        </tbody>
+      </table>
+    </div>
+    ${overlapHtml}
+  `;
+}
+
+/* --- Ý 2: Modal Hồ sơ chi tiết quỹ --- */
+function buildDonutSvg(allocList) {
+  if (!Array.isArray(allocList) || allocList.length === 0) return '';
+  const defaultColors = ['#2563eb', '#059669', '#d97706', '#64748b'];
+  const r = 42;
+  const c = 2 * Math.PI * r;
+  let offset = 0;
+
+  const circles = allocList.map((item, idx) => {
+    const pct = Math.max(0, Number(item.pct) || 0);
+    const dash = (pct / 100) * c;
+    const color = item.color || defaultColors[idx % defaultColors.length];
+    const seg = `<circle cx="56" cy="56" r="${r}" fill="transparent" stroke="${color}" stroke-width="18" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 56 56)"/>`;
+    offset += dash;
+    return seg;
+  }).join('');
+
+  const legend = allocList.map((item, idx) => {
+    const color = item.color || defaultColors[idx % defaultColors.length];
+    return `<div class="donut-legend-item"><span class="donut-dot" style="background:${color};"></span><span>${escapeHtml(item.name || item.code)}: <strong>${Number(item.pct).toFixed(2).replace('.', ',')}%</strong></span></div>`;
+  }).join('');
+
+  return `
+    <div class="fund-donut-wrap">
+      <svg width="112" height="112" viewBox="0 0 112 112">${circles}</svg>
+      <div class="fund-donut-legend">${legend}</div>
+    </div>
+  `;
+}
+
+function openFundDetailModal(code) {
+  const f = getFundByCode(code);
+  const modal = document.getElementById('fund-detail-modal');
+  const titleEl = document.getElementById('fund-modal-title');
+  const badgeEl = document.getElementById('fund-modal-badge');
+  const bodyEl = document.getElementById('fund-modal-body');
+  if (!f || !modal || !bodyEl) return;
+
+  if (badgeEl) badgeEl.innerText = `${f.type}${f.riskLevel ? ' • Rủi ro: ' + f.riskLevel : ''}`;
+  if (titleEl) titleEl.innerText = `${f.code} — ${f.name || ''}`;
+
+  const aumTxt = fmtAumShort(f) || 'Chưa công bố';
+  const buyMinTxt = f.buyMin ? fmtNav(f.buyMin) : 'Theo quy định quỹ';
+  const tradingTxt = Array.isArray(f.tradingDays) && f.tradingDays.length > 0 ? f.tradingDays.join(', ') : 'Đang cập nhật';
+  const isCompared = selectedCodes.includes(f.code);
+  const hasHist = Boolean(window.HISTORY_DATA && window.HISTORY_DATA.assets && window.HISTORY_DATA.assets[f.code]);
+
+  const perfItems = [
+    ['1 tháng', f.m1],
+    ['3 tháng', f.m3],
+    ['6 tháng', f.m6],
+    ['Từ đầu năm (YTD)', f.ytd],
+    ['1 năm', f.y1],
+    ['3 năm', f.y3],
+    ['5 năm', f.y5],
+    ['Từ thành lập', f.inception]
+  ].filter(([, val]) => val !== null && val !== undefined);
+
+  const perfHtml = perfItems.map(([lbl, val]) => `
+    <div class="fm-perf-box">
+      <span class="fm-perf-lbl">${lbl}</span>
+      <span class="fm-perf-val">${fmtPct(val)}</span>
+    </div>
+  `).join('');
+
+  const allocHtml = Array.isArray(f.assetAllocation) && f.assetAllocation.length > 0
+    ? `<div class="fm-section"><h4>🍰 Cơ cấu phân bổ tài sản</h4>${buildDonutSvg(f.assetAllocation)}</div>`
+    : '';
+
+  const holdingsHtml = Array.isArray(f.topHoldings) && f.topHoldings.length > 0
+    ? `<div class="fm-section">
+        <h4>🏆 Top ${f.topHoldings.length} danh mục nắm giữ lớn nhất</h4>
+        <div class="fm-holdings-grid">
+          ${f.topHoldings.map((h, i) => `
+            <div class="fm-holding-row">
+              <span><strong>${i + 1}. ${escapeHtml(h.code)}</strong> <small style="color:#64748b;">${escapeHtml(h.industry)}</small></span>
+              <strong>${h.pct !== null && h.pct !== undefined ? Number(h.pct).toFixed(2).replace('.', ',') + '%' : '—'}</strong>
+            </div>
+          `).join('')}
+        </div>
+      </div>`
+    : '';
+
+  const industriesHtml = Array.isArray(f.industries) && f.industries.length > 0
+    ? `<div class="fm-section">
+        <h4>🏭 Phân bổ theo ngành</h4>
+        <div class="fm-ind-list">
+          ${f.industries.slice(0, 8).map(ind => `
+            <div class="fm-ind-item">
+              <div class="fm-ind-top"><span>${escapeHtml(ind.name)}</span><strong>${Number(ind.pct).toFixed(2).replace('.', ',')}%</strong></div>
+              <div class="fm-ind-bar"><div style="width:${Math.min(100, Number(ind.pct) || 0)}%;"></div></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>`
+    : '';
+
+  const docsHtml = Array.isArray(f.documents) && f.documents.length > 0
+    ? `<div class="fm-section">
+        <h4>📄 Tài liệu pháp lý quỹ</h4>
+        <div class="fm-docs-row">
+          ${f.documents.map(doc => `<a href="${escapeHtml(doc.url)}" target="_blank" rel="noopener" class="fm-doc-link">📎 ${escapeHtml(doc.name)}${doc.applyAt ? ` (${escapeHtml(doc.applyAt)})` : ''}</a>`).join('')}
+        </div>
+      </div>`
+    : '';
+
+  bodyEl.innerHTML = `
+    <div class="fm-actions-top">
+      ${hasHist ? `<button type="button" class="btn-share-action primary-share" onclick="closeFundDetailModal(); backtestSingleFund('${f.code}')">🧪 Backtest lịch sử ${f.code}</button>` : ''}
+      <button type="button" class="btn-share-action" onclick="toggleCompare('${f.code}'); openFundDetailModal('${f.code}')">${isCompared ? '✓ Đang trong bảng so sánh (Bỏ chọn)' : '⚖️ Thêm vào bảng so sánh'}</button>
+      ${f.website ? `<a href="${escapeHtml(f.website)}" target="_blank" rel="noopener" class="btn-share-action">🌐 Trang chủ quỹ ↗</a>` : ''}
+    </div>
+
+    <div class="fm-kpi-grid">
+      <div class="fm-kpi"><span class="fm-kpi-lbl">Giá NAV (${f.navDate || 'mới nhất'})</span><strong>${fmtNav(f.nav)}</strong></div>
+      <div class="fm-kpi"><span class="fm-kpi-lbl">Quy mô quỹ (AUM)</span><strong>${aumTxt}</strong></div>
+      <div class="fm-kpi"><span class="fm-kpi-lbl">Phí quản lý / năm</span><strong>${fmtMgmtFee(f.managementFee)}</strong></div>
+      <div class="fm-kpi"><span class="fm-kpi-lbl">Ngày thành lập</span><strong>${f.inceptionDate || '—'}</strong></div>
+    </div>
+
+    <div class="fm-section">
+      <h4>🏛️ Pháp lý "Kiềng 3 chân" & Vận hành</h4>
+      <div class="fm-legal-grid">
+        <div><span>Công ty QLQ:</span> <strong>${escapeHtml(f.companyFull || f.company || '—')}</strong></div>
+        <div><span>Ngân hàng giám sát:</span> <strong>${escapeHtml(f.supervisoryBank || 'Đang cập nhật')}</strong></div>
+        <div><span>Lưu ký tập trung:</span> <strong>${escapeHtml(f.depository || 'VSD')}</strong></div>
+        <div><span>Mua tối thiểu:</span> <strong>${buyMinTxt}</strong></div>
+        <div><span>Ngày khớp lệnh:</span> <strong>${escapeHtml(tradingTxt)}</strong></div>
+        <div><span>Chốt sổ lệnh:</span> <strong>${f.closedOrderAt ? escapeHtml(f.closedOrderAt) : '—'}${f.completeDays ? ` (Hoàn tất T+${f.completeDays})` : ''}</strong></div>
+      </div>
+    </div>
+
+    <div class="fm-section">
+      <h4>💰 Biểu phí giao dịch trên Fmarket</h4>
+      <div class="fm-fee-grid">
+        <div class="fm-fee-box"><span>Phí mua:</span> ${formatFeeScheduleHtml(f.buyFees, 'Đang cập nhật')}</div>
+        <div class="fm-fee-box"><span>Phí bán (theo thời gian giữ):</span> ${formatFeeScheduleHtml(f.sellFees, 'Đang cập nhật')}</div>
+      </div>
+    </div>
+
+    <div class="fm-section">
+      <h4>📈 Hiệu suất tăng trưởng NAV</h4>
+      <div class="fm-perf-grid">${perfHtml}</div>
+    </div>
+
+    ${allocHtml}
+    ${holdingsHtml}
+    ${industriesHtml}
+    ${f.description ? `<div class="fm-section"><h4>📝 Chiến lược đầu tư</h4><p class="fm-desc">${escapeHtml(f.description)}</p></div>` : ''}
+    ${docsHtml}
+  `;
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeFundDetailModal() {
+  const modal = document.getElementById('fund-detail-modal');
+  if (modal) modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeFundDetailModal();
+});
+
+function renderFunds() {
+  const keyword = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+  const companyFilter = document.getElementById('company-filter')?.value || 'ALL';
+  const riskFilter = document.getElementById('risk-filter')?.value || 'ALL';
+  const sortBy = document.getElementById('sort-select')?.value || 'y1';
+
+  let list = liveData.funds.filter(f => {
+    const matchType = currentType === 'ALL' || f.type === currentType;
+    const matchComp = companyFilter === 'ALL' || f.company === companyFilter;
+    const matchRisk = riskFilter === 'ALL' || f.riskLevel === riskFilter;
+    const matchKey = !keyword ||
+      (f.code && f.code.toLowerCase().includes(keyword)) ||
+      (f.name && f.name.toLowerCase().includes(keyword)) ||
+      (f.company && f.company.toLowerCase().includes(keyword));
+    return matchType && matchComp && matchRisk && matchKey;
+  });
+
+  const isAscSort = sortBy === 'managementFee';
+  const getSortVal = (item) => {
+    const raw = item[sortBy];
+    if (raw !== null && raw !== undefined && raw !== '' && !isNaN(Number(raw))) return Number(raw);
+    return isAscSort ? 999999 : -999999;
+  };
+  list.sort((a, b) => isAscSort ? (getSortVal(a) - getSortVal(b)) : (getSortVal(b) - getSortVal(a)));
+
+  // Cột thứ 4 tự động hiển thị đúng khung thời gian đang sắp xếp nếu người dùng chọn y5/ytd/m3/m1
+  const dynamicColMap = {
+    y5: { key: 'y5', label: '5 năm' },
+    ytd: { key: 'ytd', label: 'YTD' },
+    m3: { key: 'm3', label: '3 tháng' },
+    m1: { key: 'm1', label: '1 tháng' }
+  };
+  const col4 = dynamicColMap[sortBy] || { key: 'inception', label: 'Từ thành lập' };
+  const thCol4 = document.getElementById('th-col-4');
+  if (thCol4) thCol4.innerText = col4.label;
+
+  const isMobile = window.innerWidth <= 768;
+  const moreWrap = document.getElementById('mobile-more-wrap');
+  const moreBtn = document.getElementById('btn-more-funds');
+  let visibleList = list;
+
+  if (isMobile && !keyword && companyFilter === 'ALL' && riskFilter === 'ALL' && list.length > MOBILE_INITIAL_LIMIT) {
+    moreWrap?.classList.add('has-more');
+    if (!showAllMobileFunds) {
+      visibleList = list.slice(0, MOBILE_INITIAL_LIMIT);
+      if (moreBtn) moreBtn.innerText = `Xem thêm ${list.length - MOBILE_INITIAL_LIMIT} quỹ mở khác ↓`;
+    } else {
+      if (moreBtn) moreBtn.innerText = `Thu gọn danh sách (về ${MOBILE_INITIAL_LIMIT} quỹ đầu) ↑`;
+    }
+  } else {
+    moreWrap?.classList.remove('has-more');
+  }
+
+  const maxReached = selectedCodes.length >= 3;
+  const tbody = document.getElementById('fund-tbody');
+  if (!tbody) return;
+
+  if (visibleList.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">Không tìm thấy quỹ nào phù hợp bộ lọc hiện tại.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = visibleList.map(f => {
+    const isChecked = selectedCodes.includes(f.code);
+    const disabledAttr = (!isChecked && maxReached) ? 'disabled' : '';
+    const hasHist = Boolean(window.HISTORY_DATA && window.HISTORY_DATA.assets && window.HISTORY_DATA.assets[f.code]);
+    const btBtnHtml = hasHist
+      ? `<button type="button" class="btn-mini-bt" onclick="backtestSingleFund('${f.code}')" title="Chạy giả lập DCA lịch sử cho quỹ ${f.code}">🧪 Backtest</button>`
+      : '';
+    const detailBtnHtml = `<button type="button" class="btn-mini-detail" onclick="openFundDetailModal('${f.code}')" title="Xem hồ sơ AUM, biểu phí & Top 10 danh mục ${f.code}">🔍 Hồ sơ</button>`;
+    const sparkHtml = renderSparklineSvg(f.code);
+    const aumTxt = fmtAumShort(f);
+    const aumBadge = aumTxt ? `<span class="fund-aum-note">AUM: ${aumTxt}</span>` : '';
+    const riskNote = f.riskLevel ? `<span class="fund-name">${escapeHtml(f.riskLevel)}</span>` : '';
+
+    return `
+      <tr class="${isChecked ? 'selected-row' : ''}">
+        <td class="chk-cell">
+          <input
+            type="checkbox"
+            class="fund-chk"
+            ${isChecked ? 'checked' : ''}
+            ${disabledAttr}
+            onchange="toggleCompare('${f.code}')"
+            title="Chọn để so sánh quỹ ${f.code}"
+          />
+        </td>
+        <td>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="fund-code-link" onclick="openFundDetailModal('${f.code}')">${f.code}</button>
+            ${sparkHtml}
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:4px;">
+            ${detailBtnHtml}
+            ${btBtnHtml}
+          </div>
+          <span class="fund-name">${escapeHtml(f.name || '')}</span>
+        </td>
+        <td>
+          <div>${escapeHtml(f.company || '—')}</div>
+          ${aumBadge}
+        </td>
+        <td>
+          <span class="${getTagClass(f.type)}">${f.type}</span>
+          ${riskNote}
+        </td>
+        <td><strong>${fmtNav(f.nav)}</strong><span class="fund-name">${f.navDate || ''}</span></td>
+        <td data-label="Phí QL">${fmtMgmtFee(f.managementFee)}</td>
+        <td data-label="6 tháng">${fmtPct(f.m6)}</td>
+        <td data-label="1 năm">${fmtPct(f.y1)}</td>
+        <td data-label="3 năm">${fmtPct(f.y3)}</td>
+        <td data-label="${col4.label}">${fmtPct(f[col4.key])}</td>
+      </tr>
+    `;
+  }).join('');
+}
 
 
 ============================================================
@@ -8925,7 +10115,7 @@ initSiteViewCounter();
 ============================================================
 FILE DU LIEU MAU (15 DONG DAU): funds-data.js
 ============================================================
-window.FMARKET_DATA = {"updated_at": "21:06 26/12/2026", "total": 73, "funds": [{"code": "VFF", "name": "QUỸ ĐẦU TƯ TRÁI PHIẾU NÂNG CAO VINACAPITAL", "company": "VINACAPITAL", "type": "Trái phiếu", "nav": 27552.08, "navDate": "26/12/2026", "m6": 4.58, "y1": 8.28, "y3": 23.8, "inception": 175.52}, {"... [DA CAT BOT DONG DAI]
+window.FMARKET_DATA = {"updated_at": "21:10 27/12/2026", "total": 73, "funds": [{"code": "VFF", "name": "QUỸ ĐẦU TƯ TRÁI PHIẾU NÂNG CAO VINACAPITAL", "company": "VINACAPITAL", "type": "Trái phiếu", "nav": 27552.08, "navDate": "27/12/2026", "m6": 4.58, "y1": 8.28, "y3": 23.8, "inception": 175.52}, {"... [DA CAT BOT DONG DAI]
 
 ... [DA CAT BOT DU LIEU LICH SU] ...
 
@@ -8933,7 +10123,7 @@ window.FMARKET_DATA = {"updated_at": "21:06 26/12/2026", "total": 73, "funds": [
 FILE DU LIEU MAU (15 DONG DAU): funds.json
 ============================================================
 {
-  "updated_at": "21:06 26/12/2026",
+  "updated_at": "21:10 27/12/2026",
   "total": 73,
   "funds": [
     {
@@ -8942,7 +10132,7 @@ FILE DU LIEU MAU (15 DONG DAU): funds.json
       "company": "VINACAPITAL",
       "type": "Trái phiếu",
       "nav": 27552.08,
-      "navDate": "26/12/2026",
+      "navDate": "27/12/2026",
       "m6": 4.58,
       "y1": 8.28,
       "y3": 23.8,
@@ -8953,7 +10143,7 @@ FILE DU LIEU MAU (15 DONG DAU): funds.json
 ============================================================
 FILE DU LIEU MAU (15 DONG DAU): history-data.js
 ============================================================
-window.HISTORY_DATA = {"updated_at":"21:25 26/12/2026","total_assets":82,"assets":{"E1VFVN30":{"code":"E1VFVN30","name":"Quỹ ETF DCVFMVN30","group":"ETF & Chỉ số","subType":"ETF & Chỉ số","currency":"VND","series":[["2016-12-26",10060.0],["2016-12-27",10090.0],["2016-12-28",10080.0],["2016-12-29",10... [DA CAT BOT DONG DAI]
+window.HISTORY_DATA = {"updated_at":"21:28 27/12/2026","total_assets":82,"assets":{"E1VFVN30":{"code":"E1VFVN30","name":"Quỹ ETF DCVFMVN30","group":"ETF & Chỉ số","subType":"ETF & Chỉ số","currency":"VND","series":[["2016-12-26",10060.0],["2016-12-27",10090.0],["2016-12-28",10080.0],["2016-12-29",10... [DA CAT BOT DONG DAI]
 
 ... [DA CAT BOT DU LIEU LICH SU] ...
 
