@@ -1,12 +1,12 @@
 // Tự động cập nhật bởi GitHub Actions
 window.MARKET_DATA = {
-  "updated_at": "12:33 ngày 28/12/2026",
+  "updated_at": "18:15 ngày 28/12/2026",
   "sbvRate": 25696,
-  "brentUsd": 88.23,
-  "brentChangePct": 0.01,
-  "wtiUsd": 81.0,
-  "vnIndex": 1574.34,
-  "vnChange": 1.2,
+  "brentUsd": 88.38,
+  "brentChangePct": 0.18,
+  "wtiUsd": 80.92,
+  "vnIndex": 1556.94,
+  "vnChange": 16.2,
   "vnChangePct": -0.32,
   "domesticGold": [
     {
