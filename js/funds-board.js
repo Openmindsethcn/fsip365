@@ -658,7 +658,7 @@ function openFundDetailModal(code) {
 
   const holdingsHtml = Array.isArray(f.topHoldings) && f.topHoldings.length > 0
     ? `<div class="fm-section">
-        <h4>🏆 Top ${f.topHoldings.length} danh mục nắm giữ lớn nhất</h4>
+        <h4>🏆 Top ${f.topHoldings.length} cổ phiếu / tài sản nắm giữ lớn nhất</h4>
         <div class="fm-holdings-grid">
           ${f.topHoldings.map((h, i) => `
             <div class="fm-holding-row">

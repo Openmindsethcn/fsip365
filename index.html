@@ -59,9 +59,9 @@
  <a href="#" class="logo">FSIP<span>365</span>.com</a>
  <nav class="nav-links">
  <a href="#gia-lap-dca">Mô phỏng</a>
- <a href="#cong-cu">La bàn & Lãi kép</a>
+ <a href="#cong-cu">Hoạch định Tài sản</a>
  <a href="#bang-quy">Dữ liệu Quỹ mở</a>
- <a href="#thi-truong">Thị trường & Vàng</a>
+ <a href="#thi-truong">Vàng & Thị trường</a>
  <a href="#lien-he">Liên hệ</a>
  </nav>
  <a href="#lien-he" class="btn btn-primary">Kết nối ngay ↓</a>
@@ -71,7 +71,7 @@
  <div class="mobile-nav-wrap">
  <nav class="mobile-nav-bar" id="mobile-nav-bar" aria-label="Điều hướng nhanh">
  <a href="#gia-lap-dca" class="m-nav-pill active" data-target="gia-lap-dca">📈 Mô phỏng</a>
- <a href="#cong-cu" class="m-nav-pill" data-target="cong-cu">🧭 La bàn & Lãi kép</a>
+ <a href="#cong-cu" class="m-nav-pill" data-target="cong-cu">🧭 Hoạch định Tài sản</a>
  <a href="#bang-quy" class="m-nav-pill" data-target="bang-quy">📊 Dữ liệu Quỹ mở</a>
  <a href="#thi-truong" class="m-nav-pill" data-target="thi-truong">🥇 Vàng & Thị trường</a>
  <a href="#lien-he" class="m-nav-pill" data-target="lien-he">🤝 Liên hệ</a>
@@ -82,11 +82,11 @@
 <div class="hero">
  <div class="container">
  <div class="badge">FSIP365.com – Tự tính, tự hiểu, tự quyết.</div>
- <h1>Nền tảng tra cứu NAV quỹ mở, mô phỏng tích sản định kỳ (SIP/DCA) bằng dữ liệu lịch sử thực tế tại Việt Nam.</h1>
- <p>Công cụ dành cho nhà đầu tư cá nhân muốn tự kiểm chứng trước khi xuống tiền.</p>
+ <h1>Đầu tư quỹ mở bằng sự điềm tĩnh của dữ liệu — không bằng cảm xúc.</h1>
+ <p>Kiểm chứng danh mục qua các chu kỳ biến động, hoạch định lộ trình tự do tài chính của riêng bạn và tra cứu minh bạch quỹ mở.</p>
     <div class="hero-actions">
       <a href="#gia-lap-dca" class="btn btn-gold">Mô phỏng Backtest Lịch sử →</a>
-      <a href="#cong-cu" class="btn btn-primary">La bàn & Tính Lãi kép</a>
+      <a href="#cong-cu" class="btn btn-primary">Hoạch định Lộ trình Tích sản</a>
     </div>
     
  </div>
@@ -104,7 +104,7 @@
  <div class="card">
  <!-- 4 Bài Kiểm tra Sức bền Lịch sử (Stress-Test) -->
  <div class="dca-presets">
- <span class="dca-presets-label">🧪 Bài test sức bền:</span>
+ <span class="dca-presets-label">🧪 Phép thử tâm lý & Kỷ luật:</span>
  <button type="button" class="preset-btn" onclick="applyStressTest('peak2022')">🔥 Thử thách "Đu đỉnh 04/2022"</button>
  <button type="button" class="preset-btn" onclick="applyStressTest('covid2020')">🌊 Vượt bão Covid 03/2020</button>
  <button type="button" class="preset-btn" onclick="applyStressTest('sleep7030')">⚖️ Danh mục "Ngủ ngon 70/30"</button>
@@ -115,7 +115,7 @@
  <!-- CỘT TRÁI: CHỌN TÀI SẢN & CHẾ ĐỘ DANH MỤC -->
  <div class="dca-box">
  <div class="dca-box-title">
- <span>Bước 1: Chọn Quỹ/Kênh và Phương thức giải ngân</span>
+ <span>Bước 1: Chọn Quỹ & Cấu trúc Danh mục</span>
  <div style="display:flex; align-items:center; gap:8px;">
  <span style="font-size:0.8rem; color:var(--muted);" id="dca-picked-count">Đã chọn 2/3</span>
  <button type="button" class="quick-pill" style="margin-top:0; padding:2px 8px; font-size:0.74rem;" onclick="resetDcaSavedPrefs()" title="Khôi phục danh mục mặc định">↺ Mặc định</button>
@@ -149,7 +149,7 @@
  <!-- CỘT PHẢI: THIẾT LẬP KỶ LUẬT GIẢI NGÂN & THỜI GIAN -->
  <div class="dca-box">
  <div class="dca-box-title">
- <span>Bước 2: Thiết lập phương thức giải ngân</span>
+ <span>Bước 2: Thiết lập Nhịp độ & Thời gian Tích lũy</span>
  </div>
 
  <div class="dca-form-row">
@@ -252,7 +252,7 @@
  <div class="chart-section" style="margin-top:0; padding-top:16px;">
  <div class="chart-header">
  <div>
- <h3>Tầng 1: Biểu đồ tăng trưởng tài sản thực tế vs. Vốn gốc, Tiết kiệm & All-in (VNĐ)</h3>
+ <h3>Biểu đồ tăng trưởng tài sản: DCA vs. Vốn gốc, Tiết kiệm & All-in</h3>
  <span class="chart-hint">Nếu ngày giải ngân rơi vào cuối tuần/ngày lễ, hệ thống tự khớp phiên kế tiếp</span>
  </div>
  <button type="button" class="btn-export-png" onclick="exportBacktestChartPng('main')">📸 Tải ảnh kết quả (PNG)</button>
@@ -263,7 +263,7 @@
 
  <div class="chart-header" style="margin-top:24px; padding-top:18px; border-top:1px dashed var(--border);">
  <div>
- <h3>Tầng 2: Biểu đồ đo "Sức chịu đựng tâm lý" — Mức âm so với vốn gốc đã nạp (%)</h3>
+ <h3>Đo lường "Ngưỡng chịu đựng tâm lý" — Độ sâu tạm lỗ so với vốn gốc (%)</h3>
  <span class="chart-hint">Mức 0% là đang hòa vốn hoặc có lãi; vùng trũng âm là lúc tài khoản lỗ vào vốn gốc và mua được CCQ dưới giá vốn.</span>
  </div>
  <button type="button" class="btn-export-png" onclick="exportBacktestChartPng('drawdown')">📸 Tải ảnh Mức âm vốn (PNG)</button>
@@ -288,19 +288,19 @@
 <section id="cong-cu">
   <div class="container">
     <div class="section-frame theme-emerald">
-      <span class="sec-pill">🧭 La bàn & Lãi kép</span>
-      <h2 class="section-title">La bàn & Lãi kép</h2>
-      <p class="section-sub">Định vị khẩu vị rủi ro, thiết lập tỷ trọng phân bổ và tự tính toán lộ trình tích sản trên số liệu thực tế của chính bạn.</p>
+      <span class="sec-pill">🧭 Hệ thống Hoạch định Tài sản</span>
+      <h2 class="section-title">Bản đồ Đường dài: Từ Tích lũy Vốn đến Tự do Tài chính</h2>
+      <p class="section-sub">6 góc nhìn chiến lược giúp bạn biết rõ mình nên phân bổ ra sao, cần tích lũy bao nhiêu, ứng phó thế nào khi thị trường giảm và khi nào đủ vững vàng để nghỉ hưu.</p>
 
       <div class="card">
         <!-- Thanh 6 Tab -->
         <div class="tool-tabs tool-tabs-6" role="tablist">
-          <button type="button" class="tool-tab-btn tab-compass active" data-tab="compass" onclick="switchToolTab('compass', this)">🧭 La bàn phân bổ</button>
-          <button type="button" class="tool-tab-btn" data-tab="sip" onclick="switchToolTab('sip', this)">📈 Tích sản định kỳ</button>
-          <button type="button" class="tool-tab-btn" data-tab="goal" onclick="switchToolTab('goal', this)">🎯 Thiết lập mục tiêu</button>
-          <button type="button" class="tool-tab-btn" data-tab="compare" onclick="switchToolTab('compare', this)">⚖️ Quỹ mở vs Tiết kiệm</button>
-          <button type="button" class="tool-tab-btn" data-tab="dip" onclick="switchToolTab('dip', this)">🛡️ Khả năng về bờ</button>
-          <button type="button" class="tool-tab-btn" data-tab="retire" onclick="switchToolTab('retire', this)">🏖️ Hưu trí 4%</button>
+          <button type="button" class="tool-tab-btn tab-compass active" data-tab="compass" onclick="switchToolTab('compass', this)">🧭 La bàn Khẩu vị & Tỷ trọng</button>
+          <button type="button" class="tool-tab-btn" data-tab="sip" onclick="switchToolTab('sip', this)">📈 Sức mạnh Lãi kép Đường dài</button>
+          <button type="button" class="tool-tab-btn" data-tab="goal" onclick="switchToolTab('goal', this)">🎯 Bài toán Chạm đích Tài sản</button>
+          <button type="button" class="tool-tab-btn" data-tab="compare" onclick="switchToolTab('compare', this)">⚖️ Đối chiếu Quỹ mở & Tiết kiệm</button>
+          <button type="button" class="tool-tab-btn" data-tab="dip" onclick="switchToolTab('dip', this)">🛡️ Chiến thuật Vượt vùng Trũng</button>
+          <button type="button" class="tool-tab-btn" data-tab="retire" onclick="switchToolTab('retire', this)">🏖️ Lộ trình Nghỉ hưu 4%</button>
         </div>
 
         <!-- TAB 1: LA BÀN PHÂN BỔ DANH MỤC (MỞ MẶC ĐỊNH) -->
@@ -747,7 +747,7 @@
             <!-- Nhóm tùy chọn nâng cao (thu gọn mặc định) -->
             <div class="retire-adv-wrap">
               <button type="button" id="retire-btn-adv" class="retire-adv-toggle" aria-expanded="false" onclick="toggleRetireAdvanced()">
-                ⚙️ Tùy chọn nâng cao (Lạm phát, Step-up, Thuế & Tỷ lệ rút) ↓
+                ⚙️ Tùy chọn nâng cao (Lạm phát, Tăng mức góp, Thuế & Tỷ lệ rút) ↓
               </button>
               <div id="retire-adv-panel" class="retire-adv-panel">
                 <div class="retire-adv-grid">
@@ -888,8 +888,8 @@
 <section id="bang-quy">
  <div class="container">
  <div class="section-frame theme-indigo">
- <span class="sec-pill">📊 Dữ liệu Quỹ mở Minh bạch</span>
- <h2 class="section-title">Theo dõi & So sánh Thị trường Quỹ mở</h2>
+ <span class="sec-pill">📊 Soi chiếu Quỹ mở</span>
+ <h2 class="section-title">Giải phẫu Danh mục & Minh bạch Biểu phí Quỹ mở</h2>
  <p class="section-sub" id="data-status">Đang tải dữ liệu quỹ mở...</p>
 
  <div id="compare-panel" class="compare-panel"></div>
@@ -957,10 +957,10 @@
 <section id="thi-truong">
  <div class="container">
  <div class="section-frame theme-amber">
- <span class="sec-pill">🥇 Bảng giá Vàng & Vĩ mô</span>
+ <span class="sec-pill">🥇 Nhịp đập Vĩ mô & Giá vàng</span>
  <div class="market-header">
  <div>
- <h2 class="section-title">Theo dõi Chỉ số thị trường</h2>
+ <h2 class="section-title">Góc nhìn Vĩ mô & Đối chiếu Giá vàng Thực tế</h2>
  <p class="section-sub" style="margin-bottom:0;">Đối chiếu Giá vàng (Thế giới, SJC, DOJI, PNJ, Ngọc Thẩm), VN-Index, Tỷ giá USD, Bitcoin và Dầu thô.</p>
  </div>
  <div class="live-controls">
@@ -1064,8 +1064,8 @@
  <div class="course-box">
  <div class="course-header">
  <div class="badge">Người chia sẻ: Nguyễn Khang • Thạc sĩ tài chính, 12+ năm kinh nghiệm tài chính, 5+ năm chia sẻ kiến thức</div>
- <h2>LIÊN HỆ & ĐỒNG HÀNH CÙNG ADMIN</h2>
- <p>Theo dõi hệ thống video ngắn (Shorts/Reels) và video dài chia sẻ kiến thức tài chính thực chiến, hoặc chọn cách đồng hành minh bạch phù hợp với bạn.</p>
+ <h2>ĐỒNG HÀNH CÙNG OPEN MINDSET</h2>
+ <p>Chia sẻ kiến thức tài chính thực chiến — không phím hàng, không vẽ lợi nhuận ảo — cùng nhau đi đường dài một cách tỉnh táo.</p>
  </div>
 
  <!-- TẦNG 1: 3 KÊNH KIẾN THỨC & CỘNG ĐỒNG MỞ -->
@@ -1165,7 +1165,7 @@
 
 <footer>
  <div class="container">
- <p><strong>FSIP365.com</strong> là công cụ Backtest và Theo dõi thị trường | Email: info@fsip365.com • Zalo: 0921.990.001.</p>
+ <p><strong>FSIP365.com</strong> — Nền tảng Dữ liệu Quỹ mở & Hoạch định Tích sản Minh bạch | Email: info@fsip365.com • Zalo: 0921.990.001.</p>
  <p style="margin-top:6px;">Tuyên bố miễn trừ trách nhiệm: Mọi số liệu và công cụ giả lập trên website chỉ mang tính chất tham khảo giáo dục, không phải khuyến nghị đầu tư hay cam kết lợi nhuận.</p>
  <div class="footer-counter-row">
  <span class="footer-counter-pill" id="site-view-counter" title="Tổng số lượt mở trang trên FSIP365.com">

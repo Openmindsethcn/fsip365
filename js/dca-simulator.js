@@ -199,7 +199,7 @@
  const allKeys = Object.keys(histData.assets);
  const statusEl = document.getElementById('dca-data-status');
  if (statusEl) {
- statusEl.innerText = `Backtest dựa trên dữ liệu lịch sử thực tế (${allKeys.length} quỹ mở, ETF, chỉ số & kênh quốc tế) • Cập nhật lúc: ${histData.updated_at}`;
+ statusEl.innerText = `Đặt chiến lược của bạn vào những giai đoạn biến động thực tế của thị trường Việt Nam (${allKeys.length} quỹ mở, ETF, chỉ số & kênh quốc tế) • Cập nhật lúc: ${histData.updated_at}`;
  }
 
  const defaultPair = ['VESAF', 'DCDS'].filter(c => histData.assets[c]);

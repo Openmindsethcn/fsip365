@@ -65,7 +65,7 @@ function toggleRetireAdvanced() {
   btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   btn.innerHTML = isOpen
     ? '⚙️ Ẩn tùy chọn nâng cao ↑'
-    : '⚙️ Tùy chọn nâng cao (Lạm phát, Step-up, Thuế & Tỷ lệ rút) ↓';
+    : '⚙️ Tùy chọn nâng cao (Lạm phát, Tăng mức góp, Thuế & Tỷ lệ rút) ↓';
 }
 
 function toggleRetireTable() {
