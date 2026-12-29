@@ -1,12 +1,12 @@
 // Tự động cập nhật bởi GitHub Actions
 window.MARKET_DATA = {
-  "updated_at": "13:05 ngày 29/12/2026",
+  "updated_at": "18:15 ngày 29/12/2026",
   "sbvRate": 25700,
-  "brentUsd": 88.86,
-  "brentChangePct": -1.43,
-  "wtiUsd": 80.74,
-  "vnIndex": 1557.78,
-  "vnChange": 0.84,
+  "brentUsd": 88.46,
+  "brentChangePct": -1.87,
+  "wtiUsd": 80.29,
+  "vnIndex": 1571.66,
+  "vnChange": 14.72,
   "vnChangePct": -0.32,
   "domesticGold": [
     {
@@ -34,8 +34,8 @@ window.MARKET_DATA = {
       "brand": "Vàng nhẫn Ngọc Thẩm 24K",
       "tag": "Nhẫn trơn Miền Tây",
       "badgeClass": "b-nt",
-      "buyLuong": 118.5,
-      "sellLuong": 122.0
+      "buyLuong": 119.0,
+      "sellLuong": 122.5
     }
   ]
 };
