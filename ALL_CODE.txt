@@ -7,6 +7,7 @@ MUC LUC DU AN FSIP365:
 - [CODE] js/dca-simulator.js
 - [CODE] js/funds-board.js
 - [CODE] js/market-board.js
+- [CODE] js/retirement-planner.js
 - [CODE] js/tools-sip.js
 - [CODE] js/utils.js
 - [MAU DU LIEU 15 DONG] funds-data.js
@@ -1248,13 +1249,14 @@ FILE: index.html
       <p class="section-sub">Định vị khẩu vị rủi ro, thiết lập tỷ trọng phân bổ và tự tính toán lộ trình tích sản trên số liệu thực tế của chính bạn.</p>
 
       <div class="card">
-        <!-- Thanh 5 Tab -->
-        <div class="tool-tabs tool-tabs-5" role="tablist">
+        <!-- Thanh 6 Tab -->
+        <div class="tool-tabs tool-tabs-6" role="tablist">
           <button type="button" class="tool-tab-btn tab-compass active" data-tab="compass" onclick="switchToolTab('compass', this)">🧭 La bàn phân bổ</button>
           <button type="button" class="tool-tab-btn" data-tab="sip" onclick="switchToolTab('sip', this)">📈 Tích sản định kỳ</button>
           <button type="button" class="tool-tab-btn" data-tab="goal" onclick="switchToolTab('goal', this)">🎯 Thiết lập mục tiêu</button>
           <button type="button" class="tool-tab-btn" data-tab="compare" onclick="switchToolTab('compare', this)">⚖️ Quỹ mở vs Tiết kiệm</button>
           <button type="button" class="tool-tab-btn" data-tab="dip" onclick="switchToolTab('dip', this)">🛡️ Khả năng về bờ</button>
+          <button type="button" class="tool-tab-btn" data-tab="retire" onclick="switchToolTab('retire', this)">🏖️ Hưu trí 4%</button>
         </div>
 
         <!-- TAB 1: LA BÀN PHÂN BỔ DANH MỤC (MỞ MẶC ĐỊNH) -->
@@ -1630,6 +1632,209 @@ FILE: index.html
             </div>
           </div>
         </div>
+
+        <!-- TAB 6: HƯU TRÍ 4% (KẾ HOẠCH TỰ DO TÀI CHÍNH & NGHỈ HƯU) -->
+        <div id="pane-retire" class="tool-pane">
+          <p class="retire-intro">
+            <strong>Quy tắc 4% (Gấp 25 lần chi tiêu năm):</strong> Tự tính số tiền cần tích sản đều mỗi tháng để đạt tự do tài chính, kiểm tra ngưỡng <em>Đủ vốn sớm (Coast FIRE)</em> và mô phỏng độ bền vững của quỹ hưu trí sau khi tính trượt giá lạm phát & thuế TNCN bán CCQ 0,1%.
+          </p>
+
+          <div class="retire-inputs-card">
+            <div class="retire-basic-grid">
+              <div class="form-group">
+                <label>Tuổi hiện tại</label>
+                <input type="number" id="retire-age-now" value="30" min="18" max="85" step="1" oninput="calcRetirement()">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-age-now', 25)">25</button>
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-age-now', 30)">30</button>
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-age-now', 35)">35</button>
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-age-now', 40)">40</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Tuổi dự kiến nghỉ hưu</label>
+                <input type="number" id="retire-age-target" value="60" min="25" max="90" step="1" oninput="calcRetirement()">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-age-target', 45)">45</button>
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-age-target', 50)">50</button>
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-age-target', 55)">55</button>
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-age-target', 60)">60</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Vốn quỹ mở đang có sẵn (VNĐ) <span class="money-hint" id="hint-retire-initial"></span></label>
+                <input type="number" id="retire-initial" value="100000000" min="0" step="10000000" oninput="calcRetirement()">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-initial', 0)">0 đ</button>
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-initial', 100000000)">100 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-initial', 500000000)">500 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-initial', 1000000000)">1 Tỷ</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Chi tiêu hàng tháng hiện tại (VNĐ/tháng) <span class="money-hint" id="hint-retire-expense"></span></label>
+                <input type="number" id="retire-expense" value="15000000" min="0" step="1000000" oninput="calcRetirement()">
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-expense', 10000000)">10 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-expense', 15000000)">15 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-expense', 25000000)">25 Tr</button>
+                  <button type="button" class="quick-pill" onclick="setRetireQuick('retire-expense', 40000000)">40 Tr</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Thanh trượt chính: Lợi nhuận kỳ vọng giai đoạn tích lũy (7% - 18%/năm) -->
+            <div class="retire-slider-box">
+              <div class="retire-slider-head">
+                <label for="retire-rate-acc">Lợi nhuận kỳ vọng giai đoạn tích lũy:</label>
+                <div class="retire-slider-meta">
+                  <span class="retire-rate-val" id="retire-rate-acc-val">11,0%/năm</span>
+                  <span class="retire-risk-badge risk-mid" id="retire-risk-badge">Khả thi / Cổ phiếu dài hạn</span>
+                </div>
+              </div>
+              <input type="range" id="retire-rate-acc" class="retire-slider" min="7" max="18" step="0.5" value="11" oninput="calcRetirement()">
+              <div class="retire-slider-zones">
+                <span>7% – 9%: Thận trọng / Trái phiếu</span>
+                <span>10% – 13%: Khả thi / Cổ phiếu dài hạn</span>
+                <span>14% – 18%: Lạc quan / Rủi ro cao</span>
+              </div>
+            </div>
+
+            <!-- Nhóm tùy chọn nâng cao (thu gọn mặc định) -->
+            <div class="retire-adv-wrap">
+              <button type="button" id="retire-btn-adv" class="retire-adv-toggle" aria-expanded="false" onclick="toggleRetireAdvanced()">
+                ⚙️ Tùy chọn nâng cao (Lạm phát, Step-up, Thuế & Tỷ lệ rút) ↓
+              </button>
+              <div id="retire-adv-panel" class="retire-adv-panel">
+                <div class="retire-adv-grid">
+                  <div class="form-group">
+                    <label>Tỷ lệ lạm phát trung bình (%/năm)</label>
+                    <input type="number" id="retire-inflation" value="3.5" min="0" max="20" step="0.5" oninput="calcRetirement()">
+                    <div class="quick-pills">
+                      <button type="button" id="retire-inf-zero-btn" class="quick-pill" onclick="setRetireInflation(0)">0% (Giá trị thực)</button>
+                      <button type="button" id="retire-inf-def-btn" class="quick-pill active-pill" onclick="setRetireInflation(3.5)">3,5% (Mặc định)</button>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label>Tăng mức đóng hàng năm (%/năm)</label>
+                    <select id="retire-stepup" onchange="calcRetirement()">
+                      <option value="0" selected>0%/năm — Cố định hàng tháng</option>
+                      <option value="5">+5%/năm — Theo đà lạm phát</option>
+                      <option value="7">+7%/năm — Tăng lương ổn định</option>
+                      <option value="10">+10%/năm — Tăng tốc theo thu nhập</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Lợi nhuận kỳ vọng sau nghỉ hưu (%/năm)</label>
+                    <input type="number" id="retire-rate-post" value="7" min="0" max="20" step="0.5" oninput="calcRetirement()">
+                  </div>
+                  <div class="form-group">
+                    <label>Tỷ lệ rút hàng năm SWR (3% – 6%)</label>
+                    <input type="number" id="retire-swr" value="4" min="3" max="6" step="0.5" oninput="calcRetirement()">
+                    <div class="quick-pills">
+                      <button type="button" class="quick-pill" onclick="setRetireQuick('retire-swr', 3)">3%</button>
+                      <button type="button" class="quick-pill" onclick="setRetireQuick('retire-swr', 3.5)">3,5%</button>
+                      <button type="button" class="quick-pill" onclick="setRetireQuick('retire-swr', 4)">4%</button>
+                      <button type="button" class="quick-pill" onclick="setRetireQuick('retire-swr', 5)">5%</button>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label>Tuổi thọ dự kiến</label>
+                    <input type="number" id="retire-life-exp" value="85" min="50" max="110" step="1" oninput="calcRetirement()">
+                  </div>
+                </div>
+                <p class="retire-adv-note">* Giai đoạn rút tiền hưu trí tự động trừ thuế TNCN bán chứng chỉ quỹ <strong>0,1%</strong> trên tổng số tiền rút ra mỗi năm.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="retire-warning" class="retire-warning-banner" style="display:none;"></div>
+          <div id="retire-coast-banner" class="retire-coast-banner" style="display:none;"></div>
+
+          <!-- Bộ 4 thẻ chỉ số chính (KPI Cards) -->
+          <div class="retire-kpi-grid">
+            <div class="retire-kpi-card is-primary">
+              <div class="retire-kpi-label">Số tiền cần đóng mỗi tháng</div>
+              <div class="retire-kpi-value" id="retire-kpi-sip">0 đ / tháng</div>
+              <div class="retire-kpi-sub" id="retire-kpi-sip-note"></div>
+            </div>
+
+            <div class="retire-kpi-card">
+              <div class="retire-kpi-label">Quỹ hưu trí mục tiêu tại tuổi nghỉ hưu</div>
+              <div class="retire-kpi-value" id="retire-kpi-target-nom">0 đ</div>
+              <div class="retire-kpi-sub retire-kpi-real" id="retire-kpi-target-real"></div>
+              <div class="retire-kpi-sub" id="retire-kpi-target-meta"></div>
+            </div>
+
+            <div class="retire-kpi-card" id="retire-sustain-card">
+              <div class="retire-kpi-label">Đánh giá độ bền vững của quỹ</div>
+              <div class="retire-kpi-value" id="retire-kpi-sustain">—</div>
+              <div class="retire-kpi-sub" id="retire-kpi-sustain-note"></div>
+            </div>
+
+            <div class="retire-kpi-card">
+              <div class="retire-kpi-label">Cơ cấu nguồn tiền (đến tuổi nghỉ hưu)</div>
+              <div class="retire-mix-numbers">
+                <div>
+                  <span class="retire-mix-lbl">Vốn tự đóng</span>
+                  <strong id="retire-kpi-principal">0 đ</strong>
+                </div>
+                <div style="text-align:right;">
+                  <span class="retire-mix-lbl">Lãi kép sinh ra</span>
+                  <strong style="color:var(--green);" id="retire-kpi-profit">+0 đ</strong>
+                </div>
+              </div>
+              <div class="retire-mix-bar" aria-hidden="true">
+                <div class="retire-mix-seg seg-prin" id="retire-mix-prin" style="width:50%;"></div>
+                <div class="retire-mix-seg seg-prof" id="retire-mix-prof" style="width:50%;"></div>
+              </div>
+              <div class="retire-kpi-sub" id="retire-mix-caption"></div>
+            </div>
+          </div>
+
+          <!-- Nút hành động đồng bộ -->
+          <div class="retire-actions-row">
+            <button type="button" class="btn-share-action primary-share" onclick="copyToolSummaryText('retire')">📋 Sao chép tóm tắt kế hoạch (Zalo/FB)</button>
+            <button type="button" class="btn-export-png" onclick="exportToolChartPng('retire')">📸 Tải ảnh biểu đồ (PNG)</button>
+          </div>
+
+          <!-- Biểu đồ vòng đời tài sản 2 giai đoạn -->
+          <div class="chart-section">
+            <div class="chart-header">
+              <div>
+                <h3>Biểu đồ vòng đời tài sản 2 giai đoạn: Tích lũy → Rút tiền hưu trí</h3>
+                <span class="chart-hint" id="retire-chart-subnote">Hiển thị song song giá trị danh nghĩa, sức mua thực tế và vốn gốc tự đóng</span>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="retireChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Bảng chi tiết dòng tiền từng năm (ẩn/hiện) -->
+          <div class="retire-table-section">
+            <button type="button" id="retire-btn-table" class="btn-clear" aria-expanded="false" onclick="toggleRetireTable()">
+              📋 Xem chi tiết dòng tiền từng năm ↓
+            </button>
+            <div id="retire-table-wrap" class="retire-table-wrap">
+              <div class="table-wrap">
+                <table class="retire-cashflow-table">
+                  <thead>
+                    <tr>
+                      <th>Tuổi & Giai đoạn</th>
+                      <th>Số dư đầu năm</th>
+                      <th>Góp (+) / Rút (–)</th>
+                      <th>Tiền lãi ròng</th>
+                      <th>Số dư cuối năm (Danh nghĩa)</th>
+                      <th>Quy đổi sức mua hiện tại</th>
+                    </tr>
+                  </thead>
+                  <tbody id="retire-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1933,6 +2138,7 @@ FILE: index.html
 <script src="js/utils.js"></script>
 <script src="js/dca-simulator.js"></script>
 <script src="js/tools-sip.js"></script>
+<script src="js/retirement-planner.js"></script>
 <script src="js/funds-board.js"></script>
 <script src="js/market-board.js"></script>
 <script>
@@ -1941,6 +2147,7 @@ FILE: index.html
       calcGoal();
       calcCompareChannels();
       calcDip();
+      calcRetirement();
     
     initDcaSimulator();
   updateFilterCounts();
@@ -3816,6 +4023,9 @@ FILE: css/style.css
 .tool-tabs.tool-tabs-5 {
   grid-template-columns: repeat(5, 1fr);
 }
+.tool-tabs.tool-tabs-6 {
+  grid-template-columns: repeat(3, 1fr);
+}
 .compass-embedded {
   padding: 2px 0;
 }
@@ -3910,6 +4120,14 @@ FILE: css/style.css
     grid-column: 1 / -1;
     font-size: 0.88rem;
     padding: 11px 10px;
+  }
+  .tool-tabs.tool-tabs-6 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .tool-tabs.tool-tabs-6 .tool-tab-btn {
+    font-size: 0.83rem;
+    padding: 10px 8px;
   }
   .compass-money-grid {
     grid-template-columns: 1fr;
@@ -4492,6 +4710,355 @@ FILE: css/style.css
  .fund-modal-backdrop { padding: 10px; }
  .fm-kpi-grid, .fm-perf-grid { grid-template-columns: repeat(2, 1fr); }
  .fm-legal-grid, .fm-fee-grid, .fm-holdings-grid, .fm-ind-list { grid-template-columns: 1fr; }
+}
+
+/* ================= CÔNG CỤ 6: HƯU TRÍ 4% ================= */
+.retire-intro {
+  font-size: 0.92rem;
+  color: #475569;
+  margin-bottom: 16px;
+  line-height: 1.55;
+}
+.retire-inputs-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.retire-basic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px 20px;
+}
+.retire-slider-box {
+  margin-top: 8px;
+  padding: 16px 18px;
+  background: #ffffff;
+  border: 1.5px solid #a7f3d0;
+  border-radius: 12px;
+}
+.retire-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.retire-slider-head label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.retire-slider-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.retire-rate-val {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.retire-risk-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.retire-risk-badge.risk-low {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+.retire-risk-badge.risk-mid {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+.retire-risk-badge.risk-high {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+.retire-slider {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+.retire-slider-zones {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.retire-adv-wrap {
+  margin-top: 14px;
+}
+.retire-adv-toggle {
+  background: #ffffff;
+  border: 1px dashed #94a3b8;
+  color: var(--slate);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.retire-adv-toggle:hover {
+  border-color: var(--navy);
+  color: var(--navy);
+  background: #f1f5f9;
+}
+.retire-adv-panel {
+  display: none;
+  margin-top: 12px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.retire-adv-panel.open {
+  display: block;
+}
+.retire-adv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 16px;
+}
+.retire-adv-grid .form-group {
+  margin-bottom: 4px;
+}
+.retire-adv-note {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.quick-pill.active-pill {
+  background: var(--gold-light);
+  border-color: #f59e0b;
+  color: #92400e;
+}
+.retire-warning-banner {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.retire-coast-banner {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 1.5px solid #34d399;
+  color: #064e3b;
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+.retire-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.retire-kpi-card {
+  background: #f1f5f9;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.retire-kpi-card.is-primary {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-color: #0f172a;
+  color: #ffffff;
+}
+.retire-kpi-card.is-primary .retire-kpi-label {
+  color: #cbd5e1;
+}
+.retire-kpi-card.is-primary .retire-kpi-value {
+  color: #fde68a;
+  font-size: 1.8rem;
+}
+.retire-kpi-card.is-primary .retire-kpi-sub {
+  color: #e2e8f0;
+}
+.retire-kpi-card.is-sustainable {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+}
+.retire-kpi-card.is-sustainable .retire-kpi-value {
+  color: #065f46;
+}
+.retire-kpi-card.is-warning {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+.retire-kpi-card.is-warning .retire-kpi-value {
+  color: #991b1b;
+}
+.retire-kpi-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.retire-kpi-value {
+  font-size: 1.42rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.retire-kpi-sub {
+  font-size: 0.82rem;
+  color: var(--slate);
+  margin-top: 5px;
+  line-height: 1.45;
+}
+.retire-kpi-real {
+  font-weight: 700;
+  color: #b45309;
+}
+.retire-mix-numbers {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 0.96rem;
+}
+.retire-mix-lbl {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.retire-mix-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e2e8f0;
+  margin-top: 10px;
+}
+.retire-mix-seg.seg-prin {
+  background: #64748b;
+  transition: width 0.2s ease;
+}
+.retire-mix-seg.seg-prof {
+  background: var(--green);
+  transition: width 0.2s ease;
+}
+.retire-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.retire-table-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+}
+.retire-table-wrap {
+  display: none;
+  margin-top: 14px;
+}
+.retire-table-wrap.open {
+  display: block;
+}
+.retire-cashflow-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  min-width: 680px;
+  font-variant-numeric: tabular-nums;
+}
+.retire-cashflow-table th,
+.retire-cashflow-table td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  vertical-align: top;
+}
+.retire-cashflow-table th:first-child,
+.retire-cashflow-table td:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+.retire-cashflow-table th {
+  background: #f1f5f9;
+  color: var(--slate);
+  font-weight: 700;
+  font-size: 0.8rem;
+  position: sticky;
+  top: 0;
+}
+.retire-milestone-row {
+  background: #ecfdf5;
+}
+.retire-withdraw-row {
+  background: #f8fbff;
+}
+.retire-phase-tag {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.retire-phase-tag.phase-acc {
+  background: #d1fae5;
+  color: #065f46;
+}
+.retire-phase-tag.phase-ret {
+  background: #dbeafe;
+  color: #1e40af;
+}
+.retire-tax-note {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 1px;
+}
+@media (max-width: 768px) {
+  .retire-inputs-card {
+    padding: 14px;
+  }
+  .retire-basic-grid,
+  .retire-adv-grid,
+  .retire-kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .retire-kpi-card.is-primary .retire-kpi-value {
+    font-size: 1.55rem;
+  }
+  .retire-actions-row .btn-share-action,
+  .retire-actions-row .btn-export-png {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 
@@ -8946,6 +9513,692 @@ FILE: js/market-board.js
 
 
 ============================================================
+FILE: js/retirement-planner.js
+============================================================
+/* FSIP365 - Cong cu thu 6: Ke hoach Tu do Tai chinh & Nghi huu 4% */
+
+let retireChartInstance = null;
+
+function retireReadNum(id, fallback) {
+  const el = document.getElementById(id);
+  if (!el) return fallback;
+  const raw = String(el.value).trim();
+  if (raw === '') return fallback;
+  const num = parseFloat(raw);
+  return Number.isFinite(num) ? num : fallback;
+}
+
+function retireClamp(val, min, max) {
+  return Math.min(Math.max(val, min), max);
+}
+
+function retireFmt(val) {
+  const n = Math.round(Number(val) || 0);
+  if (typeof fmt === 'function') return fmt(n);
+  return n.toLocaleString('vi-VN') + ' đ';
+}
+
+function retireFmtCompact(val) {
+  const num = Number(val) || 0;
+  const abs = Math.abs(num);
+  const sign = num < 0 ? '-' : '';
+  if (abs >= 1e9) {
+    return `${sign}${(abs / 1e9).toFixed(2).replace('.', ',')} tỷ`;
+  }
+  if (abs >= 1e6) {
+    return `${sign}${(abs / 1e6).toFixed(1).replace('.', ',')} triệu`;
+  }
+  if (typeof fmtMoneyCompact === 'function') return fmtMoneyCompact(num);
+  return retireFmt(num);
+}
+
+function getRetireRiskProfile(ratePct) {
+  if (ratePct <= 9) {
+    return {
+      label: 'Thận trọng / Trái phiếu',
+      shortLabel: 'Thận trọng',
+      cls: 'risk-low'
+    };
+  }
+  if (ratePct <= 13) {
+    return {
+      label: 'Khả thi / Cổ phiếu dài hạn',
+      shortLabel: 'Khả thi',
+      cls: 'risk-mid'
+    };
+  }
+  return {
+    label: 'Lạc quan / Rủi ro cao',
+    shortLabel: 'Lạc quan',
+    cls: 'risk-high'
+  };
+}
+
+function toggleRetireAdvanced() {
+  const panel = document.getElementById('retire-adv-panel');
+  const btn = document.getElementById('retire-btn-adv');
+  if (!panel || !btn) return;
+  const isOpen = panel.classList.toggle('open');
+  btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  btn.innerHTML = isOpen
+    ? '⚙️ Ẩn tùy chọn nâng cao ↑'
+    : '⚙️ Tùy chọn nâng cao (Lạm phát, Step-up, Thuế & Tỷ lệ rút) ↓';
+}
+
+function toggleRetireTable() {
+  const wrap = document.getElementById('retire-table-wrap');
+  const btn = document.getElementById('retire-btn-table');
+  if (!wrap || !btn) return;
+  const isOpen = wrap.classList.toggle('open');
+  btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  btn.innerHTML = isOpen
+    ? '📋 Ẩn bảng chi tiết dòng tiền từng năm ↑'
+    : '📋 Xem chi tiết dòng tiền từng năm ↓';
+}
+
+function setRetireInflation(val) {
+  const el = document.getElementById('retire-inflation');
+  if (!el) return;
+  el.value = val;
+  calcRetirement();
+}
+
+function setRetireQuick(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.value = val;
+  calcRetirement();
+}
+
+function updateRetireQuickActiveStates(infPct) {
+  const realBtn = document.getElementById('retire-inf-zero-btn');
+  const defBtn = document.getElementById('retire-inf-def-btn');
+  if (realBtn) realBtn.classList.toggle('active-pill', Math.abs(infPct) < 0.001);
+  if (defBtn) defBtn.classList.toggle('active-pill', Math.abs(infPct - 3.5) < 0.001);
+}
+
+/* --- Plugin vẽ mốc tuổi nghỉ hưu dọc trên biểu đồ vòng đời 2 giai đoạn --- */
+const retirePhaseMarkerPlugin = {
+  id: 'retirePhaseMarker',
+  afterDatasetsDraw(chart) {
+    const markerIndex = chart.$retireMarkerIndex;
+    if (typeof markerIndex !== 'number' || markerIndex < 0) return;
+    const xScale = chart.scales && chart.scales.x;
+    const { chartArea, ctx } = chart;
+    if (!xScale || !chartArea || markerIndex >= chart.data.labels.length) return;
+
+    const x = xScale.getPixelForValue(markerIndex);
+    if (!Number.isFinite(x)) return;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.moveTo(x, chartArea.top);
+    ctx.lineTo(x, chartArea.bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const label = chart.$retireMarkerLabel || 'Nghỉ hưu';
+    ctx.font = "700 11px 'Be Vietnam Pro', sans-serif";
+    const textW = ctx.measureText(label).width;
+    const padX = 7;
+    const boxW = textW + padX * 2;
+    const boxH = 20;
+    let boxX = x - boxW / 2;
+    if (boxX < chartArea.left + 2) boxX = chartArea.left + 2;
+    if (boxX + boxW > chartArea.right - 2) boxX = chartArea.right - boxW - 2;
+    const boxY = chartArea.top + 6;
+
+    ctx.fillStyle = '#0f172a';
+    if (ctx.roundRect) {
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, 6);
+      ctx.fill();
+    } else {
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+    }
+
+    ctx.fillStyle = '#fde68a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, boxX + boxW / 2, boxY + boxH / 2 + 0.5);
+    ctx.restore();
+  }
+};
+
+function renderRetireChart(labels, accSeries, retSeries, realSeries, principalSeries, retireIndex, retireAge) {
+  if (typeof Chart === 'undefined') return;
+  const canvas = document.getElementById('retireChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  if (retireChartInstance) {
+    retireChartInstance.data.labels = labels;
+    retireChartInstance.data.datasets[0].data = accSeries;
+    retireChartInstance.data.datasets[1].data = retSeries;
+    retireChartInstance.data.datasets[2].data = realSeries;
+    retireChartInstance.data.datasets[3].data = principalSeries;
+    retireChartInstance.$retireMarkerIndex = retireIndex;
+    retireChartInstance.$retireMarkerLabel = `Nghỉ hưu (${retireAge}t)`;
+    retireChartInstance.update('none');
+    return;
+  }
+
+  retireChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Tài sản tích lũy (danh nghĩa)',
+          data: accSeries,
+          borderColor: '#059669',
+          backgroundColor: 'rgba(5, 150, 105, 0.12)',
+          borderWidth: 2.6,
+          fill: true,
+          tension: 0.22,
+          pointRadius: 2,
+          pointHoverRadius: 5,
+          spanGaps: false
+        },
+        {
+          label: 'Tài sản giai đoạn hưu trí (danh nghĩa)',
+          data: retSeries,
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.10)',
+          borderWidth: 2.6,
+          fill: true,
+          tension: 0.22,
+          pointRadius: 2,
+          pointHoverRadius: 5,
+          spanGaps: false
+        },
+        {
+          label: 'Sức mua tương đương hôm nay',
+          data: realSeries,
+          borderColor: '#d97706',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [6, 4],
+          fill: false,
+          tension: 0.22,
+          pointRadius: 0,
+          pointHoverRadius: 4
+        },
+        {
+          label: 'Vốn gốc tự đóng',
+          data: principalSeries,
+          borderColor: '#64748b',
+          backgroundColor: 'transparent',
+          borderWidth: 1.8,
+          borderDash: [3, 3],
+          fill: false,
+          tension: 0.12,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          spanGaps: false
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+            usePointStyle: true,
+            padding: 12
+          }
+        },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          titleFont: { family: "'Be Vietnam Pro', sans-serif", size: 13 },
+          bodyFont: { family: "'Be Vietnam Pro', sans-serif", size: 12 },
+          padding: 12,
+          filter: function(item) {
+            return item.parsed && item.parsed.y !== null && item.parsed.y !== undefined;
+          },
+          callbacks: {
+            label: function(context) {
+              return ' ' + context.dataset.label + ': ' + retireFmt(context.parsed.y);
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 11 },
+            maxTicksLimit: 12
+          }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: '#f1f5f9' },
+          ticks: {
+            font: { family: "'Be Vietnam Pro', sans-serif", size: 11 },
+            callback: function(value) {
+              return typeof fmtShort === 'function' ? fmtShort(value) : retireFmtCompact(value);
+            }
+          }
+        }
+      }
+    },
+    plugins: [retirePhaseMarkerPlugin]
+  });
+
+  retireChartInstance.$retireMarkerIndex = retireIndex;
+  retireChartInstance.$retireMarkerLabel = `Nghỉ hưu (${retireAge}t)`;
+  retireChartInstance.update('none');
+}
+
+function renderRetireTable(rows) {
+  const tbody = document.getElementById('retire-table-body');
+  if (!tbody) return;
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:16px;">Chưa có dữ liệu dòng tiền để hiển thị.</td></tr>';
+    return;
+  }
+
+  const html = rows.map(row => {
+    const isAcc = row.phase === 'acc';
+    const isRetireStart = row.isRetireMilestone;
+    const rowCls = isRetireStart ? ' class="retire-milestone-row"' : (isAcc ? '' : ' class="retire-withdraw-row"');
+    const phaseTag = isAcc
+      ? '<span class="retire-phase-tag phase-acc">Tích lũy</span>'
+      : '<span class="retire-phase-tag phase-ret">Hưu trí</span>';
+    const flowStr = isAcc
+      ? `<span class="pos">+${retireFmt(row.flow)}</span>`
+      : `<span class="neg">-${retireFmt(row.flow)}</span>${row.tax > 0 ? `<small class="retire-tax-note">Gồm thuế 0,1%: ${retireFmt(row.tax)}</small>` : ''}`;
+    const interestCls = row.interest >= 0 ? 'pos' : 'neg';
+    const interestSign = row.interest >= 0 ? '+' : '';
+    const depletedStyle = (!isAcc && row.endNominal <= 0) ? ' style="color:var(--red); font-weight:700;"' : '';
+
+    return `<tr${rowCls}>
+      <td><strong>${row.age} tuổi</strong> ${phaseTag}</td>
+      <td>${retireFmt(row.startBal)}</td>
+      <td>${flowStr}</td>
+      <td class="${interestCls}">${interestSign}${retireFmt(row.interest)}</td>
+      <td${depletedStyle}><strong>${retireFmt(row.endNominal)}</strong></td>
+      <td style="color:#475569;">${retireFmt(row.endReal)}</td>
+    </tr>`;
+  }).join('');
+
+  tbody.innerHTML = html;
+}
+
+function calcRetirement() {
+  // Đọc & chuẩn hóa dữ liệu đầu vào
+  const rawAgeNow = Math.round(retireReadNum('retire-age-now', 30));
+  const rawAgeRetire = Math.round(retireReadNum('retire-age-target', 60));
+  const rawLifeExp = Math.round(retireReadNum('retire-life-exp', 85));
+
+  const ageNow = retireClamp(rawAgeNow, 15, 95);
+  const ageRetire = retireClamp(rawAgeRetire, 16, 100);
+  const lifeExp = retireClamp(rawLifeExp, 20, 110);
+
+  const initial = Math.max(0, retireReadNum('retire-initial', 100000000));
+  const expenseMonthly = Math.max(0, retireReadNum('retire-expense', 15000000));
+  const rateAccPct = retireClamp(retireReadNum('retire-rate-acc', 11), 7, 18);
+
+  const infPct = retireClamp(retireReadNum('retire-inflation', 3.5), 0, 20);
+  const stepUpPct = retireClamp(retireReadNum('retire-stepup', 0), 0, 25);
+  const ratePostPct = retireClamp(retireReadNum('retire-rate-post', 7), 0, 25);
+  const swrPct = retireClamp(retireReadNum('retire-swr', 4), 3, 6);
+  const taxRate = 0.001; // Thuế TNCN bán chứng chỉ quỹ 0,1%
+
+  // Cập nhật gợi ý tiền & thanh trượt ngay lập tức
+  if (typeof updateMoneyHint === 'function') {
+    updateMoneyHint('hint-retire-initial', initial);
+    updateMoneyHint('hint-retire-expense', expenseMonthly);
+  }
+  updateRetireQuickActiveStates(infPct);
+
+  const rateValEl = document.getElementById('retire-rate-acc-val');
+  if (rateValEl) {
+    rateValEl.innerText = `${rateAccPct.toFixed(1).replace('.', ',')}%/năm`;
+  }
+
+  const riskProfile = getRetireRiskProfile(rateAccPct);
+  const riskBadgeEl = document.getElementById('retire-risk-badge');
+  if (riskBadgeEl) {
+    riskBadgeEl.className = `retire-risk-badge ${riskProfile.cls}`;
+    riskBadgeEl.innerText = riskProfile.label;
+  }
+
+  // Cảnh báo nhập liệu tuổi nếu không hợp lệ
+  const warnBox = document.getElementById('retire-warning');
+  const warnings = [];
+  if (ageRetire <= ageNow) {
+    warnings.push('Tuổi dự kiến nghỉ hưu nên lớn hơn tuổi hiện tại để lập lộ trình tích lũy hàng tháng.');
+  }
+  if (lifeExp <= ageRetire) {
+    warnings.push('Tuổi thọ dự kiến cần lớn hơn tuổi nghỉ hưu để mô phỏng giai đoạn rút tiền.');
+  }
+  if (warnBox) {
+    if (warnings.length) {
+      warnBox.style.display = 'block';
+      warnBox.innerHTML = '⚠️ ' + warnings.join(' ');
+    } else {
+      warnBox.style.display = 'none';
+      warnBox.innerHTML = '';
+    }
+  }
+
+  const yearsAcc = Math.max(0, ageRetire - ageNow);
+  const yearsRet = Math.max(0, lifeExp - ageRetire);
+
+  const inf = infPct / 100;
+  const stepUp = stepUpPct / 100;
+  const swr = swrPct / 100;
+  const rAcc = Math.pow(1 + rateAccPct / 100, 1 / 12) - 1;
+  const rPost = Math.pow(1 + ratePostPct / 100, 1 / 12) - 1;
+
+  // Quy tắc 4% (hoặc SWR tùy chỉnh)
+  const annualExpenseNow = expenseMonthly * 12;
+  const targetReal = swr > 0 ? annualExpenseNow / swr : 0;
+  const targetNominal = targetReal * Math.pow(1 + inf, yearsAcc);
+  const multiplierText = (1 / swr).toFixed(1).replace(/\.0$/, '').replace('.', ',');
+
+  // Tính ngược số tiền cần đóng đều hàng tháng (SIP) — đồng nhất đầu tháng như calcSIP()
+  const totalAccMonths = yearsAcc * 12;
+  const fvInitial = initial * Math.pow(1 + rAcc, totalAccMonths);
+
+  let pmtFirstYear = 0;
+  let isCoastFire = false;
+  let shortfallNow = 0;
+
+  if (targetNominal > 0 && fvInitial >= targetNominal) {
+    isCoastFire = true;
+    pmtFirstYear = 0;
+  } else if (targetNominal > fvInitial) {
+    if (yearsAcc === 0) {
+      shortfallNow = targetNominal - initial;
+      pmtFirstYear = 0;
+    } else {
+      let unitFV = 0;
+      for (let y = 1; y <= yearsAcc; y++) {
+        const factor = Math.pow(1 + stepUp, y - 1);
+        for (let m = 0; m < 12; m++) {
+          unitFV = (unitFV + factor) * (1 + rAcc);
+        }
+      }
+      pmtFirstYear = unitFV > 0 ? (targetNominal - fvInitial) / unitFV : 0;
+    }
+  }
+
+  // Mô phỏng vòng đời 2 giai đoạn theo từng năm
+  const labels = [`${ageNow} tuổi`];
+  const accSeries = [Math.round(initial)];
+  const retSeries = [yearsAcc === 0 ? Math.round(initial) : null];
+  const realSeries = [Math.round(initial)];
+  const principalSeries = [Math.round(initial)];
+  const rows = [];
+
+  let bal = initial;
+  let cumPrincipal = initial;
+
+  // Giai đoạn 1: Tích lũy
+  for (let y = 1; y <= yearsAcc; y++) {
+    const startBal = bal;
+    const yearPMT = pmtFirstYear * Math.pow(1 + stepUp, y - 1);
+    let contribYear = 0;
+
+    for (let m = 0; m < 12; m++) {
+      bal = (bal + yearPMT) * (1 + rAcc);
+      contribYear += yearPMT;
+      cumPrincipal += yearPMT;
+    }
+
+    const interestYear = bal - startBal - contribYear;
+    const endReal = bal / Math.pow(1 + inf, y);
+    const age = ageNow + y;
+
+    rows.push({
+      age,
+      phase: 'acc',
+      isRetireMilestone: y === yearsAcc,
+      startBal,
+      flow: contribYear,
+      tax: 0,
+      interest: interestYear,
+      endNominal: bal,
+      endReal
+    });
+
+    labels.push(`${age} tuổi`);
+    accSeries.push(Math.round(bal));
+    retSeries.push(y === yearsAcc ? Math.round(bal) : null);
+    realSeries.push(Math.round(endReal));
+    principalSeries.push(Math.round(cumPrincipal));
+  }
+
+  const balanceAtRetire = bal;
+  const totalPrincipal = cumPrincipal;
+  const totalProfit = Math.max(0, balanceAtRetire - totalPrincipal);
+
+  // Giai đoạn 2: Rút tiền hưu trí (tính cả lạm phát & thuế TNCN bán CCQ 0,1%)
+  let depleteAgeExact = null;
+  let totalTaxPaid = 0;
+  let totalWithdrawnGross = 0;
+
+  for (let y = 1; y <= yearsRet; y++) {
+    const tFromNow = yearsAcc + y;
+    const age = ageRetire + y;
+    const startBal = bal;
+
+    // Chi tiêu năm đầu nghỉ hưu khớp đúng SWR × targetNominal
+    const annualNetNeed = annualExpenseNow * Math.pow(1 + inf, yearsAcc + y - 1);
+    const annualGrossWithdraw = annualNetNeed / (1 - taxRate);
+    const monthlyGross = annualGrossWithdraw / 12;
+
+    let withdrawYear = 0;
+    let taxYear = 0;
+
+    for (let m = 1; m <= 12; m++) {
+      if (bal <= 0) {
+        bal = 0;
+        break;
+      }
+      if (bal <= monthlyGross) {
+        withdrawYear += bal;
+        taxYear += bal * taxRate;
+        bal = 0;
+        if (depleteAgeExact === null) {
+          depleteAgeExact = ageRetire + y - 1 + (m / 12);
+        }
+      } else {
+        bal -= monthlyGross;
+        withdrawYear += monthlyGross;
+        taxYear += monthlyGross * taxRate;
+        bal *= (1 + rPost);
+      }
+    }
+
+    totalTaxPaid += taxYear;
+    totalWithdrawnGross += withdrawYear;
+
+    const interestYear = bal - startBal + withdrawYear;
+    const endReal = bal / Math.pow(1 + inf, tFromNow);
+
+    rows.push({
+      age,
+      phase: 'ret',
+      isRetireMilestone: false,
+      startBal,
+      flow: withdrawYear,
+      tax: taxYear,
+      interest: interestYear,
+      endNominal: bal,
+      endReal
+    });
+
+    labels.push(`${age} tuổi`);
+    accSeries.push(null);
+    retSeries.push(Math.round(bal));
+    realSeries.push(Math.round(endReal));
+    principalSeries.push(null);
+  }
+
+  const finalBalanceNom = bal;
+  const finalBalanceReal = yearsRet > 0 ? bal / Math.pow(1 + inf, yearsAcc + yearsRet) : bal / Math.pow(1 + inf, yearsAcc);
+
+  // ================= CẬP NHẬT 4 THẺ KPI CHÍNH =================
+  // KPI 1: Số tiền cần đóng mỗi tháng
+  const kpiSipEl = document.getElementById('retire-kpi-sip');
+  const kpiSipNoteEl = document.getElementById('retire-kpi-sip-note');
+  const coastBannerEl = document.getElementById('retire-coast-banner');
+
+  if (kpiSipEl) {
+    if (isCoastFire) {
+      kpiSipEl.innerText = '0 đ / tháng';
+    } else if (yearsAcc === 0 && shortfallNow > 0) {
+      kpiSipEl.innerText = `Thiếu ${retireFmtCompact(shortfallNow)}`;
+    } else {
+      kpiSipEl.innerText = `${retireFmt(pmtFirstYear)} / tháng`;
+    }
+  }
+
+  if (kpiSipNoteEl) {
+    if (isCoastFire) {
+      kpiSipNoteEl.innerHTML = `Vốn ${retireFmtCompact(initial)} tự sinh lời ${rateAccPct.toFixed(1).replace('.', ',')}%/năm dự kiến đạt <strong>${retireFmtCompact(fvInitial)}</strong> ở tuổi ${ageRetire}.`;
+    } else if (yearsAcc === 0 && shortfallNow > 0) {
+      kpiSipNoteEl.innerText = `Cần bổ sung thêm vốn ngay hoặc tăng tuổi dự kiến nghỉ hưu.`;
+    } else if (stepUpPct > 0) {
+      const lastYearPmt = pmtFirstYear * Math.pow(1 + stepUp, Math.max(0, yearsAcc - 1));
+      kpiSipNoteEl.innerHTML = `Mức đóng <strong>năm đầu tiên</strong> (tăng +${stepUpPct}%/năm; năm cuối ~${retireFmtCompact(lastYearPmt)}/tháng).`;
+    } else {
+      kpiSipNoteEl.innerHTML = `Đóng đều trong <strong>${yearsAcc} năm</strong> (${totalAccMonths} tháng) với kỳ vọng ${rateAccPct.toFixed(1).replace('.', ',')}%/năm.`;
+    }
+  }
+
+  if (coastBannerEl) {
+    if (isCoastFire && yearsAcc > 0) {
+      coastBannerEl.style.display = 'block';
+      coastBannerEl.innerHTML = `🎉 <strong>Chúc mừng! Bạn đã đạt ngưỡng Đủ vốn sớm (Coast FIRE)!</strong> Với <strong>${retireFmt(initial)}</strong> đang có và lợi nhuận kỳ vọng <strong>${rateAccPct.toFixed(1).replace('.', ',')}%/năm</strong>, tài sản có thể tự tăng trưởng lên <strong>${retireFmt(fvInitial)}</strong> ở tuổi ${ageRetire} (vượt mục tiêu ${retireFmt(targetNominal)}) mà không cần góp thêm hàng tháng.`;
+    } else if (isCoastFire && yearsAcc === 0) {
+      coastBannerEl.style.display = 'block';
+      coastBannerEl.innerHTML = `🎉 <strong>Bạn đã sẵn sàng nghỉ hưu ngay!</strong> Vốn hiện có <strong>${retireFmt(initial)}</strong> đã đạt hoặc vượt mục tiêu <strong>${retireFmt(targetNominal)}</strong>.`;
+    } else {
+      coastBannerEl.style.display = 'none';
+      coastBannerEl.innerHTML = '';
+    }
+  }
+
+  // KPI 2: Quỹ hưu trí mục tiêu
+  const kpiTargetNomEl = document.getElementById('retire-kpi-target-nom');
+  const kpiTargetRealEl = document.getElementById('retire-kpi-target-real');
+  const kpiTargetMetaEl = document.getElementById('retire-kpi-target-meta');
+
+  if (kpiTargetNomEl) kpiTargetNomEl.innerText = retireFmt(targetNominal);
+  if (kpiTargetRealEl) kpiTargetRealEl.innerText = `Sức mua hôm nay: ${retireFmt(targetReal)}`;
+  if (kpiTargetMetaEl) {
+    kpiTargetMetaEl.innerText = `Gấp ${multiplierText}× chi tiêu năm (quy tắc rút ${swrPct.toFixed(1).replace('.', ',')}%/năm, lạm phát ${infPct.toFixed(1).replace('.', ',')}%/năm)`;
+  }
+
+  // KPI 3: Đánh giá độ bền vững của quỹ
+  const sustainCard = document.getElementById('retire-sustain-card');
+  const sustainValEl = document.getElementById('retire-kpi-sustain');
+  const sustainNoteEl = document.getElementById('retire-kpi-sustain-note');
+
+  let sustainSummaryText = '';
+  if (yearsRet <= 0) {
+    if (sustainCard) sustainCard.className = 'retire-kpi-card';
+    if (sustainValEl) sustainValEl.innerText = 'Chưa đủ dữ liệu';
+    if (sustainNoteEl) sustainNoteEl.innerText = 'Hãy đặt tuổi thọ dự kiến lớn hơn tuổi nghỉ hưu.';
+    sustainSummaryText = 'Chưa đủ khoảng thời gian mô phỏng rút tiền.';
+  } else if (depleteAgeExact === null && finalBalanceNom > 0) {
+    if (sustainCard) sustainCard.className = 'retire-kpi-card is-sustainable';
+    if (sustainValEl) sustainValEl.innerText = 'Bền vững trọn đời';
+    const remRealTxt = infPct > 0 ? ` (sức mua nay ~${retireFmtCompact(finalBalanceReal)})` : '';
+    if (sustainNoteEl) {
+      sustainNoteEl.innerHTML = `Còn dư <strong>${retireFmtCompact(finalBalanceNom)}</strong> ở tuổi ${lifeExp}${remRealTxt}. Tổng thuế TNCN 0,1% ước tính: ${retireFmtCompact(totalTaxPaid)}.`;
+    }
+    sustainSummaryText = `Bền vững trọn đời — còn dư ${retireFmtCompact(finalBalanceNom)} ở tuổi ${lifeExp}`;
+  } else {
+    const depAge = depleteAgeExact !== null ? Math.floor(depleteAgeExact) : lifeExp;
+    const depAgeLabel = depleteAgeExact !== null && Math.abs(depleteAgeExact - depAge) >= 0.08
+      ? `~${depleteAgeExact.toFixed(1).replace('.', ',')}`
+      : `${depAge}`;
+    if (sustainCard) sustainCard.className = 'retire-kpi-card is-warning';
+    if (sustainValEl) sustainValEl.innerText = `Dự kiến cạn ở tuổi ${depAgeLabel}`;
+    const tips = [];
+    if (swrPct > 3.5) tips.push(`giảm tỷ lệ rút về ${Math.max(3, swrPct - 0.5).toFixed(1).replace('.', ',')}%`);
+    tips.push(`nâng lợi nhuận sau nghỉ hưu lên ${Math.min(12, ratePostPct + 1).toFixed(1).replace('.', ',')}%/năm`);
+    tips.push(`hoặc lùi tuổi nghỉ hưu thêm 2–3 năm`);
+    if (sustainNoteEl) {
+      sustainNoteEl.innerHTML = `Quỹ hụt trước tuổi ${lifeExp}. Gợi ý: ${tips.join(', ')}.`;
+    }
+    sustainSummaryText = `Cảnh báo: quỹ dự kiến cạn ở tuổi ${depAgeLabel} (trước tuổi ${lifeExp})`;
+  }
+
+  // KPI 4: Cơ cấu nguồn tiền tại tuổi nghỉ hưu
+  const prinPct = balanceAtRetire > 0 ? (totalPrincipal / balanceAtRetire) * 100 : 100;
+  const profPct = balanceAtRetire > 0 ? Math.max(0, 100 - prinPct) : 0;
+
+  const kpiPrinEl = document.getElementById('retire-kpi-principal');
+  const kpiProfEl = document.getElementById('retire-kpi-profit');
+  const mixPrinBar = document.getElementById('retire-mix-prin');
+  const mixProfBar = document.getElementById('retire-mix-prof');
+  const mixCaptionEl = document.getElementById('retire-mix-caption');
+
+  if (kpiPrinEl) kpiPrinEl.innerText = retireFmtCompact(totalPrincipal);
+  if (kpiProfEl) kpiProfEl.innerText = `+${retireFmtCompact(totalProfit)}`;
+  if (mixPrinBar) mixPrinBar.style.width = `${prinPct.toFixed(1)}%`;
+  if (mixProfBar) mixProfBar.style.width = `${profPct.toFixed(1)}%`;
+  if (mixCaptionEl) {
+    mixCaptionEl.innerText = `Vốn tự đóng ${prinPct.toFixed(0)}% • Lãi kép ${profPct.toFixed(0)}% (tính đến tuổi ${ageRetire})`;
+  }
+
+  // Cập nhật chú thích phụ đề biểu đồ
+  const chartSubNote = document.getElementById('retire-chart-subnote');
+  if (chartSubNote) {
+    chartSubNote.innerText = `Tích lũy (${ageNow}→${ageRetire}t, ${rateAccPct.toFixed(1).replace('.', ',')}%/năm) • Rút hưu (${ageRetire}→${lifeExp}t, ${ratePostPct.toFixed(1).replace('.', ',')}%/năm, thuế bán CCQ 0,1%)`;
+  }
+
+  // Vẽ biểu đồ & cập nhật bảng dòng tiền
+  renderRetireChart(labels, accSeries, retSeries, realSeries, principalSeries, yearsAcc, ageRetire);
+  renderRetireTable(rows);
+
+  // Đồng bộ snapshot để dùng chung copyToolSummaryText('retire') và exportToolChartPng('retire')
+  if (typeof toolSnapshots !== 'undefined') {
+    toolSnapshots.retire = {
+      title: 'KẾ HOẠCH HƯU TRÍ 4% & TỰ DO TÀI CHÍNH',
+      subTitle: `${ageNow}→${ageRetire} tuổi (hưởng hưu đến ${lifeExp}t)  •  Vốn: ${retireFmtCompact(initial)}  •  Chi tiêu: ${retireFmtCompact(expenseMonthly)}/tháng  •  Kỳ vọng: ${rateAccPct.toFixed(1).replace('.', ',')}%/năm`,
+      fileName: `fsip365-huu-tri-4pct-${ageNow}-${ageRetire}tuoi.png`,
+      kpis: [
+        {
+          color: '#059669',
+          text: isCoastFire
+            ? `Mức đóng hàng tháng: 0 đ/tháng (Đạt ngưỡng Coast FIRE — vốn tự tăng trưởng đủ mục tiêu)`
+            : `Cần đóng mỗi tháng${stepUpPct > 0 ? ' (năm đầu)' : ''}: ${retireFmt(pmtFirstYear)}/tháng trong ${yearsAcc} năm (${riskProfile.label})`
+        },
+        {
+          color: '#d97706',
+          text: `Quỹ mục tiêu tuổi ${ageRetire}: ${retireFmt(targetNominal)} (sức mua hôm nay: ${retireFmt(targetReal)})`
+        },
+        {
+          color: depleteAgeExact === null && finalBalanceNom > 0 ? '#2563eb' : '#dc2626',
+          text: `Độ bền vững đến tuổi ${lifeExp}: ${sustainSummaryText} (đã tính lạm phát ${infPct.toFixed(1).replace('.', ',')}% & thuế 0,1%)`
+        },
+        {
+          color: '#64748b',
+          text: `Cơ cấu tại tuổi ${ageRetire}: Vốn tự đóng ${retireFmtCompact(totalPrincipal)} (${prinPct.toFixed(0)}%) | Lãi kép +${retireFmtCompact(totalProfit)} (${profPct.toFixed(0)}%)`
+        }
+      ]
+    };
+  }
+}
+
+
+============================================================
 FILE: js/tools-sip.js
 ============================================================
 /* FSIP365 - Bo 4 Cong cu Lai kep, Tich san & Xuat anh PNG Watermark */
@@ -8957,7 +10210,8 @@ const toolSnapshots = {
   sip: null,
   goal: null,
   compare: null,
-  dip: null
+  dip: null,
+  retire: null
 };
 
 const syncFlags = {
@@ -8997,6 +10251,7 @@ function switchToolTab(tabName, btn) {
   if (tabName === 'goal') calcGoal();
   if (tabName === 'compare') calcCompareChannels();
   if (tabName === 'dip') calcDip();
+  if (tabName === 'retire' && typeof calcRetirement === 'function') calcRetirement();
 }
 
 function onSipInput(field) {
@@ -9747,7 +11002,8 @@ function exportToolChartPng(toolKind) {
     sip: sipChartInstance,
     goal: goalChartInstance,
     compare: compareChartInstance,
-    dip: dipChartInstance
+    dip: dipChartInstance,
+    retire: typeof retireChartInstance !== 'undefined' ? retireChartInstance : null
   };
 
   const sourceChart = chartMap[toolKind];
@@ -10115,7 +11371,7 @@ initSiteViewCounter();
 ============================================================
 FILE DU LIEU MAU (15 DONG DAU): funds-data.js
 ============================================================
-window.FMARKET_DATA = {"updated_at": "21:10 27/12/2026", "total": 73, "funds": [{"code": "VFF", "name": "QUỸ ĐẦU TƯ TRÁI PHIẾU NÂNG CAO VINACAPITAL", "company": "VINACAPITAL", "type": "Trái phiếu", "nav": 27552.08, "navDate": "27/12/2026", "m6": 4.58, "y1": 8.28, "y3": 23.8, "inception": 175.52}, {"... [DA CAT BOT DONG DAI]
+window.FMARKET_DATA = {"updated_at": "21:27 28/12/2026", "total": 73, "funds": [{"id": 21, "code": "VFF", "name": "QUỸ ĐẦU TƯ TRÁI PHIẾU NÂNG CAO VINACAPITAL", "company": "VINACAPITAL", "companyFull": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ VINACAPITAL", "depository": "Trung tâm lưu ký VSD", "type": "Trái phiế... [DA CAT BOT DONG DAI]
 
 ... [DA CAT BOT DU LIEU LICH SU] ...
 
@@ -10123,27 +11379,27 @@ window.FMARKET_DATA = {"updated_at": "21:10 27/12/2026", "total": 73, "funds": [
 FILE DU LIEU MAU (15 DONG DAU): funds.json
 ============================================================
 {
-  "updated_at": "21:10 27/12/2026",
+  "updated_at": "21:27 28/12/2026",
   "total": 73,
   "funds": [
     {
+      "id": 21,
       "code": "VFF",
       "name": "QUỸ ĐẦU TƯ TRÁI PHIẾU NÂNG CAO VINACAPITAL",
       "company": "VINACAPITAL",
+      "companyFull": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ VINACAPITAL",
+      "depository": "Trung tâm lưu ký VSD",
       "type": "Trái phiếu",
       "nav": 27552.08,
-      "navDate": "27/12/2026",
-      "m6": 4.58,
-      "y1": 8.28,
-      "y3": 23.8,
-      "inception": 175.52
+      "navDate": "24/12/2026",
+      "m1": 0.92,
 
 ... [DA CAT BOT DU LIEU LICH SU] ...
 
 ============================================================
 FILE DU LIEU MAU (15 DONG DAU): history-data.js
 ============================================================
-window.HISTORY_DATA = {"updated_at":"21:28 27/12/2026","total_assets":82,"assets":{"E1VFVN30":{"code":"E1VFVN30","name":"Quỹ ETF DCVFMVN30","group":"ETF & Chỉ số","subType":"ETF & Chỉ số","currency":"VND","series":[["2016-12-26",10060.0],["2016-12-27",10090.0],["2016-12-28",10080.0],["2016-12-29",10... [DA CAT BOT DONG DAI]
+window.HISTORY_DATA = {"updated_at":"21:47 28/12/2026","total_assets":82,"assets":{"E1VFVN30":{"code":"E1VFVN30","name":"Quỹ ETF DCVFMVN30","group":"ETF & Chỉ số","subType":"ETF & Chỉ số","currency":"VND","series":[["2016-12-28",10080.0],["2016-12-29",10120.0],["2016-12-30",10170.0],["2017-01-03",10... [DA CAT BOT DONG DAI]
 
 ... [DA CAT BOT DU LIEU LICH SU] ...
 
@@ -10173,13 +11429,13 @@ FILE DU LIEU MAU (15 DONG DAU): market-data.js
 ============================================================
 // Tự động cập nhật bởi GitHub Actions
 window.MARKET_DATA = {
-  "updated_at": "17:58 ngày 26/12/2026",
-  "sbvRate": 25701,
-  "brentUsd": 88.22,
-  "brentChangePct": -2.68,
-  "wtiUsd": 80.93,
-  "vnIndex": 1573.14,
-  "vnChange": 2.03,
+  "updated_at": "13:05 ngày 29/12/2026",
+  "sbvRate": 25700,
+  "brentUsd": 88.86,
+  "brentChangePct": -1.43,
+  "wtiUsd": 80.74,
+  "vnIndex": 1557.78,
+  "vnChange": 0.84,
   "vnChangePct": -0.32,
   "domesticGold": [
     {
