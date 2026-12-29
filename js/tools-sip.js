@@ -7,7 +7,8 @@ const toolSnapshots = {
   sip: null,
   goal: null,
   compare: null,
-  dip: null
+  dip: null,
+  retire: null
 };
 
 const syncFlags = {
@@ -47,6 +48,7 @@ function switchToolTab(tabName, btn) {
   if (tabName === 'goal') calcGoal();
   if (tabName === 'compare') calcCompareChannels();
   if (tabName === 'dip') calcDip();
+  if (tabName === 'retire' && typeof calcRetirement === 'function') calcRetirement();
 }
 
 function onSipInput(field) {
@@ -797,7 +799,8 @@ function exportToolChartPng(toolKind) {
     sip: sipChartInstance,
     goal: goalChartInstance,
     compare: compareChartInstance,
-    dip: dipChartInstance
+    dip: dipChartInstance,
+    retire: typeof retireChartInstance !== 'undefined' ? retireChartInstance : null
   };
 
   const sourceChart = chartMap[toolKind];

@@ -1855,6 +1855,9 @@
 .tool-tabs.tool-tabs-5 {
   grid-template-columns: repeat(5, 1fr);
 }
+.tool-tabs.tool-tabs-6 {
+  grid-template-columns: repeat(3, 1fr);
+}
 .compass-embedded {
   padding: 2px 0;
 }
@@ -1949,6 +1952,14 @@
     grid-column: 1 / -1;
     font-size: 0.88rem;
     padding: 11px 10px;
+  }
+  .tool-tabs.tool-tabs-6 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .tool-tabs.tool-tabs-6 .tool-tab-btn {
+    font-size: 0.83rem;
+    padding: 10px 8px;
   }
   .compass-money-grid {
     grid-template-columns: 1fr;
@@ -2531,4 +2542,353 @@
  .fund-modal-backdrop { padding: 10px; }
  .fm-kpi-grid, .fm-perf-grid { grid-template-columns: repeat(2, 1fr); }
  .fm-legal-grid, .fm-fee-grid, .fm-holdings-grid, .fm-ind-list { grid-template-columns: 1fr; }
+}
+
+/* ================= CÔNG CỤ 6: HƯU TRÍ 4% ================= */
+.retire-intro {
+  font-size: 0.92rem;
+  color: #475569;
+  margin-bottom: 16px;
+  line-height: 1.55;
+}
+.retire-inputs-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.retire-basic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px 20px;
+}
+.retire-slider-box {
+  margin-top: 8px;
+  padding: 16px 18px;
+  background: #ffffff;
+  border: 1.5px solid #a7f3d0;
+  border-radius: 12px;
+}
+.retire-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.retire-slider-head label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.retire-slider-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.retire-rate-val {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.retire-risk-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.retire-risk-badge.risk-low {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+.retire-risk-badge.risk-mid {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+.retire-risk-badge.risk-high {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+.retire-slider {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+.retire-slider-zones {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.retire-adv-wrap {
+  margin-top: 14px;
+}
+.retire-adv-toggle {
+  background: #ffffff;
+  border: 1px dashed #94a3b8;
+  color: var(--slate);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.retire-adv-toggle:hover {
+  border-color: var(--navy);
+  color: var(--navy);
+  background: #f1f5f9;
+}
+.retire-adv-panel {
+  display: none;
+  margin-top: 12px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.retire-adv-panel.open {
+  display: block;
+}
+.retire-adv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 16px;
+}
+.retire-adv-grid .form-group {
+  margin-bottom: 4px;
+}
+.retire-adv-note {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.quick-pill.active-pill {
+  background: var(--gold-light);
+  border-color: #f59e0b;
+  color: #92400e;
+}
+.retire-warning-banner {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.retire-coast-banner {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 1.5px solid #34d399;
+  color: #064e3b;
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+.retire-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.retire-kpi-card {
+  background: #f1f5f9;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.retire-kpi-card.is-primary {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-color: #0f172a;
+  color: #ffffff;
+}
+.retire-kpi-card.is-primary .retire-kpi-label {
+  color: #cbd5e1;
+}
+.retire-kpi-card.is-primary .retire-kpi-value {
+  color: #fde68a;
+  font-size: 1.8rem;
+}
+.retire-kpi-card.is-primary .retire-kpi-sub {
+  color: #e2e8f0;
+}
+.retire-kpi-card.is-sustainable {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+}
+.retire-kpi-card.is-sustainable .retire-kpi-value {
+  color: #065f46;
+}
+.retire-kpi-card.is-warning {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+.retire-kpi-card.is-warning .retire-kpi-value {
+  color: #991b1b;
+}
+.retire-kpi-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.retire-kpi-value {
+  font-size: 1.42rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.retire-kpi-sub {
+  font-size: 0.82rem;
+  color: var(--slate);
+  margin-top: 5px;
+  line-height: 1.45;
+}
+.retire-kpi-real {
+  font-weight: 700;
+  color: #b45309;
+}
+.retire-mix-numbers {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 0.96rem;
+}
+.retire-mix-lbl {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.retire-mix-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e2e8f0;
+  margin-top: 10px;
+}
+.retire-mix-seg.seg-prin {
+  background: #64748b;
+  transition: width 0.2s ease;
+}
+.retire-mix-seg.seg-prof {
+  background: var(--green);
+  transition: width 0.2s ease;
+}
+.retire-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.retire-table-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+}
+.retire-table-wrap {
+  display: none;
+  margin-top: 14px;
+}
+.retire-table-wrap.open {
+  display: block;
+}
+.retire-cashflow-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  min-width: 680px;
+  font-variant-numeric: tabular-nums;
+}
+.retire-cashflow-table th,
+.retire-cashflow-table td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  vertical-align: top;
+}
+.retire-cashflow-table th:first-child,
+.retire-cashflow-table td:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+.retire-cashflow-table th {
+  background: #f1f5f9;
+  color: var(--slate);
+  font-weight: 700;
+  font-size: 0.8rem;
+  position: sticky;
+  top: 0;
+}
+.retire-milestone-row {
+  background: #ecfdf5;
+}
+.retire-withdraw-row {
+  background: #f8fbff;
+}
+.retire-phase-tag {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.retire-phase-tag.phase-acc {
+  background: #d1fae5;
+  color: #065f46;
+}
+.retire-phase-tag.phase-ret {
+  background: #dbeafe;
+  color: #1e40af;
+}
+.retire-tax-note {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 1px;
+}
+@media (max-width: 768px) {
+  .retire-inputs-card {
+    padding: 14px;
+  }
+  .retire-basic-grid,
+  .retire-adv-grid,
+  .retire-kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .retire-kpi-card.is-primary .retire-kpi-value {
+    font-size: 1.55rem;
+  }
+  .retire-actions-row .btn-share-action,
+  .retire-actions-row .btn-export-png {
+    width: 100%;
+    justify-content: center;
+  }
 }
