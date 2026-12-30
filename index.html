@@ -14,7 +14,7 @@
  <!-- Open Graph / Zalo & Facebook Link Preview -->
  <meta property="og:type" content="website" />
  <meta property="og:locale" content="vi_VN" />
- <meta property="og:site_name" content="FSIP365.com — Open Mindset" />
+ <meta property="og:site_name" content="FSIP365" />
  <meta property="og:url" content="https://fsip365.com/" />
  <meta property="og:title" content="FSIP365.com — Dữ liệu Quỹ mở & Công cụ Tích sản Minh bạch" />
  <meta property="og:description" content="Tra cứu dữ liệu NAV quỹ mở, so sánh hiệu suất trực tiếp, giả lập DCA dữ liệu lịch sử thực tế và theo dõi giá vàng, VN-Index minh bạch." />
@@ -34,6 +34,15 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
  <link rel="stylesheet" href="css/style.css" />
+ <script type="application/ld+json">
+ {
+   "@context": "https://schema.org",
+   "@type": "WebSite",
+   "name": "FSIP365",
+   "alternateName": ["FSIP 365", "fsip365.com"],
+   "url": "https://fsip365.com/"
+ }
+ </script>
  <script type="application/ld+json">
  {
    "@context": "https://schema.org",
@@ -295,12 +304,12 @@
       <div class="card">
         <!-- Thanh 6 Tab -->
         <div class="tool-tabs tool-tabs-6" role="tablist">
-          <button type="button" class="tool-tab-btn tab-compass active" data-tab="compass" onclick="switchToolTab('compass', this)">🧭 La bàn Khẩu vị & Tỷ trọng</button>
-          <button type="button" class="tool-tab-btn" data-tab="sip" onclick="switchToolTab('sip', this)">📈 Sức mạnh Lãi kép Đường dài</button>
-          <button type="button" class="tool-tab-btn" data-tab="goal" onclick="switchToolTab('goal', this)">🎯 Bài toán Chạm đích Tài sản</button>
-          <button type="button" class="tool-tab-btn" data-tab="compare" onclick="switchToolTab('compare', this)">⚖️ Đối chiếu Quỹ mở & Tiết kiệm</button>
-          <button type="button" class="tool-tab-btn" data-tab="dip" onclick="switchToolTab('dip', this)">🛡️ Chiến thuật Vượt vùng Trũng</button>
-          <button type="button" class="tool-tab-btn" data-tab="retire" onclick="switchToolTab('retire', this)">🏖️ Lộ trình Nghỉ hưu 4%</button>
+          <button type="button" class="tool-tab-btn tab-compass active" data-tab="compass" onclick="switchToolTab('compass', this)">🧭 Cấu trúc Vốn</button>
+          <button type="button" class="tool-tab-btn" data-tab="sip" onclick="switchToolTab('sip', this)">📈 Tích sản Lãi kép</button>
+          <button type="button" class="tool-tab-btn" data-tab="goal" onclick="switchToolTab('goal', this)">🎯 Mục tiêu Gia sản</button>
+          <button type="button" class="tool-tab-btn" data-tab="compare" onclick="switchToolTab('compare', this)">⚖️ Chi phí Cơ hội</button>
+          <button type="button" class="tool-tab-btn" data-tab="dip" onclick="switchToolTab('dip', this)">🛡️ Tái phân bổ</button>
+          <button type="button" class="tool-tab-btn" data-tab="retire" onclick="switchToolTab('retire', this)">🏖️ Tự do Tài chính</button>
         </div>
 
         <!-- TAB 1: LA BÀN PHÂN BỔ DANH MỤC (MỞ MẶC ĐỊNH) -->
@@ -1147,6 +1156,24 @@
     <button type="button" class="dca-ms-btn" onclick="document.getElementById('dca-summary-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Xem kết quả ↓</button>
   </div>
 
+  <!-- CỤM 2 NÚT HÀNH ĐỘNG NỔI XUYÊN SUỐT TRANG (ZALO & FMARKET) -->
+  <div id="floating-action-dock" class="floating-dock" aria-label="Liên kết nhanh Zalo và Fmarket">
+    <div class="floating-dock-panel" id="floating-dock-panel">
+      <button type="button" class="floating-dock-close" onclick="toggleFloatingDock(true)" aria-label="Thu gọn cụm nút" title="Thu gọn tạm thời">×</button>
+      <a href="https://zalo.me/g/tppkqp666" target="_blank" rel="noopener" class="floating-dock-btn dock-zalo">
+        <span class="dock-label-desktop">💬 Nhóm Zalo Cộng đồng</span>
+        <span class="dock-label-mobile">💬 Zalo Nhóm</span>
+      </a>
+      <a href="https://fmarket.vn/ref-partner/KHANGNQ" target="_blank" rel="noopener" class="floating-dock-btn dock-fmarket">
+        <span class="dock-label-desktop">🚀 Mở TK Fmarket</span>
+        <span class="dock-label-mobile">🚀 Mở Fmarket</span>
+      </a>
+    </div>
+    <button type="button" class="floating-dock-reopen" id="floating-dock-reopen" onclick="toggleFloatingDock(false)" aria-label="Mở lại nút Zalo và Fmarket" title="Hiện lại Zalo & Fmarket">
+      💬 Kết nối
+    </button>
+  </div>
+
   <div id="fsip-toast" class="fsip-toast" role="status" aria-live="polite"></div>
 
   <!-- MODAL HỒ SƠ CHI TIẾT QUỸ MỞ -->
@@ -1186,6 +1213,12 @@
 <script src="js/funds-board.js"></script>
 <script src="js/market-board.js"></script>
 <script>
+  function toggleFloatingDock(collapse) {
+    var dock = document.getElementById('floating-action-dock');
+    if (!dock) return;
+    dock.classList.toggle('is-collapsed', Boolean(collapse));
+  }
+
       renderCompassQuiz();
       calcSIP();
       calcGoal();

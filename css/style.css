@@ -1958,8 +1958,14 @@
     gap: 6px;
   }
   .tool-tabs.tool-tabs-6 .tool-tab-btn {
-    font-size: 0.83rem;
+    font-size: 0.85rem;
     padding: 10px 8px;
+    line-height: 1.35;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    min-width: 0;
+    height: auto;
   }
   .compass-money-grid {
     grid-template-columns: 1fr;
@@ -2890,5 +2896,142 @@
   .retire-actions-row .btn-export-png {
     width: 100%;
     justify-content: center;
+  }
+}
+
+/* ================= CỤM 2 NÚT HÀNH ĐỘNG NỔI (ZALO & FMARKET) ================= */
+.floating-dock {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.floating-dock-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+}
+.floating-dock.is-collapsed .floating-dock-panel {
+  display: none;
+}
+.floating-dock-close {
+  align-self: flex-end;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--slate);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.floating-dock-close:hover {
+  background: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy);
+}
+.floating-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.floating-dock-btn.dock-zalo {
+  background: #047857;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.floating-dock-btn.dock-zalo:hover {
+  background: #065f46;
+  box-shadow: 0 8px 22px rgba(4, 120, 87, 0.24);
+}
+.floating-dock-btn.dock-fmarket {
+  background: var(--navy);
+  color: #fef3c7;
+  border: 1px solid rgba(217, 119, 6, 0.6);
+}
+.floating-dock-btn.dock-fmarket:hover {
+  background: #1e293b;
+  color: #ffffff;
+  border-color: #f59e0b;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24);
+}
+.dock-label-mobile {
+  display: none;
+}
+.floating-dock-reopen {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.floating-dock-reopen:hover {
+  background: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy);
+}
+.floating-dock.is-collapsed .floating-dock-reopen {
+  display: inline-flex;
+}
+@media (max-width: 768px) {
+  .floating-dock {
+    bottom: 84px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+  }
+  .floating-dock-panel {
+    gap: 6px;
+  }
+  .floating-dock-btn {
+    padding: 7px 12px;
+    font-size: 0.78rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+  }
+  .dock-label-desktop {
+    display: none;
+  }
+  .dock-label-mobile {
+    display: inline;
+  }
+  .floating-dock-close {
+    width: 22px;
+    height: 22px;
+    font-size: 0.88rem;
+  }
+  .floating-dock-reopen {
+    padding: 6px 10px;
+    font-size: 0.75rem;
   }
 }
