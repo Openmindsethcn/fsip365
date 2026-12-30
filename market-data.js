@@ -1,12 +1,12 @@
 // Tự động cập nhật bởi GitHub Actions
 window.MARKET_DATA = {
-  "updated_at": "12:23 ngày 30/12/2026",
+  "updated_at": "18:08 ngày 30/12/2026",
   "sbvRate": 25702,
-  "brentUsd": 86.39,
-  "brentChangePct": -3.33,
-  "wtiUsd": 78.24,
-  "vnIndex": 1566.57,
-  "vnChange": 5.09,
+  "brentUsd": 85.35,
+  "brentChangePct": -4.5,
+  "wtiUsd": 77.12,
+  "vnIndex": 1574.46,
+  "vnChange": 2.8,
   "vnChangePct": -0.32,
   "domesticGold": [
     {
@@ -27,8 +27,8 @@ window.MARKET_DATA = {
       "brand": "Vàng nhẫn trơn PNJ 999.9",
       "tag": "Nhẫn ép vỉ 24K",
       "badgeClass": "b-pnj",
-      "buyLuong": 124.0,
-      "sellLuong": 128.5
+      "buyLuong": 125.0,
+      "sellLuong": 129.5
     },
     {
       "brand": "Vàng nhẫn Ngọc Thẩm 24K",
