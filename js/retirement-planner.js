@@ -375,8 +375,9 @@ function calcRetirement() {
     }
   }
 
-  const yearsAcc = Math.max(0, ageRetire - ageNow);
-  const yearsRet = Math.max(0, lifeExp - ageRetire);
+  const effectiveRetire = Math.max(ageNow, ageRetire);
+  const yearsAcc = Math.max(0, effectiveRetire - ageNow);
+  const yearsRet = Math.max(0, lifeExp - effectiveRetire);
 
   const inf = infPct / 100;
   const stepUp = stepUpPct / 100;
@@ -470,11 +471,10 @@ function calcRetirement() {
   // Giai đoạn 2: Rút tiền hưu trí (tính cả lạm phát & thuế TNCN bán CCQ 0,1%)
   let depleteAgeExact = null;
   let totalTaxPaid = 0;
-  let totalWithdrawnGross = 0;
 
   for (let y = 1; y <= yearsRet; y++) {
     const tFromNow = yearsAcc + y;
-    const age = ageRetire + y;
+    const age = effectiveRetire + y;
     const startBal = bal;
 
     // Chi tiêu năm đầu nghỉ hưu khớp đúng SWR × targetNominal
@@ -495,7 +495,7 @@ function calcRetirement() {
         taxYear += bal * taxRate;
         bal = 0;
         if (depleteAgeExact === null) {
-          depleteAgeExact = ageRetire + y - 1 + (m / 12);
+          depleteAgeExact = effectiveRetire + y - 1 + (m / 12);
         }
       } else {
         bal -= monthlyGross;
@@ -506,7 +506,6 @@ function calcRetirement() {
     }
 
     totalTaxPaid += taxYear;
-    totalWithdrawnGross += withdrawYear;
 
     const interestYear = bal - startBal + withdrawYear;
     const endReal = bal / Math.pow(1 + inf, tFromNow);
@@ -551,7 +550,7 @@ function calcRetirement() {
 
   if (kpiSipNoteEl) {
     if (isCoastFire) {
-      kpiSipNoteEl.innerHTML = `Vốn ${retireFmtCompact(initial)} tự sinh lời ${rateAccPct.toFixed(1).replace('.', ',')}%/năm dự kiến đạt <strong>${retireFmtCompact(fvInitial)}</strong> ở tuổi ${ageRetire}.`;
+      kpiSipNoteEl.innerHTML = `Vốn ${retireFmtCompact(initial)} tự sinh lời ${rateAccPct.toFixed(1).replace('.', ',')}%/năm dự kiến đạt <strong>${retireFmtCompact(fvInitial)}</strong> ở tuổi ${effectiveRetire}.`;
     } else if (yearsAcc === 0 && shortfallNow > 0) {
       kpiSipNoteEl.innerText = `Cần bổ sung thêm vốn ngay hoặc tăng tuổi dự kiến nghỉ hưu.`;
     } else if (stepUpPct > 0) {
@@ -565,7 +564,7 @@ function calcRetirement() {
   if (coastBannerEl) {
     if (isCoastFire && yearsAcc > 0) {
       coastBannerEl.style.display = 'block';
-      coastBannerEl.innerHTML = `🎉 <strong>Chúc mừng! Bạn đã đạt ngưỡng Đủ vốn sớm (Coast FIRE)!</strong> Với <strong>${retireFmt(initial)}</strong> đang có và lợi nhuận kỳ vọng <strong>${rateAccPct.toFixed(1).replace('.', ',')}%/năm</strong>, tài sản có thể tự tăng trưởng lên <strong>${retireFmt(fvInitial)}</strong> ở tuổi ${ageRetire} (vượt mục tiêu ${retireFmt(targetNominal)}) mà không cần góp thêm hàng tháng.`;
+      coastBannerEl.innerHTML = `🎉 <strong>Chúc mừng! Bạn đã đạt ngưỡng Đủ vốn sớm (Coast FIRE)!</strong> Với <strong>${retireFmt(initial)}</strong> đang có và lợi nhuận kỳ vọng <strong>${rateAccPct.toFixed(1).replace('.', ',')}%/năm</strong>, tài sản có thể tự tăng trưởng lên <strong>${retireFmt(fvInitial)}</strong> ở tuổi ${effectiveRetire} (vượt mục tiêu ${retireFmt(targetNominal)}) mà không cần góp thêm hàng tháng.`;
     } else if (isCoastFire && yearsAcc === 0) {
       coastBannerEl.style.display = 'block';
       coastBannerEl.innerHTML = `🎉 <strong>Bạn đã sẵn sàng nghỉ hưu ngay!</strong> Vốn hiện có <strong>${retireFmt(initial)}</strong> đã đạt hoặc vượt mục tiêu <strong>${retireFmt(targetNominal)}</strong>.`;
@@ -592,7 +591,14 @@ function calcRetirement() {
   const sustainNoteEl = document.getElementById('retire-kpi-sustain-note');
 
   let sustainSummaryText = '';
-  if (yearsRet <= 0) {
+  if (expenseMonthly <= 0) {
+    if (sustainCard) sustainCard.className = 'retire-kpi-card';
+    if (sustainValEl) sustainValEl.innerText = 'Không phát sinh rút tiền';
+    if (sustainNoteEl) {
+      sustainNoteEl.innerText = 'Chi tiêu hàng tháng đang đặt ở mức 0 đ nên quỹ không bị rút ra trong giai đoạn hưu trí.';
+    }
+    sustainSummaryText = 'Không phát sinh rút tiền (chi tiêu hàng tháng = 0 đ)';
+  } else if (yearsRet <= 0) {
     if (sustainCard) sustainCard.className = 'retire-kpi-card';
     if (sustainValEl) sustainValEl.innerText = 'Chưa đủ dữ liệu';
     if (sustainNoteEl) sustainNoteEl.innerText = 'Hãy đặt tuổi thọ dự kiến lớn hơn tuổi nghỉ hưu.';
@@ -637,25 +643,28 @@ function calcRetirement() {
   if (mixPrinBar) mixPrinBar.style.width = `${prinPct.toFixed(1)}%`;
   if (mixProfBar) mixProfBar.style.width = `${profPct.toFixed(1)}%`;
   if (mixCaptionEl) {
-    mixCaptionEl.innerText = `Vốn tự đóng ${prinPct.toFixed(0)}% • Lãi kép ${profPct.toFixed(0)}% (tính đến tuổi ${ageRetire})`;
+    mixCaptionEl.innerText = `Vốn tự đóng ${prinPct.toFixed(0)}% • Lãi kép ${profPct.toFixed(0)}% (tính đến tuổi ${effectiveRetire})`;
   }
 
   // Cập nhật chú thích phụ đề biểu đồ
   const chartSubNote = document.getElementById('retire-chart-subnote');
   if (chartSubNote) {
-    chartSubNote.innerText = `Tích lũy (${ageNow}→${ageRetire}t, ${rateAccPct.toFixed(1).replace('.', ',')}%/năm) • Rút hưu (${ageRetire}→${lifeExp}t, ${ratePostPct.toFixed(1).replace('.', ',')}%/năm, thuế bán CCQ 0,1%)`;
+    chartSubNote.innerText = `Tích lũy (${ageNow}→${effectiveRetire}t, ${rateAccPct.toFixed(1).replace('.', ',')}%/năm) • Rút hưu (${effectiveRetire}→${lifeExp}t, ${ratePostPct.toFixed(1).replace('.', ',')}%/năm, thuế bán CCQ 0,1%)`;
   }
 
   // Vẽ biểu đồ & cập nhật bảng dòng tiền
-  renderRetireChart(labels, accSeries, retSeries, realSeries, principalSeries, yearsAcc, ageRetire);
+  renderRetireChart(labels, accSeries, retSeries, realSeries, principalSeries, yearsAcc, effectiveRetire);
   renderRetireTable(rows);
 
   // Đồng bộ snapshot để dùng chung copyToolSummaryText('retire') và exportToolChartPng('retire')
   if (typeof toolSnapshots !== 'undefined') {
+    const sustainColor = (expenseMonthly <= 0 || yearsRet <= 0)
+      ? '#64748b'
+      : (depleteAgeExact === null && finalBalanceNom > 0 ? '#2563eb' : '#dc2626');
     toolSnapshots.retire = {
       title: 'KẾ HOẠCH HƯU TRÍ 4% & TỰ DO TÀI CHÍNH',
-      subTitle: `${ageNow}→${ageRetire} tuổi (hưởng hưu đến ${lifeExp}t)  •  Vốn: ${retireFmtCompact(initial)}  •  Chi tiêu: ${retireFmtCompact(expenseMonthly)}/tháng  •  Kỳ vọng: ${rateAccPct.toFixed(1).replace('.', ',')}%/năm`,
-      fileName: `fsip365-huu-tri-4pct-${ageNow}-${ageRetire}tuoi.png`,
+      subTitle: `${ageNow}→${effectiveRetire} tuổi (hưởng hưu đến ${lifeExp}t)  •  Vốn: ${retireFmtCompact(initial)}  •  Chi tiêu: ${retireFmtCompact(expenseMonthly)}/tháng  •  Kỳ vọng: ${rateAccPct.toFixed(1).replace('.', ',')}%/năm`,
+      fileName: `fsip365-huu-tri-4pct-${ageNow}-${effectiveRetire}tuoi.png`,
       kpis: [
         {
           color: '#059669',
@@ -665,15 +674,15 @@ function calcRetirement() {
         },
         {
           color: '#d97706',
-          text: `Quỹ mục tiêu tuổi ${ageRetire}: ${retireFmt(targetNominal)} (sức mua hôm nay: ${retireFmt(targetReal)})`
+          text: `Quỹ mục tiêu tuổi ${effectiveRetire}: ${retireFmt(targetNominal)} (sức mua hôm nay: ${retireFmt(targetReal)})`
         },
         {
-          color: depleteAgeExact === null && finalBalanceNom > 0 ? '#2563eb' : '#dc2626',
+          color: sustainColor,
           text: `Độ bền vững đến tuổi ${lifeExp}: ${sustainSummaryText} (đã tính lạm phát ${infPct.toFixed(1).replace('.', ',')}% & thuế 0,1%)`
         },
         {
           color: '#64748b',
-          text: `Cơ cấu tại tuổi ${ageRetire}: Vốn tự đóng ${retireFmtCompact(totalPrincipal)} (${prinPct.toFixed(0)}%) | Lãi kép +${retireFmtCompact(totalProfit)} (${profPct.toFixed(0)}%)`
+          text: `Cơ cấu tại tuổi ${effectiveRetire}: Vốn tự đóng ${retireFmtCompact(totalPrincipal)} (${prinPct.toFixed(0)}%) | Lãi kép +${retireFmtCompact(totalProfit)} (${profPct.toFixed(0)}%)`
         }
       ]
     };

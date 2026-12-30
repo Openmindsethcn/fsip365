@@ -72,7 +72,7 @@ function setType(type, btn) {
   currentType = type;
   showAllMobileFunds = false;
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  if (btn) btn.classList.add('active');
   renderFunds();
 }
 

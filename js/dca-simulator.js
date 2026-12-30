@@ -248,8 +248,8 @@
 
  function setDcaMode(mode) {
  dcaMode = mode;
- document.getElementById('btn-mode-compare').classList.toggle('active', mode === 'compare');
- document.getElementById('btn-mode-portfolio').classList.toggle('active', mode === 'portfolio');
+ document.getElementById('btn-mode-compare')?.classList.toggle('active', mode === 'compare');
+ document.getElementById('btn-mode-portfolio')?.classList.toggle('active', mode === 'portfolio');
  if (mode === 'portfolio') {
  const sum = dcaSelectedCodes.reduce((acc, c) => acc + (Number(dcaWeights[c]) || 0), 0);
  if (Math.abs(sum - 100) > 0.1) syncDefaultWeights();
@@ -382,7 +382,7 @@
  }
 
  function renderStrategyExtra() {
- const strategy = document.getElementById('dca-strategy').value;
+ const strategy = document.getElementById('dca-strategy')?.value || 'standard';
  const box = document.getElementById('dca-strategy-extra');
  if (!box) return;
 
@@ -517,11 +517,14 @@
  }
 
  function toggleDcaDayField() {
- const freq = document.getElementById('dca-freq').value;
+ const freq = document.getElementById('dca-freq')?.value;
  const dayGroup = document.getElementById('dca-day-group');
+ const dayEl = document.getElementById('dca-day');
  if (dayGroup) {
  dayGroup.style.opacity = freq === 'weekly' ? '0.45' : '1';
- document.getElementById('dca-day').disabled = freq === 'weekly';
+ }
+ if (dayEl) {
+ dayEl.disabled = freq === 'weekly';
  }
  }
 
@@ -628,7 +631,9 @@
  }
 
  function setDcaTimeRange(mode, shouldRun = true) {
- const endVal = document.getElementById('dca-end').value;
+ const endEl = document.getElementById('dca-end');
+ const startEl = document.getElementById('dca-start');
+ const endVal = endEl ? endEl.value : '';
  const endDt = endVal ? parseIsoDate(endVal) : new Date();
  let startDt = new Date(endDt.getTime());
 
@@ -652,7 +657,7 @@
  startDt = earliest !== '2099-12-31' ? parseIsoDate(earliest) : new Date(2018, 0, 1);
  }
 
- document.getElementById('dca-start').value = formatIsoDate(startDt);
+ if (startEl) startEl.value = formatIsoDate(startDt);
  if (shouldRun) runDcaSimulation();
  }
 
@@ -791,9 +796,9 @@
  }
  }
  if (sub.includes('trái phiếu')) {
- if (daysHeld < 90) return 0.005;
- if (daysHeld < 180) return 0.002;
- return 0.0;
+ if (daysHeld < 90) return 0.005 + 0.001;
+ if (daysHeld < 180) return 0.002 + 0.001;
+ return 0.001;
  }
  // Quỹ cổ phiếu / cân bằng + 0.1% thuế TNCN (dự phòng khi chưa có biểu phí thật)
  if (daysHeld < 180) return 0.015 + 0.001;
@@ -809,7 +814,7 @@
  }
 
  function getStrategyOptions() {
- const strategy = document.getElementById('dca-strategy').value;
+ const strategy = document.getElementById('dca-strategy')?.value || 'standard';
  const dipThreshold = strategy === 'smart_dip'
  ? (parseFloat(document.getElementById('dca-dip-threshold')?.value) || 15)
  : 15;
@@ -1044,6 +1049,7 @@
  }
 
  const endPrices = getPricesAt(effectiveEnd);
+ if (!endPrices) return null;
  let finalValue = 0;
  selectedAssets.forEach(a => {
  finalValue += unitsHeld[a.code] * endPrices[a.code];
@@ -1560,6 +1566,7 @@
  if (transactions.length === 0 || totalInvested <= 0) return null;
 
  const endPrices = getPricesAt(effectiveEnd);
+ if (!endPrices) return null;
  let finalValue = 0;
  const breakdown = [];
  selectedAssets.forEach(a => {
@@ -1573,7 +1580,8 @@
  });
 
  // Ước tính phí bán & thuế TNCN theo bình quân tuổi nắm giữ và tỷ trọng từng thành phần
- const avgDaysHeld = Math.max(0, (endDt.getTime() - baseStartDt.getTime()) / (2 * 86400000));
+ const totalSpanDays = Math.max(0, (endDt.getTime() - baseStartDt.getTime()) / 86400000);
+ const avgDaysHeld = periodicAmt <= 0 ? totalSpanDays : (totalSpanDays / 2);
  let totalExitFeeAndTax = 0;
  breakdown.forEach(b => {
  const aObj = histData.assets[b.code];
@@ -1667,6 +1675,7 @@
  const insightWrap = document.getElementById('dca-insight-wrap');
  const overlapWrap = document.getElementById('dca-overlap-wrap');
  const logWrap = document.getElementById('dca-log-wrap');
+ if (!summaryWrap || !insightWrap || !logWrap) return;
 
     if (dcaSelectedCodes.length === 0) {
       summaryWrap.innerHTML = `<div class="result-note">Vui lòng chọn ít nhất 1 đến 3 quỹ hoặc kênh đầu tư ở <strong>Bước 1</strong> để chạy mô phỏng.</div>`;
@@ -1680,13 +1689,13 @@
       return;
     }
 
- const initialAmt = Math.max(0, parseFloat(document.getElementById('dca-initial').value) || 0);
- const periodicAmt = Math.max(0, parseFloat(document.getElementById('dca-periodic').value) || 0);
- const freq = document.getElementById('dca-freq').value;
- const dayOfMonth = Math.min(Math.max(parseInt(document.getElementById('dca-day').value, 10) || 10, 1), 28);
- let startStr = document.getElementById('dca-start').value;
- const endStr = document.getElementById('dca-end').value;
- const syncStart = document.getElementById('dca-sync-start').checked;
+ const initialAmt = Math.max(0, parseFloat(document.getElementById('dca-initial')?.value) || 0);
+ const periodicAmt = Math.max(0, parseFloat(document.getElementById('dca-periodic')?.value) || 0);
+ const freq = document.getElementById('dca-freq')?.value || 'monthly';
+ const dayOfMonth = Math.min(Math.max(parseInt(document.getElementById('dca-day')?.value, 10) || 10, 1), 28);
+ let startStr = document.getElementById('dca-start')?.value || '';
+ const endStr = document.getElementById('dca-end')?.value || '';
+ const syncStart = Boolean(document.getElementById('dca-sync-start')?.checked);
  const stratOpts = getStrategyOptions();
 
  if (!startStr || !endStr || startStr >= endStr) {
@@ -1771,6 +1780,7 @@
 
  function renderDcaTable(results, appliedStartStr, stratOpts) {
  const wrap = document.getElementById('dca-summary-wrap');
+ if (!wrap || !results || results.length === 0) return;
 
  let bestFinal = -Infinity, bestCodeFinal = null;
  let bestXirr = -Infinity, bestCodeXirr = null;
@@ -2686,10 +2696,12 @@
  dcaLogOpen = !dcaLogOpen;
  const wrap = document.getElementById('dca-log-wrap');
  const btn = document.getElementById('btn-toggle-dca-log');
- wrap.classList.toggle('open', dcaLogOpen);
+ if (wrap) wrap.classList.toggle('open', dcaLogOpen);
+ if (btn) {
  btn.innerText = dcaLogOpen
  ? '📋 Thu gọn nhật ký từng kỳ giải ngân ↑'
  : '📋 Xem chi tiết nhật ký từng kỳ giải ngân ↓';
+ }
  }
 
 function buildDcaShareUrl() {
@@ -2703,9 +2715,9 @@ function buildDcaShareUrl() {
  p.set('w', dcaSelectedCodes.map(c => dcaWeights[c] || 0).join(','));
  p.set('reb', dcaRebalanceFreq);
  }
- p.set('init', document.getElementById('dca-initial').value || '0');
- p.set('pmt', document.getElementById('dca-periodic').value || '3000000');
- const strat = document.getElementById('dca-strategy').value;
+ p.set('init', document.getElementById('dca-initial')?.value || '0');
+ p.set('pmt', document.getElementById('dca-periodic')?.value || '3000000');
+ const strat = document.getElementById('dca-strategy')?.value || 'standard';
  p.set('strat', strat);
  if (strat === 'smart_dip') {
  p.set('dipTh', document.getElementById('dca-dip-threshold')?.value || '15');
@@ -2714,12 +2726,12 @@ function buildDcaShareUrl() {
  } else if (strat === 'step_up') {
  p.set('stepPct', document.getElementById('dca-stepup-pct')?.value || '10');
  }
- p.set('freq', document.getElementById('dca-freq').value);
- p.set('day', document.getElementById('dca-day').value);
- p.set('start', document.getElementById('dca-start').value);
- p.set('end', document.getElementById('dca-end').value);
- p.set('sync', document.getElementById('dca-sync-start').checked ? '1' : '0');
- p.set('bank', document.getElementById('dca-show-bank').checked ? '1' : '0');
+ p.set('freq', document.getElementById('dca-freq')?.value || 'monthly');
+ p.set('day', document.getElementById('dca-day')?.value || '10');
+ p.set('start', document.getElementById('dca-start')?.value || '');
+ p.set('end', document.getElementById('dca-end')?.value || '');
+ p.set('sync', document.getElementById('dca-sync-start')?.checked ? '1' : '0');
+ p.set('bank', document.getElementById('dca-show-bank')?.checked ? '1' : '0');
  p.set('allin', document.getElementById('dca-show-allin')?.checked ? '1' : '0');
  return url.toString();
  }
@@ -2828,13 +2840,12 @@ function buildDcaShareUrl() {
 
  function backtestSingleFund(code) {
  if (!histData.assets[code]) return;
- setDcaMode('compare');
+ isViewingSharedLink = false;
  dcaSelectedCodes = [code];
  syncDefaultWeights();
  renderDcaSelectedChips();
- renderPortfolioWeightBox();
  renderDcaAssetPool();
- runDcaSimulation();
+ setDcaMode('compare');
  document.getElementById('gia-lap-dca')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
  showFsipToast(`🧪 Đã nạp quỹ ${code} lên Phòng Backtest lịch sử!`);
  }
@@ -2845,13 +2856,12 @@ function buildDcaShareUrl() {
  showFsipToast('Các quỹ đang chọn chưa có chuỗi lịch sử dài hạn để Backtest.');
  return;
  }
- setDcaMode('compare');
+ isViewingSharedLink = false;
  dcaSelectedCodes = valid;
  syncDefaultWeights();
  renderDcaSelectedChips();
- renderPortfolioWeightBox();
  renderDcaAssetPool();
- runDcaSimulation();
+ setDcaMode('compare');
  document.getElementById('gia-lap-dca')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
  showFsipToast(`🧪 Đã chuyển nhóm ${valid.join(', ')} lên Backtest đối chiếu!`);
  }
@@ -2950,7 +2960,6 @@ function buildDcaShareUrl() {
 
     let compassAnswers = { q1: null, q2: null, q3: null, q4: null };
     let compassStepIndex = 0;
-    let compassOpen = true;
     let compassPlanMoney = { initial: 10000000, periodic: 3000000 };
 
     function updateCompassMoney(field, rawVal) {
@@ -2970,14 +2979,6 @@ function buildDcaShareUrl() {
       updateCompassMoney(field, val);
     }
     
-
- function toggleCompassCard() {
- compassOpen = !compassOpen;
- const body = document.getElementById('compass-body');
- const btn = document.getElementById('btn-toggle-compass');
- if (body) body.style.display = compassOpen ? 'block' : 'none';
- if (btn) btn.innerText = compassOpen ? 'Thu gọn ↑' : 'Mở trắc nghiệm ↓';
- }
 
  function goCompassStep(idx) {
  compassStepIndex = Math.max(0, Math.min(COMPASS_QUESTIONS.length - 1, idx));
@@ -3242,19 +3243,19 @@ function buildDcaShareUrl() {
         return c !== stockFund && st.includes('trái phiếu');
       }) || allKeys.find(c => c !== stockFund) || stockFund;
 
+      isViewingSharedLink = false;
       dcaSelectedCodes = stockFund === bondFund ? [stockFund] : [stockFund, bondFund];
       dcaWeights = dcaSelectedCodes.length === 2
         ? { [stockFund]: stockW, [bondFund]: bondW }
         : { [stockFund]: 100 };
       dcaRebalanceFreq = '12m';
-      document.getElementById('dca-strategy').value = 'standard';
+      const dcaStratEl = document.getElementById('dca-strategy');
+      if (dcaStratEl) dcaStratEl.value = 'standard';
       renderStrategyExtra();
       setDcaTimeRange('3y', false);
-      setDcaMode('portfolio');
       renderDcaSelectedChips();
-      renderPortfolioWeightBox();
       renderDcaAssetPool();
-      runDcaSimulation();
+      setDcaMode('portfolio');
       const targetEl = document.getElementById('gia-lap-dca') || document.getElementById('dca-summary-wrap');
       targetEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       showFsipToast(`🧭 Đã chuyển ${stockFund} (${stockW}%) + ${bondFund} (${bondW}%) & số tiền sang Mô phỏng Backtest!`);

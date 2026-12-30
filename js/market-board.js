@@ -62,8 +62,8 @@
 
  function setGoldUnit(unit) {
  goldUnit = unit;
- document.getElementById('btn-luong').classList.toggle('active', unit === 'luong');
- document.getElementById('btn-chi').classList.toggle('active', unit === 'chi');
+ document.getElementById('btn-luong')?.classList.toggle('active', unit === 'luong');
+ document.getElementById('btn-chi')?.classList.toggle('active', unit === 'chi');
  renderGoldTable();
  }
 
@@ -78,6 +78,7 @@
  }
 
  const tbody = document.getElementById('gold-tbody');
+ if (!tbody) return;
  const factor = goldUnit === 'luong' ? 1 : 0.1;
  const unitLabel = goldUnit === 'luong' ? 'tr/lượng' : 'tr/chỉ';
 
@@ -124,31 +125,51 @@
  function renderMacroCards() {
  const vnSign = marketState.vnChange >= 0 ? '▲ +' : '▼ ';
  const vnCls = marketState.vnChange >= 0 ? 'pos' : 'neg';
- document.getElementById('val-vnindex').innerText = fmtVi(marketState.vnIndex, 2);
- document.getElementById('sub-vnindex').innerHTML =
+ const valVnEl = document.getElementById('val-vnindex');
+ const subVnEl = document.getElementById('sub-vnindex');
+ if (valVnEl) valVnEl.innerText = fmtVi(marketState.vnIndex, 2);
+ if (subVnEl) {
+ subVnEl.innerHTML =
  `<span class="${vnCls}">${vnSign}${fmtVi(marketState.vnChange, 2)} (${fmtVi(marketState.vnChangePct, 2)}%)</span> • HOSE`;
+ }
 
- document.getElementById('val-usd').innerText = Number(marketState.sbvRate).toLocaleString('vi-VN') + ' đ';
+ const valUsdEl = document.getElementById('val-usd');
+ const subUsdEl = document.getElementById('sub-usd');
+ if (valUsdEl) valUsdEl.innerText = Number(marketState.sbvRate).toLocaleString('vi-VN') + ' đ';
  const sbvSourceNote = marketState.updated_at ? `NHNN (${marketState.updated_at})` : 'NHNN công bố';
- document.getElementById('sub-usd').innerText =
+ if (subUsdEl) {
+ subUsdEl.innerText =
  `${sbvSourceNote} • Quốc tế: ~${Number(Math.round(marketState.usdVndMarket)).toLocaleString('vi-VN')} đ`;
+ }
 
  const btcSign = marketState.btcChangePct >= 0 ? '▲ +' : '▼ ';
  const btcCls = marketState.btcChangePct >= 0 ? 'pos' : 'neg';
  const btcVndTrieu = (marketState.btcUsd * marketState.usdVndMarket) / 1e6;
- document.getElementById('val-btc').innerText = '$' + Number(marketState.btcUsd).toLocaleString('en-US', {
+ const valBtcEl = document.getElementById('val-btc');
+ const subBtcEl = document.getElementById('sub-btc');
+ if (valBtcEl) {
+ valBtcEl.innerText = '$' + Number(marketState.btcUsd).toLocaleString('en-US', {
  minimumFractionDigits: 2,
  maximumFractionDigits: 2
  });
- document.getElementById('sub-btc').innerHTML =
+ }
+ if (subBtcEl) {
+ subBtcEl.innerHTML =
  `<span class="${btcCls}">${btcSign}${fmtVi(marketState.btcChangePct, 2)}%</span> • ≈ ${fmtVi(btcVndTrieu, 0)} tr VNĐ`;
+ }
 
  const oilSign = marketState.brentChangePct >= 0 ? '+' : '';
  const oilCls = marketState.brentChangePct >= 0 ? 'pos' : 'neg';
- document.getElementById('val-oil').innerHTML =
+ const valOilEl = document.getElementById('val-oil');
+ const subOilEl = document.getElementById('sub-oil');
+ if (valOilEl) {
+ valOilEl.innerHTML =
  `$${fmtVi(marketState.brentUsd, 2)} <span style="font-size:0.85rem; font-weight:500; color:#64748b;">/thùng</span>`;
- document.getElementById('sub-oil').innerHTML =
+ }
+ if (subOilEl) {
+ subOilEl.innerHTML =
  `Brent: <strong>$${fmtVi(marketState.brentUsd, 2)}</strong> (<span class="${oilCls}">${oilSign}${fmtVi(marketState.brentChangePct, 2)}%</span>) • WTI: <strong>$${fmtVi(marketState.wtiUsd, 2)}</strong>`;
+ }
  }
 
  function flashElement(id) {
@@ -201,7 +222,8 @@
 
  const now = new Date();
  const timeStr = now.toLocaleTimeString('vi-VN') + ' ngày ' + now.toLocaleDateString('vi-VN');
- document.getElementById('last-sync').innerText = 'Đồng bộ quốc tế lúc: ' + timeStr;
+ const lastSyncEl = document.getElementById('last-sync');
+ if (lastSyncEl) lastSyncEl.innerText = 'Đồng bộ quốc tế lúc: ' + timeStr;
  }
 
  function manualRefreshAll() {
@@ -220,6 +242,6 @@
  const nowMobile = window.innerWidth <= 768;
  if (nowMobile !== lastWasMobile) {
  lastWasMobile = nowMobile;
- renderFunds();
+ if (typeof renderFunds === 'function') renderFunds();
  }
  });

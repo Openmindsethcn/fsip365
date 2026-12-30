@@ -103,7 +103,18 @@ function pushParamsToBacktest(initialAmt, monthlyAmt, toastMsg) {
 function bridgeSipToBacktest() {
   const P = parseFloat(document.getElementById('initial')?.value) || 0;
   const PMT = parseFloat(document.getElementById('monthly')?.value) || 0;
-  pushParamsToBacktest(P, PMT, '🧪 Đã chuyển mức vốn & tiền góp sang Mô phỏng Backtest lịch sử!');
+  const stepUpVal = Math.max(0, parseFloat(document.getElementById('sip-stepup')?.value) || 0);
+  if (stepUpVal > 0) {
+    const dcaStrat = document.getElementById('dca-strategy');
+    if (dcaStrat) dcaStrat.value = 'step_up';
+    if (typeof renderStrategyExtra === 'function') renderStrategyExtra();
+    const dcaStepEl = document.getElementById('dca-stepup-pct');
+    if (dcaStepEl) dcaStepEl.value = String(stepUpVal);
+  }
+  const msg = stepUpVal > 0
+    ? `🧪 Đã chuyển mức vốn, tiền góp & Step-up +${stepUpVal}%/năm sang Mô phỏng Backtest lịch sử!`
+    : '🧪 Đã chuyển mức vốn & tiền góp sang Mô phỏng Backtest lịch sử!';
+  pushParamsToBacktest(P, PMT, msg);
 }
 
 function bridgeGoalToBacktest() {
@@ -121,13 +132,28 @@ function bridgeCompareToBacktest() {
 }
 
 function bridgeDipToSmartDca() {
+  const rawLoss = parseFloat(document.getElementById('dip-loss')?.value);
+  const targetDip = Math.min(Math.max(Number.isFinite(rawLoss) ? Math.round(rawLoss) : 15, 1), 80);
   if (typeof applyStressTest === 'function') {
     applyStressTest('smartdip');
+  }
+  const dipSel = document.getElementById('dca-dip-threshold');
+  if (dipSel) {
+    const targetStr = String(targetDip);
+    const hasOpt = Array.from(dipSel.options).some(opt => opt.value === targetStr);
+    if (!hasOpt) {
+      const opt = document.createElement('option');
+      opt.value = targetStr;
+      opt.text = `-${targetStr}% từ đỉnh`;
+      dipSel.appendChild(opt);
+    }
+    dipSel.value = targetStr;
+    if (typeof runDcaSimulation === 'function') runDcaSimulation();
   }
   const sec = document.getElementById('gia-lap-dca');
   if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (typeof showFsipToast === 'function') {
-    showFsipToast('🧪 Đã mở kịch bản Smart DCA Bắt đáy trên dữ liệu lịch sử thực tế!');
+    showFsipToast(`🧪 Đã mở Smart DCA Bắt đáy ở ngưỡng -${targetDip}% trên dữ liệu lịch sử thực tế!`);
   }
 }
 
@@ -235,7 +261,8 @@ function calcSIP() {
   const P = Math.max(0, parseFloat(document.getElementById('initial')?.value) || 0);
   const basePMT = Math.max(0, parseFloat(document.getElementById('monthly')?.value) || 0);
   const stepUpPct = Math.max(0, parseFloat(document.getElementById('sip-stepup')?.value) || 0);
-  const years = Math.min(Math.max(parseInt(document.getElementById('years')?.value, 10) || 1, 1), 40);
+  const rawYears = parseInt(document.getElementById('years')?.value, 10);
+  const years = Math.min(Math.max(Number.isFinite(rawYears) ? rawYears : 1, 0), 40);
   const annualPct = getSipAnnualRate();
   const annualRate = annualPct / 100;
   const inf = Math.max(0, parseFloat(document.getElementById('inflation')?.value) || 0) / 100;
@@ -271,10 +298,14 @@ function calcSIP() {
   const finalReal = realSeries[realSeries.length - 1];
   const multiple = finalPrincipal > 0 ? (finalTotal / finalPrincipal) : 1;
 
-  document.getElementById('res-total').innerText = fmt(finalTotal);
-  document.getElementById('res-principal').innerText = fmt(finalPrincipal);
-  document.getElementById('res-profit').innerText = '+' + fmt(finalProfit);
-  document.getElementById('res-real').innerText = fmt(finalReal);
+  const resTotalEl = document.getElementById('res-total');
+  const resPrinEl = document.getElementById('res-principal');
+  const resProfEl = document.getElementById('res-profit');
+  const resRealEl = document.getElementById('res-real');
+  if (resTotalEl) resTotalEl.innerText = fmt(finalTotal);
+  if (resPrinEl) resPrinEl.innerText = fmt(finalPrincipal);
+  if (resProfEl) resProfEl.innerText = '+' + fmt(finalProfit);
+  if (resRealEl) resRealEl.innerText = fmt(finalReal);
 
   const multEl = document.getElementById('res-multiple');
   if (multEl) {
@@ -399,7 +430,8 @@ function renderGoalChart(labels, principalSeries, profitSeries, targetLineSeries
 function calcGoal() {
   const baseTarget = Math.max(0, parseFloat(document.getElementById('goal-target')?.value) || 0);
   const P = Math.max(0, parseFloat(document.getElementById('goal-initial')?.value) || 0);
-  const years = Math.min(Math.max(parseInt(document.getElementById('goal-years')?.value, 10) || 1, 1), 40);
+  const rawYears = parseInt(document.getElementById('goal-years')?.value, 10);
+  const years = Math.min(Math.max(Number.isFinite(rawYears) ? rawYears : 1, 0), 40);
   const annualPct = parseFloat(document.getElementById('goal-rate')?.value) || 0;
   const annualRate = annualPct / 100;
   const adjustInf = Boolean(document.getElementById('goal-adjust-inf')?.checked);
@@ -414,7 +446,7 @@ function calcGoal() {
   const fvInitial = P * Math.pow(1 + r, m);
 
   let requiredMonthly = 0;
-  if (effectiveTarget > fvInitial) {
+  if (m > 0 && effectiveTarget > fvInitial) {
     if (r > 0) {
       requiredMonthly = (effectiveTarget - fvInitial) / ((Math.pow(1 + r, m) - 1) / r);
     } else {
@@ -423,12 +455,16 @@ function calcGoal() {
   }
 
   const totalPrincipal = P + requiredMonthly * m;
-  const profitHelp = Math.max(0, effectiveTarget - totalPrincipal);
-  const profitSharePct = effectiveTarget > 0 ? ((profitHelp / effectiveTarget) * 100).toFixed(1).replace('.', ',') : '0';
+  const finalProjected = (m > 0 && requiredMonthly === 0) ? fvInitial : (m === 0 ? P : effectiveTarget);
+  const profitHelp = Math.max(0, finalProjected - totalPrincipal);
+  const profitSharePct = finalProjected > 0 ? ((profitHelp / finalProjected) * 100).toFixed(1).replace('.', ',') : '0';
 
-  document.getElementById('goal-res-monthly').innerText = fmt(requiredMonthly) + ' / tháng';
-  document.getElementById('goal-res-principal').innerText = fmt(totalPrincipal);
-  document.getElementById('goal-res-profit').innerText = '+' + fmt(profitHelp);
+  const goalMonthlyEl = document.getElementById('goal-res-monthly');
+  const goalPrinEl = document.getElementById('goal-res-principal');
+  const goalProfEl = document.getElementById('goal-res-profit');
+  if (goalMonthlyEl) goalMonthlyEl.innerText = fmt(requiredMonthly) + ' / tháng';
+  if (goalPrinEl) goalPrinEl.innerText = fmt(totalPrincipal);
+  if (goalProfEl) goalProfEl.innerText = '+' + fmt(profitHelp);
 
   const nomWrap = document.getElementById('goal-res-nominal-wrap');
   if (nomWrap) {
@@ -440,31 +476,46 @@ function calcGoal() {
     }
   }
 
-  document.getElementById('goal-res-note').innerHTML =
-    requiredMonthly === 0
-      ? `Vốn ban đầu <strong>${fmt(P)}</strong> tự sinh lời kép đã đủ chạm mục tiêu <strong>${fmt(effectiveTarget)}</strong> sau ${years} năm!`
-      : `Lãi kép đóng góp tới <strong>${profitSharePct}%</strong> tổng tài sản mục tiêu, giúp bạn chỉ cần tự bỏ ra <strong>${fmt(totalPrincipal)}</strong>.`;
+  const goalNoteEl = document.getElementById('goal-res-note');
+  if (goalNoteEl) {
+    if (years === 0) {
+      goalNoteEl.innerHTML = P >= effectiveTarget
+        ? `Với <strong>0 năm</strong> tích lũy, vốn ban đầu <strong>${fmt(P)}</strong> đã đạt mục tiêu <strong>${fmt(effectiveTarget)}</strong>.`
+        : `Thời gian đang đặt <strong>0 năm</strong> (lợi nhuận = 0 đ). Hãy nhập số năm ≥ 1 để tính mức góp hàng tháng.`;
+    } else if (requiredMonthly === 0) {
+      goalNoteEl.innerHTML = `Vốn ban đầu <strong>${fmt(P)}</strong> tự sinh lời kép đạt <strong>${fmt(fvInitial)}</strong> (vượt mục tiêu <strong>${fmt(effectiveTarget)}</strong>) sau ${years} năm, với phần lãi sinh ra <strong>+${fmt(profitHelp)}</strong>!`;
+    } else {
+      goalNoteEl.innerHTML = `Lãi kép đóng góp tới <strong>${profitSharePct}%</strong> tổng tài sản mục tiêu, giúp bạn chỉ cần tự bỏ ra <strong>${fmt(totalPrincipal)}</strong>.`;
+    }
+  }
 
   const labels = [];
   const principalSeries = [];
   const profitSeries = [];
   const targetLineSeries = [];
 
-  for (let y = 1; y <= years; y++) {
-    const monthsElapsed = y * 12;
-    let totalAtY = P * Math.pow(1 + r, monthsElapsed);
-    if (r > 0) {
-      totalAtY += requiredMonthly * ((Math.pow(1 + r, monthsElapsed) - 1) / r);
-    } else {
-      totalAtY += requiredMonthly * monthsElapsed;
-    }
-    const prinAtY = P + requiredMonthly * monthsElapsed;
-    const profAtY = Math.max(0, totalAtY - prinAtY);
-
-    labels.push('Năm ' + y);
-    principalSeries.push(Math.round(prinAtY));
-    profitSeries.push(Math.round(profAtY));
+  if (years === 0) {
+    labels.push('Bắt đầu');
+    principalSeries.push(Math.round(P));
+    profitSeries.push(0);
     targetLineSeries.push(Math.round(effectiveTarget));
+  } else {
+    for (let y = 1; y <= years; y++) {
+      const monthsElapsed = y * 12;
+      let totalAtY = P * Math.pow(1 + r, monthsElapsed);
+      if (r > 0) {
+        totalAtY += requiredMonthly * ((Math.pow(1 + r, monthsElapsed) - 1) / r);
+      } else {
+        totalAtY += requiredMonthly * monthsElapsed;
+      }
+      const prinAtY = P + requiredMonthly * monthsElapsed;
+      const profAtY = Math.max(0, totalAtY - prinAtY);
+
+      labels.push('Năm ' + y);
+      principalSeries.push(Math.round(prinAtY));
+      profitSeries.push(Math.round(profAtY));
+      targetLineSeries.push(Math.round(effectiveTarget));
+    }
   }
 
   toolSnapshots.goal = {
@@ -474,7 +525,7 @@ function calcGoal() {
     fileName: `fsip365-muc-tieu-${years}nam.png`,
     kpis: [
       { color: '#d97706', text: `Số tiền cần tích sản đều mỗi tháng: ${fmt(requiredMonthly)} / tháng trong ${years} năm` },
-      { color: '#64748b', text: `Tổng vốn gốc tự bỏ: ${fmt(totalPrincipal)}  |  Lãi kép gánh hộ: +${fmt(profitHelp)} (${profitSharePct}% mục tiêu)` }
+      { color: '#64748b', text: `Tài sản cuối kỳ: ${fmt(finalProjected)}  |  Vốn gốc tự bỏ: ${fmt(totalPrincipal)}  |  Lãi kép sinh ra: +${fmt(profitHelp)} (${profitSharePct}%)` }
     ]
   };
 
@@ -581,7 +632,8 @@ function renderCompareChart(labels, fundSeries, bankSeries, principalSeries) {
 function calcCompareChannels() {
   const P = Math.max(0, parseFloat(document.getElementById('cmp-initial')?.value) || 0);
   const PMT = Math.max(0, parseFloat(document.getElementById('cmp-monthly')?.value) || 0);
-  const years = Math.min(Math.max(parseInt(document.getElementById('cmp-years')?.value, 10) || 1, 1), 35);
+  const rawYears = parseInt(document.getElementById('cmp-years')?.value, 10);
+  const years = Math.min(Math.max(Number.isFinite(rawYears) ? rawYears : 1, 0), 35);
   const bankPct = Math.max(0, parseFloat(document.getElementById('cmp-bank-rate')?.value) || 0);
   const fundPct = Math.max(0, parseFloat(document.getElementById('cmp-fund-rate')?.value) || 0);
 
@@ -619,15 +671,21 @@ function calcCompareChannels() {
   const finalBank = bankSeries[bankSeries.length - 1];
   const diff = finalFund - finalBank;
 
-  document.getElementById('cmp-res-fund').innerText = fmt(finalFund);
-  document.getElementById('cmp-res-bank').innerText = fmt(finalBank);
-  document.getElementById('cmp-res-diff').innerText = (diff >= 0 ? '+' : '') + fmt(diff);
+  const cmpFundEl = document.getElementById('cmp-res-fund');
+  const cmpBankEl = document.getElementById('cmp-res-bank');
+  const cmpDiffEl = document.getElementById('cmp-res-diff');
+  const cmpNoteEl = document.getElementById('cmp-res-note');
+  if (cmpFundEl) cmpFundEl.innerText = fmt(finalFund);
+  if (cmpBankEl) cmpBankEl.innerText = fmt(finalBank);
+  if (cmpDiffEl) cmpDiffEl.innerText = (diff >= 0 ? '+' : '') + fmt(diff);
 
   const breakoutTxt = breakoutYear
     ? ` Từ <strong>năm thứ ${breakoutYear}</strong>, tiền lãi của Quỹ mở đã gấp đôi tiền lãi Tiết kiệm và bứt tốc mạnh mẽ.`
     : '';
-  document.getElementById('cmp-res-note').innerHTML =
-    `Sau <strong>${years} năm</strong> cùng mức góp <strong>${fmt(PMT)}/tháng</strong>, danh mục Quỹ mở tạo ra phần chênh lệch <strong>${fmt(Math.abs(diff))}</strong> so với Sổ tiết kiệm.${breakoutTxt}`;
+  if (cmpNoteEl) {
+    cmpNoteEl.innerHTML =
+      `Sau <strong>${years} năm</strong> cùng mức góp <strong>${fmt(PMT)}/tháng</strong>, danh mục Quỹ mở tạo ra phần chênh lệch <strong>${fmt(Math.abs(diff))}</strong> so với Sổ tiết kiệm.${breakoutTxt}`;
+  }
 
   toolSnapshots.compare = {
     title: 'BIỂU ĐỒ ĐỐI CHIẾU QUỸ MỞ VS. TIẾT KIỆM NGÂN HÀNG',
@@ -769,11 +827,17 @@ function calcDip() {
   const valAtOldPeak = totalCurrentVal * reboundMultiplier;
   const profitAtOldPeak = valAtOldPeak - totalInvested;
 
-  document.getElementById('dip-res-newloss').innerText = `-${newLossPct.toFixed(2).replace('.', ',')}%`;
-  document.getElementById('dip-res-breakeven').innerText = `+${recoveryWithDip.toFixed(2).replace('.', ',')}%`;
-  document.getElementById('dip-res-profit').innerText = `+${fmt(profitAtOldPeak)}`;
-  document.getElementById('dip-res-note').innerHTML =
-    `Nếu đứng im không mua thêm, quỹ cần hồi <strong>+${recoveryWithoutDip.toFixed(2).replace('.', ',')}%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc thị trường chiết khấu, điểm hòa vốn rút xuống chỉ còn <strong>+${recoveryWithDip.toFixed(2).replace('.', ',')}%</strong>!`;
+  const dipLossEl = document.getElementById('dip-res-newloss');
+  const dipBreakEl = document.getElementById('dip-res-breakeven');
+  const dipProfEl = document.getElementById('dip-res-profit');
+  const dipNoteEl = document.getElementById('dip-res-note');
+  if (dipLossEl) dipLossEl.innerText = `-${newLossPct.toFixed(2).replace('.', ',')}%`;
+  if (dipBreakEl) dipBreakEl.innerText = `+${recoveryWithDip.toFixed(2).replace('.', ',')}%`;
+  if (dipProfEl) dipProfEl.innerText = `+${fmt(profitAtOldPeak)}`;
+  if (dipNoteEl) {
+    dipNoteEl.innerHTML =
+      `Nếu đứng im không mua thêm, quỹ cần hồi <strong>+${recoveryWithoutDip.toFixed(2).replace('.', ',')}%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc thị trường chiết khấu, điểm hòa vốn rút xuống chỉ còn <strong>+${recoveryWithDip.toFixed(2).replace('.', ',')}%</strong>!`;
+  }
 
   toolSnapshots.dip = {
     title: 'BIỂU ĐỒ TRUNG BÌNH GIÁ & KHẢ NĂNG VỀ BỜ KHI GIẢM ĐIỂM',
