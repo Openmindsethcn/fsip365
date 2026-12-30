@@ -2300,10 +2300,6 @@ FILE: css/style.css
  .btn-primary:hover { background: #1e293b; }
  .btn-gold { background: var(--gold); color: #fff; }
  .btn-gold:hover { background: #b45309; }
- .btn-yt { background: #dc2626; color: #fff; }
- .btn-yt:hover { background: #b91c1c; }
- .btn-fb { background: #1d4ed8; color: #fff; }
- .btn-fb:hover { background: #1e40af; }
  .btn-outline-light {
  background: transparent;
  color: #fff;
@@ -2391,24 +2387,6 @@ FILE: css/style.css
  .section-frame.theme-blue .sec-pill { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
  .section-frame.theme-blue .section-title { color: #1e3a8a; }
 
- /* Phần 3: Teal / Cyan */
- .section-frame.theme-teal {
- background: linear-gradient(180deg, #f0fdfa 0%, #f7fefd 100%);
- border-color: #5eead4;
- border-top-color: #0d9488;
- }
- .section-frame.theme-teal .sec-pill { background: #ccfbf1; color: #115e59; border: 1px solid #99f6e4; }
- .section-frame.theme-teal .section-title { color: #115e59; }
-
- /* Phần 4: Warm Amber / Gold */
- .section-frame.theme-amber {
- background: linear-gradient(180deg, #fffbeb 0%, #fefdf6 100%);
- border-color: #fcd34d;
- border-top-color: #d97706;
- }
- .section-frame.theme-amber .sec-pill { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
- .section-frame.theme-amber .section-title { color: #78350f; }
-
  /* Phần 5: Indigo */
  .section-frame.theme-indigo {
  background: linear-gradient(180deg, #eef2ff 0%, #f7f9ff 100%);
@@ -2417,14 +2395,6 @@ FILE: css/style.css
  }
  .section-frame.theme-indigo .sec-pill { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
  .section-frame.theme-indigo .section-title { color: #312e81; }
- .section-frame.theme-indigo .topic-card {
- border-left: 4px solid #6366f1;
- transition: transform 0.16s ease, box-shadow 0.16s ease;
- }
- .section-frame.theme-indigo .topic-card:hover {
- transform: translateY(-2px);
- box-shadow: 0 6px 18px rgba(79, 70, 229, 0.09);
- }
 
  /* Share & Action Bar for Backtest */
  .dca-share-bar {
@@ -2506,29 +2476,6 @@ FILE: css/style.css
  }
 
  /* Portfolio Allocation Compass (Quiz 4 câu) */
- .compass-card {
- margin-top: 0;
- margin-bottom: 22px;
- background: #ffffff;
- border: 1.5px solid #93c5fd;
- border-radius: 14px;
- padding: 22px 24px;
- box-shadow: 0 4px 16px rgba(37, 99, 235, 0.06);
- }
- .compass-header {
- display: flex;
- justify-content: space-between;
- align-items: center;
- flex-wrap: wrap;
- gap: 10px;
- }
- .compass-header h3 {
- font-size: 1.08rem;
- color: #1e3a8a;
- display: flex;
- align-items: center;
- gap: 8px;
- }
  .compass-body {
  margin-top: 18px;
  padding-top: 18px;
@@ -3601,7 +3548,6 @@ FILE: css/style.css
  word-break: break-word;
  }
  .dca-form-row, .compass-grid { grid-template-columns: minmax(0, 1fr); }
- .compass-card { padding: 16px 14px; }
  .dca-share-bar { flex-direction: column; align-items: stretch; }
  .dca-share-btns { width: 100%; }
  .dca-share-btns .btn-share-action { flex: 1 1 auto; justify-content: center; }
@@ -4053,9 +3999,6 @@ FILE: css/style.css
 }
 
 /* ================= BỔ SUNG LA BÀN TRONG LÃI KÉP & NÂNG CẤP 4 CÔNG CỤ ================= */
-.tool-tabs.tool-tabs-5 {
-  grid-template-columns: repeat(5, 1fr);
-}
 .tool-tabs.tool-tabs-6 {
   grid-template-columns: repeat(3, 1fr);
 }
@@ -4145,15 +4088,6 @@ FILE: css/style.css
   color: #78350f;
 }
 @media (max-width: 768px) {
-  .tool-tabs.tool-tabs-5 {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-  }
-  .tool-tabs.tool-tabs-5 .tool-tab-btn.tab-compass {
-    grid-column: 1 / -1;
-    font-size: 0.88rem;
-    padding: 11px 10px;
-  }
   .tool-tabs.tool-tabs-6 {
     grid-template-columns: repeat(2, 1fr);
     gap: 6px;
@@ -5491,8 +5425,8 @@ FILE: js/dca-simulator.js
 
  function setDcaMode(mode) {
  dcaMode = mode;
- document.getElementById('btn-mode-compare').classList.toggle('active', mode === 'compare');
- document.getElementById('btn-mode-portfolio').classList.toggle('active', mode === 'portfolio');
+ document.getElementById('btn-mode-compare')?.classList.toggle('active', mode === 'compare');
+ document.getElementById('btn-mode-portfolio')?.classList.toggle('active', mode === 'portfolio');
  if (mode === 'portfolio') {
  const sum = dcaSelectedCodes.reduce((acc, c) => acc + (Number(dcaWeights[c]) || 0), 0);
  if (Math.abs(sum - 100) > 0.1) syncDefaultWeights();
@@ -5625,7 +5559,7 @@ FILE: js/dca-simulator.js
  }
 
  function renderStrategyExtra() {
- const strategy = document.getElementById('dca-strategy').value;
+ const strategy = document.getElementById('dca-strategy')?.value || 'standard';
  const box = document.getElementById('dca-strategy-extra');
  if (!box) return;
 
@@ -5760,11 +5694,14 @@ FILE: js/dca-simulator.js
  }
 
  function toggleDcaDayField() {
- const freq = document.getElementById('dca-freq').value;
+ const freq = document.getElementById('dca-freq')?.value;
  const dayGroup = document.getElementById('dca-day-group');
+ const dayEl = document.getElementById('dca-day');
  if (dayGroup) {
  dayGroup.style.opacity = freq === 'weekly' ? '0.45' : '1';
- document.getElementById('dca-day').disabled = freq === 'weekly';
+ }
+ if (dayEl) {
+ dayEl.disabled = freq === 'weekly';
  }
  }
 
@@ -5871,7 +5808,9 @@ FILE: js/dca-simulator.js
  }
 
  function setDcaTimeRange(mode, shouldRun = true) {
- const endVal = document.getElementById('dca-end').value;
+ const endEl = document.getElementById('dca-end');
+ const startEl = document.getElementById('dca-start');
+ const endVal = endEl ? endEl.value : '';
  const endDt = endVal ? parseIsoDate(endVal) : new Date();
  let startDt = new Date(endDt.getTime());
 
@@ -5895,7 +5834,7 @@ FILE: js/dca-simulator.js
  startDt = earliest !== '2099-12-31' ? parseIsoDate(earliest) : new Date(2018, 0, 1);
  }
 
- document.getElementById('dca-start').value = formatIsoDate(startDt);
+ if (startEl) startEl.value = formatIsoDate(startDt);
  if (shouldRun) runDcaSimulation();
  }
 
@@ -6034,9 +5973,9 @@ FILE: js/dca-simulator.js
  }
  }
  if (sub.includes('trái phiếu')) {
- if (daysHeld < 90) return 0.005;
- if (daysHeld < 180) return 0.002;
- return 0.0;
+ if (daysHeld < 90) return 0.005 + 0.001;
+ if (daysHeld < 180) return 0.002 + 0.001;
+ return 0.001;
  }
  // Quỹ cổ phiếu / cân bằng + 0.1% thuế TNCN (dự phòng khi chưa có biểu phí thật)
  if (daysHeld < 180) return 0.015 + 0.001;
@@ -6052,7 +5991,7 @@ FILE: js/dca-simulator.js
  }
 
  function getStrategyOptions() {
- const strategy = document.getElementById('dca-strategy').value;
+ const strategy = document.getElementById('dca-strategy')?.value || 'standard';
  const dipThreshold = strategy === 'smart_dip'
  ? (parseFloat(document.getElementById('dca-dip-threshold')?.value) || 15)
  : 15;
@@ -6287,6 +6226,7 @@ FILE: js/dca-simulator.js
  }
 
  const endPrices = getPricesAt(effectiveEnd);
+ if (!endPrices) return null;
  let finalValue = 0;
  selectedAssets.forEach(a => {
  finalValue += unitsHeld[a.code] * endPrices[a.code];
@@ -6803,6 +6743,7 @@ FILE: js/dca-simulator.js
  if (transactions.length === 0 || totalInvested <= 0) return null;
 
  const endPrices = getPricesAt(effectiveEnd);
+ if (!endPrices) return null;
  let finalValue = 0;
  const breakdown = [];
  selectedAssets.forEach(a => {
@@ -6816,7 +6757,8 @@ FILE: js/dca-simulator.js
  });
 
  // Ước tính phí bán & thuế TNCN theo bình quân tuổi nắm giữ và tỷ trọng từng thành phần
- const avgDaysHeld = Math.max(0, (endDt.getTime() - baseStartDt.getTime()) / (2 * 86400000));
+ const totalSpanDays = Math.max(0, (endDt.getTime() - baseStartDt.getTime()) / 86400000);
+ const avgDaysHeld = periodicAmt <= 0 ? totalSpanDays : (totalSpanDays / 2);
  let totalExitFeeAndTax = 0;
  breakdown.forEach(b => {
  const aObj = histData.assets[b.code];
@@ -6910,6 +6852,7 @@ FILE: js/dca-simulator.js
  const insightWrap = document.getElementById('dca-insight-wrap');
  const overlapWrap = document.getElementById('dca-overlap-wrap');
  const logWrap = document.getElementById('dca-log-wrap');
+ if (!summaryWrap || !insightWrap || !logWrap) return;
 
     if (dcaSelectedCodes.length === 0) {
       summaryWrap.innerHTML = `<div class="result-note">Vui lòng chọn ít nhất 1 đến 3 quỹ hoặc kênh đầu tư ở <strong>Bước 1</strong> để chạy mô phỏng.</div>`;
@@ -6923,13 +6866,13 @@ FILE: js/dca-simulator.js
       return;
     }
 
- const initialAmt = Math.max(0, parseFloat(document.getElementById('dca-initial').value) || 0);
- const periodicAmt = Math.max(0, parseFloat(document.getElementById('dca-periodic').value) || 0);
- const freq = document.getElementById('dca-freq').value;
- const dayOfMonth = Math.min(Math.max(parseInt(document.getElementById('dca-day').value, 10) || 10, 1), 28);
- let startStr = document.getElementById('dca-start').value;
- const endStr = document.getElementById('dca-end').value;
- const syncStart = document.getElementById('dca-sync-start').checked;
+ const initialAmt = Math.max(0, parseFloat(document.getElementById('dca-initial')?.value) || 0);
+ const periodicAmt = Math.max(0, parseFloat(document.getElementById('dca-periodic')?.value) || 0);
+ const freq = document.getElementById('dca-freq')?.value || 'monthly';
+ const dayOfMonth = Math.min(Math.max(parseInt(document.getElementById('dca-day')?.value, 10) || 10, 1), 28);
+ let startStr = document.getElementById('dca-start')?.value || '';
+ const endStr = document.getElementById('dca-end')?.value || '';
+ const syncStart = Boolean(document.getElementById('dca-sync-start')?.checked);
  const stratOpts = getStrategyOptions();
 
  if (!startStr || !endStr || startStr >= endStr) {
@@ -7014,6 +6957,7 @@ FILE: js/dca-simulator.js
 
  function renderDcaTable(results, appliedStartStr, stratOpts) {
  const wrap = document.getElementById('dca-summary-wrap');
+ if (!wrap || !results || results.length === 0) return;
 
  let bestFinal = -Infinity, bestCodeFinal = null;
  let bestXirr = -Infinity, bestCodeXirr = null;
@@ -7929,10 +7873,12 @@ FILE: js/dca-simulator.js
  dcaLogOpen = !dcaLogOpen;
  const wrap = document.getElementById('dca-log-wrap');
  const btn = document.getElementById('btn-toggle-dca-log');
- wrap.classList.toggle('open', dcaLogOpen);
+ if (wrap) wrap.classList.toggle('open', dcaLogOpen);
+ if (btn) {
  btn.innerText = dcaLogOpen
  ? '📋 Thu gọn nhật ký từng kỳ giải ngân ↑'
  : '📋 Xem chi tiết nhật ký từng kỳ giải ngân ↓';
+ }
  }
 
 function buildDcaShareUrl() {
@@ -7946,9 +7892,9 @@ function buildDcaShareUrl() {
  p.set('w', dcaSelectedCodes.map(c => dcaWeights[c] || 0).join(','));
  p.set('reb', dcaRebalanceFreq);
  }
- p.set('init', document.getElementById('dca-initial').value || '0');
- p.set('pmt', document.getElementById('dca-periodic').value || '3000000');
- const strat = document.getElementById('dca-strategy').value;
+ p.set('init', document.getElementById('dca-initial')?.value || '0');
+ p.set('pmt', document.getElementById('dca-periodic')?.value || '3000000');
+ const strat = document.getElementById('dca-strategy')?.value || 'standard';
  p.set('strat', strat);
  if (strat === 'smart_dip') {
  p.set('dipTh', document.getElementById('dca-dip-threshold')?.value || '15');
@@ -7957,12 +7903,12 @@ function buildDcaShareUrl() {
  } else if (strat === 'step_up') {
  p.set('stepPct', document.getElementById('dca-stepup-pct')?.value || '10');
  }
- p.set('freq', document.getElementById('dca-freq').value);
- p.set('day', document.getElementById('dca-day').value);
- p.set('start', document.getElementById('dca-start').value);
- p.set('end', document.getElementById('dca-end').value);
- p.set('sync', document.getElementById('dca-sync-start').checked ? '1' : '0');
- p.set('bank', document.getElementById('dca-show-bank').checked ? '1' : '0');
+ p.set('freq', document.getElementById('dca-freq')?.value || 'monthly');
+ p.set('day', document.getElementById('dca-day')?.value || '10');
+ p.set('start', document.getElementById('dca-start')?.value || '');
+ p.set('end', document.getElementById('dca-end')?.value || '');
+ p.set('sync', document.getElementById('dca-sync-start')?.checked ? '1' : '0');
+ p.set('bank', document.getElementById('dca-show-bank')?.checked ? '1' : '0');
  p.set('allin', document.getElementById('dca-show-allin')?.checked ? '1' : '0');
  return url.toString();
  }
@@ -8071,13 +8017,12 @@ function buildDcaShareUrl() {
 
  function backtestSingleFund(code) {
  if (!histData.assets[code]) return;
- setDcaMode('compare');
+ isViewingSharedLink = false;
  dcaSelectedCodes = [code];
  syncDefaultWeights();
  renderDcaSelectedChips();
- renderPortfolioWeightBox();
  renderDcaAssetPool();
- runDcaSimulation();
+ setDcaMode('compare');
  document.getElementById('gia-lap-dca')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
  showFsipToast(`🧪 Đã nạp quỹ ${code} lên Phòng Backtest lịch sử!`);
  }
@@ -8088,13 +8033,12 @@ function buildDcaShareUrl() {
  showFsipToast('Các quỹ đang chọn chưa có chuỗi lịch sử dài hạn để Backtest.');
  return;
  }
- setDcaMode('compare');
+ isViewingSharedLink = false;
  dcaSelectedCodes = valid;
  syncDefaultWeights();
  renderDcaSelectedChips();
- renderPortfolioWeightBox();
  renderDcaAssetPool();
- runDcaSimulation();
+ setDcaMode('compare');
  document.getElementById('gia-lap-dca')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
  showFsipToast(`🧪 Đã chuyển nhóm ${valid.join(', ')} lên Backtest đối chiếu!`);
  }
@@ -8193,7 +8137,6 @@ function buildDcaShareUrl() {
 
     let compassAnswers = { q1: null, q2: null, q3: null, q4: null };
     let compassStepIndex = 0;
-    let compassOpen = true;
     let compassPlanMoney = { initial: 10000000, periodic: 3000000 };
 
     function updateCompassMoney(field, rawVal) {
@@ -8213,14 +8156,6 @@ function buildDcaShareUrl() {
       updateCompassMoney(field, val);
     }
     
-
- function toggleCompassCard() {
- compassOpen = !compassOpen;
- const body = document.getElementById('compass-body');
- const btn = document.getElementById('btn-toggle-compass');
- if (body) body.style.display = compassOpen ? 'block' : 'none';
- if (btn) btn.innerText = compassOpen ? 'Thu gọn ↑' : 'Mở trắc nghiệm ↓';
- }
 
  function goCompassStep(idx) {
  compassStepIndex = Math.max(0, Math.min(COMPASS_QUESTIONS.length - 1, idx));
@@ -8485,19 +8420,19 @@ function buildDcaShareUrl() {
         return c !== stockFund && st.includes('trái phiếu');
       }) || allKeys.find(c => c !== stockFund) || stockFund;
 
+      isViewingSharedLink = false;
       dcaSelectedCodes = stockFund === bondFund ? [stockFund] : [stockFund, bondFund];
       dcaWeights = dcaSelectedCodes.length === 2
         ? { [stockFund]: stockW, [bondFund]: bondW }
         : { [stockFund]: 100 };
       dcaRebalanceFreq = '12m';
-      document.getElementById('dca-strategy').value = 'standard';
+      const dcaStratEl = document.getElementById('dca-strategy');
+      if (dcaStratEl) dcaStratEl.value = 'standard';
       renderStrategyExtra();
       setDcaTimeRange('3y', false);
-      setDcaMode('portfolio');
       renderDcaSelectedChips();
-      renderPortfolioWeightBox();
       renderDcaAssetPool();
-      runDcaSimulation();
+      setDcaMode('portfolio');
       const targetEl = document.getElementById('gia-lap-dca') || document.getElementById('dca-summary-wrap');
       targetEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       showFsipToast(`🧭 Đã chuyển ${stockFund} (${stockW}%) + ${bondFund} (${bondW}%) & số tiền sang Mô phỏng Backtest!`);
@@ -8659,7 +8594,7 @@ function setType(type, btn) {
   currentType = type;
   showAllMobileFunds = false;
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  if (btn) btn.classList.add('active');
   renderFunds();
 }
 
@@ -9525,8 +9460,8 @@ FILE: js/market-board.js
 
  function setGoldUnit(unit) {
  goldUnit = unit;
- document.getElementById('btn-luong').classList.toggle('active', unit === 'luong');
- document.getElementById('btn-chi').classList.toggle('active', unit === 'chi');
+ document.getElementById('btn-luong')?.classList.toggle('active', unit === 'luong');
+ document.getElementById('btn-chi')?.classList.toggle('active', unit === 'chi');
  renderGoldTable();
  }
 
@@ -9541,6 +9476,7 @@ FILE: js/market-board.js
  }
 
  const tbody = document.getElementById('gold-tbody');
+ if (!tbody) return;
  const factor = goldUnit === 'luong' ? 1 : 0.1;
  const unitLabel = goldUnit === 'luong' ? 'tr/lượng' : 'tr/chỉ';
 
@@ -9587,31 +9523,51 @@ FILE: js/market-board.js
  function renderMacroCards() {
  const vnSign = marketState.vnChange >= 0 ? '▲ +' : '▼ ';
  const vnCls = marketState.vnChange >= 0 ? 'pos' : 'neg';
- document.getElementById('val-vnindex').innerText = fmtVi(marketState.vnIndex, 2);
- document.getElementById('sub-vnindex').innerHTML =
+ const valVnEl = document.getElementById('val-vnindex');
+ const subVnEl = document.getElementById('sub-vnindex');
+ if (valVnEl) valVnEl.innerText = fmtVi(marketState.vnIndex, 2);
+ if (subVnEl) {
+ subVnEl.innerHTML =
  `<span class="${vnCls}">${vnSign}${fmtVi(marketState.vnChange, 2)} (${fmtVi(marketState.vnChangePct, 2)}%)</span> • HOSE`;
+ }
 
- document.getElementById('val-usd').innerText = Number(marketState.sbvRate).toLocaleString('vi-VN') + ' đ';
+ const valUsdEl = document.getElementById('val-usd');
+ const subUsdEl = document.getElementById('sub-usd');
+ if (valUsdEl) valUsdEl.innerText = Number(marketState.sbvRate).toLocaleString('vi-VN') + ' đ';
  const sbvSourceNote = marketState.updated_at ? `NHNN (${marketState.updated_at})` : 'NHNN công bố';
- document.getElementById('sub-usd').innerText =
+ if (subUsdEl) {
+ subUsdEl.innerText =
  `${sbvSourceNote} • Quốc tế: ~${Number(Math.round(marketState.usdVndMarket)).toLocaleString('vi-VN')} đ`;
+ }
 
  const btcSign = marketState.btcChangePct >= 0 ? '▲ +' : '▼ ';
  const btcCls = marketState.btcChangePct >= 0 ? 'pos' : 'neg';
  const btcVndTrieu = (marketState.btcUsd * marketState.usdVndMarket) / 1e6;
- document.getElementById('val-btc').innerText = '$' + Number(marketState.btcUsd).toLocaleString('en-US', {
+ const valBtcEl = document.getElementById('val-btc');
+ const subBtcEl = document.getElementById('sub-btc');
+ if (valBtcEl) {
+ valBtcEl.innerText = '$' + Number(marketState.btcUsd).toLocaleString('en-US', {
  minimumFractionDigits: 2,
  maximumFractionDigits: 2
  });
- document.getElementById('sub-btc').innerHTML =
+ }
+ if (subBtcEl) {
+ subBtcEl.innerHTML =
  `<span class="${btcCls}">${btcSign}${fmtVi(marketState.btcChangePct, 2)}%</span> • ≈ ${fmtVi(btcVndTrieu, 0)} tr VNĐ`;
+ }
 
  const oilSign = marketState.brentChangePct >= 0 ? '+' : '';
  const oilCls = marketState.brentChangePct >= 0 ? 'pos' : 'neg';
- document.getElementById('val-oil').innerHTML =
+ const valOilEl = document.getElementById('val-oil');
+ const subOilEl = document.getElementById('sub-oil');
+ if (valOilEl) {
+ valOilEl.innerHTML =
  `$${fmtVi(marketState.brentUsd, 2)} <span style="font-size:0.85rem; font-weight:500; color:#64748b;">/thùng</span>`;
- document.getElementById('sub-oil').innerHTML =
+ }
+ if (subOilEl) {
+ subOilEl.innerHTML =
  `Brent: <strong>$${fmtVi(marketState.brentUsd, 2)}</strong> (<span class="${oilCls}">${oilSign}${fmtVi(marketState.brentChangePct, 2)}%</span>) • WTI: <strong>$${fmtVi(marketState.wtiUsd, 2)}</strong>`;
+ }
  }
 
  function flashElement(id) {
@@ -9664,7 +9620,8 @@ FILE: js/market-board.js
 
  const now = new Date();
  const timeStr = now.toLocaleTimeString('vi-VN') + ' ngày ' + now.toLocaleDateString('vi-VN');
- document.getElementById('last-sync').innerText = 'Đồng bộ quốc tế lúc: ' + timeStr;
+ const lastSyncEl = document.getElementById('last-sync');
+ if (lastSyncEl) lastSyncEl.innerText = 'Đồng bộ quốc tế lúc: ' + timeStr;
  }
 
  function manualRefreshAll() {
@@ -9683,7 +9640,7 @@ FILE: js/market-board.js
  const nowMobile = window.innerWidth <= 768;
  if (nowMobile !== lastWasMobile) {
  lastWasMobile = nowMobile;
- renderFunds();
+ if (typeof renderFunds === 'function') renderFunds();
  }
  });
 
@@ -10068,8 +10025,9 @@ function calcRetirement() {
     }
   }
 
-  const yearsAcc = Math.max(0, ageRetire - ageNow);
-  const yearsRet = Math.max(0, lifeExp - ageRetire);
+  const effectiveRetire = Math.max(ageNow, ageRetire);
+  const yearsAcc = Math.max(0, effectiveRetire - ageNow);
+  const yearsRet = Math.max(0, lifeExp - effectiveRetire);
 
   const inf = infPct / 100;
   const stepUp = stepUpPct / 100;
@@ -10163,11 +10121,10 @@ function calcRetirement() {
   // Giai đoạn 2: Rút tiền hưu trí (tính cả lạm phát & thuế TNCN bán CCQ 0,1%)
   let depleteAgeExact = null;
   let totalTaxPaid = 0;
-  let totalWithdrawnGross = 0;
 
   for (let y = 1; y <= yearsRet; y++) {
     const tFromNow = yearsAcc + y;
-    const age = ageRetire + y;
+    const age = effectiveRetire + y;
     const startBal = bal;
 
     // Chi tiêu năm đầu nghỉ hưu khớp đúng SWR × targetNominal
@@ -10188,7 +10145,7 @@ function calcRetirement() {
         taxYear += bal * taxRate;
         bal = 0;
         if (depleteAgeExact === null) {
-          depleteAgeExact = ageRetire + y - 1 + (m / 12);
+          depleteAgeExact = effectiveRetire + y - 1 + (m / 12);
         }
       } else {
         bal -= monthlyGross;
@@ -10199,7 +10156,6 @@ function calcRetirement() {
     }
 
     totalTaxPaid += taxYear;
-    totalWithdrawnGross += withdrawYear;
 
     const interestYear = bal - startBal + withdrawYear;
     const endReal = bal / Math.pow(1 + inf, tFromNow);
@@ -10244,7 +10200,7 @@ function calcRetirement() {
 
   if (kpiSipNoteEl) {
     if (isCoastFire) {
-      kpiSipNoteEl.innerHTML = `Vốn ${retireFmtCompact(initial)} tự sinh lời ${rateAccPct.toFixed(1).replace('.', ',')}%/năm dự kiến đạt <strong>${retireFmtCompact(fvInitial)}</strong> ở tuổi ${ageRetire}.`;
+      kpiSipNoteEl.innerHTML = `Vốn ${retireFmtCompact(initial)} tự sinh lời ${rateAccPct.toFixed(1).replace('.', ',')}%/năm dự kiến đạt <strong>${retireFmtCompact(fvInitial)}</strong> ở tuổi ${effectiveRetire}.`;
     } else if (yearsAcc === 0 && shortfallNow > 0) {
       kpiSipNoteEl.innerText = `Cần bổ sung thêm vốn ngay hoặc tăng tuổi dự kiến nghỉ hưu.`;
     } else if (stepUpPct > 0) {
@@ -10258,7 +10214,7 @@ function calcRetirement() {
   if (coastBannerEl) {
     if (isCoastFire && yearsAcc > 0) {
       coastBannerEl.style.display = 'block';
-      coastBannerEl.innerHTML = `🎉 <strong>Chúc mừng! Bạn đã đạt ngưỡng Đủ vốn sớm (Coast FIRE)!</strong> Với <strong>${retireFmt(initial)}</strong> đang có và lợi nhuận kỳ vọng <strong>${rateAccPct.toFixed(1).replace('.', ',')}%/năm</strong>, tài sản có thể tự tăng trưởng lên <strong>${retireFmt(fvInitial)}</strong> ở tuổi ${ageRetire} (vượt mục tiêu ${retireFmt(targetNominal)}) mà không cần góp thêm hàng tháng.`;
+      coastBannerEl.innerHTML = `🎉 <strong>Chúc mừng! Bạn đã đạt ngưỡng Đủ vốn sớm (Coast FIRE)!</strong> Với <strong>${retireFmt(initial)}</strong> đang có và lợi nhuận kỳ vọng <strong>${rateAccPct.toFixed(1).replace('.', ',')}%/năm</strong>, tài sản có thể tự tăng trưởng lên <strong>${retireFmt(fvInitial)}</strong> ở tuổi ${effectiveRetire} (vượt mục tiêu ${retireFmt(targetNominal)}) mà không cần góp thêm hàng tháng.`;
     } else if (isCoastFire && yearsAcc === 0) {
       coastBannerEl.style.display = 'block';
       coastBannerEl.innerHTML = `🎉 <strong>Bạn đã sẵn sàng nghỉ hưu ngay!</strong> Vốn hiện có <strong>${retireFmt(initial)}</strong> đã đạt hoặc vượt mục tiêu <strong>${retireFmt(targetNominal)}</strong>.`;
@@ -10285,7 +10241,14 @@ function calcRetirement() {
   const sustainNoteEl = document.getElementById('retire-kpi-sustain-note');
 
   let sustainSummaryText = '';
-  if (yearsRet <= 0) {
+  if (expenseMonthly <= 0) {
+    if (sustainCard) sustainCard.className = 'retire-kpi-card';
+    if (sustainValEl) sustainValEl.innerText = 'Không phát sinh rút tiền';
+    if (sustainNoteEl) {
+      sustainNoteEl.innerText = 'Chi tiêu hàng tháng đang đặt ở mức 0 đ nên quỹ không bị rút ra trong giai đoạn hưu trí.';
+    }
+    sustainSummaryText = 'Không phát sinh rút tiền (chi tiêu hàng tháng = 0 đ)';
+  } else if (yearsRet <= 0) {
     if (sustainCard) sustainCard.className = 'retire-kpi-card';
     if (sustainValEl) sustainValEl.innerText = 'Chưa đủ dữ liệu';
     if (sustainNoteEl) sustainNoteEl.innerText = 'Hãy đặt tuổi thọ dự kiến lớn hơn tuổi nghỉ hưu.';
@@ -10330,25 +10293,28 @@ function calcRetirement() {
   if (mixPrinBar) mixPrinBar.style.width = `${prinPct.toFixed(1)}%`;
   if (mixProfBar) mixProfBar.style.width = `${profPct.toFixed(1)}%`;
   if (mixCaptionEl) {
-    mixCaptionEl.innerText = `Vốn tự đóng ${prinPct.toFixed(0)}% • Lãi kép ${profPct.toFixed(0)}% (tính đến tuổi ${ageRetire})`;
+    mixCaptionEl.innerText = `Vốn tự đóng ${prinPct.toFixed(0)}% • Lãi kép ${profPct.toFixed(0)}% (tính đến tuổi ${effectiveRetire})`;
   }
 
   // Cập nhật chú thích phụ đề biểu đồ
   const chartSubNote = document.getElementById('retire-chart-subnote');
   if (chartSubNote) {
-    chartSubNote.innerText = `Tích lũy (${ageNow}→${ageRetire}t, ${rateAccPct.toFixed(1).replace('.', ',')}%/năm) • Rút hưu (${ageRetire}→${lifeExp}t, ${ratePostPct.toFixed(1).replace('.', ',')}%/năm, thuế bán CCQ 0,1%)`;
+    chartSubNote.innerText = `Tích lũy (${ageNow}→${effectiveRetire}t, ${rateAccPct.toFixed(1).replace('.', ',')}%/năm) • Rút hưu (${effectiveRetire}→${lifeExp}t, ${ratePostPct.toFixed(1).replace('.', ',')}%/năm, thuế bán CCQ 0,1%)`;
   }
 
   // Vẽ biểu đồ & cập nhật bảng dòng tiền
-  renderRetireChart(labels, accSeries, retSeries, realSeries, principalSeries, yearsAcc, ageRetire);
+  renderRetireChart(labels, accSeries, retSeries, realSeries, principalSeries, yearsAcc, effectiveRetire);
   renderRetireTable(rows);
 
   // Đồng bộ snapshot để dùng chung copyToolSummaryText('retire') và exportToolChartPng('retire')
   if (typeof toolSnapshots !== 'undefined') {
+    const sustainColor = (expenseMonthly <= 0 || yearsRet <= 0)
+      ? '#64748b'
+      : (depleteAgeExact === null && finalBalanceNom > 0 ? '#2563eb' : '#dc2626');
     toolSnapshots.retire = {
       title: 'KẾ HOẠCH HƯU TRÍ 4% & TỰ DO TÀI CHÍNH',
-      subTitle: `${ageNow}→${ageRetire} tuổi (hưởng hưu đến ${lifeExp}t)  •  Vốn: ${retireFmtCompact(initial)}  •  Chi tiêu: ${retireFmtCompact(expenseMonthly)}/tháng  •  Kỳ vọng: ${rateAccPct.toFixed(1).replace('.', ',')}%/năm`,
-      fileName: `fsip365-huu-tri-4pct-${ageNow}-${ageRetire}tuoi.png`,
+      subTitle: `${ageNow}→${effectiveRetire} tuổi (hưởng hưu đến ${lifeExp}t)  •  Vốn: ${retireFmtCompact(initial)}  •  Chi tiêu: ${retireFmtCompact(expenseMonthly)}/tháng  •  Kỳ vọng: ${rateAccPct.toFixed(1).replace('.', ',')}%/năm`,
+      fileName: `fsip365-huu-tri-4pct-${ageNow}-${effectiveRetire}tuoi.png`,
       kpis: [
         {
           color: '#059669',
@@ -10358,15 +10324,15 @@ function calcRetirement() {
         },
         {
           color: '#d97706',
-          text: `Quỹ mục tiêu tuổi ${ageRetire}: ${retireFmt(targetNominal)} (sức mua hôm nay: ${retireFmt(targetReal)})`
+          text: `Quỹ mục tiêu tuổi ${effectiveRetire}: ${retireFmt(targetNominal)} (sức mua hôm nay: ${retireFmt(targetReal)})`
         },
         {
-          color: depleteAgeExact === null && finalBalanceNom > 0 ? '#2563eb' : '#dc2626',
+          color: sustainColor,
           text: `Độ bền vững đến tuổi ${lifeExp}: ${sustainSummaryText} (đã tính lạm phát ${infPct.toFixed(1).replace('.', ',')}% & thuế 0,1%)`
         },
         {
           color: '#64748b',
-          text: `Cơ cấu tại tuổi ${ageRetire}: Vốn tự đóng ${retireFmtCompact(totalPrincipal)} (${prinPct.toFixed(0)}%) | Lãi kép +${retireFmtCompact(totalProfit)} (${profPct.toFixed(0)}%)`
+          text: `Cơ cấu tại tuổi ${effectiveRetire}: Vốn tự đóng ${retireFmtCompact(totalPrincipal)} (${prinPct.toFixed(0)}%) | Lãi kép +${retireFmtCompact(totalProfit)} (${profPct.toFixed(0)}%)`
         }
       ]
     };
@@ -10482,7 +10448,18 @@ function pushParamsToBacktest(initialAmt, monthlyAmt, toastMsg) {
 function bridgeSipToBacktest() {
   const P = parseFloat(document.getElementById('initial')?.value) || 0;
   const PMT = parseFloat(document.getElementById('monthly')?.value) || 0;
-  pushParamsToBacktest(P, PMT, '🧪 Đã chuyển mức vốn & tiền góp sang Mô phỏng Backtest lịch sử!');
+  const stepUpVal = Math.max(0, parseFloat(document.getElementById('sip-stepup')?.value) || 0);
+  if (stepUpVal > 0) {
+    const dcaStrat = document.getElementById('dca-strategy');
+    if (dcaStrat) dcaStrat.value = 'step_up';
+    if (typeof renderStrategyExtra === 'function') renderStrategyExtra();
+    const dcaStepEl = document.getElementById('dca-stepup-pct');
+    if (dcaStepEl) dcaStepEl.value = String(stepUpVal);
+  }
+  const msg = stepUpVal > 0
+    ? `🧪 Đã chuyển mức vốn, tiền góp & Step-up +${stepUpVal}%/năm sang Mô phỏng Backtest lịch sử!`
+    : '🧪 Đã chuyển mức vốn & tiền góp sang Mô phỏng Backtest lịch sử!';
+  pushParamsToBacktest(P, PMT, msg);
 }
 
 function bridgeGoalToBacktest() {
@@ -10500,13 +10477,28 @@ function bridgeCompareToBacktest() {
 }
 
 function bridgeDipToSmartDca() {
+  const rawLoss = parseFloat(document.getElementById('dip-loss')?.value);
+  const targetDip = Math.min(Math.max(Number.isFinite(rawLoss) ? Math.round(rawLoss) : 15, 1), 80);
   if (typeof applyStressTest === 'function') {
     applyStressTest('smartdip');
+  }
+  const dipSel = document.getElementById('dca-dip-threshold');
+  if (dipSel) {
+    const targetStr = String(targetDip);
+    const hasOpt = Array.from(dipSel.options).some(opt => opt.value === targetStr);
+    if (!hasOpt) {
+      const opt = document.createElement('option');
+      opt.value = targetStr;
+      opt.text = `-${targetStr}% từ đỉnh`;
+      dipSel.appendChild(opt);
+    }
+    dipSel.value = targetStr;
+    if (typeof runDcaSimulation === 'function') runDcaSimulation();
   }
   const sec = document.getElementById('gia-lap-dca');
   if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (typeof showFsipToast === 'function') {
-    showFsipToast('🧪 Đã mở kịch bản Smart DCA Bắt đáy trên dữ liệu lịch sử thực tế!');
+    showFsipToast(`🧪 Đã mở Smart DCA Bắt đáy ở ngưỡng -${targetDip}% trên dữ liệu lịch sử thực tế!`);
   }
 }
 
@@ -10614,7 +10606,8 @@ function calcSIP() {
   const P = Math.max(0, parseFloat(document.getElementById('initial')?.value) || 0);
   const basePMT = Math.max(0, parseFloat(document.getElementById('monthly')?.value) || 0);
   const stepUpPct = Math.max(0, parseFloat(document.getElementById('sip-stepup')?.value) || 0);
-  const years = Math.min(Math.max(parseInt(document.getElementById('years')?.value, 10) || 1, 1), 40);
+  const rawYears = parseInt(document.getElementById('years')?.value, 10);
+  const years = Math.min(Math.max(Number.isFinite(rawYears) ? rawYears : 1, 0), 40);
   const annualPct = getSipAnnualRate();
   const annualRate = annualPct / 100;
   const inf = Math.max(0, parseFloat(document.getElementById('inflation')?.value) || 0) / 100;
@@ -10650,10 +10643,14 @@ function calcSIP() {
   const finalReal = realSeries[realSeries.length - 1];
   const multiple = finalPrincipal > 0 ? (finalTotal / finalPrincipal) : 1;
 
-  document.getElementById('res-total').innerText = fmt(finalTotal);
-  document.getElementById('res-principal').innerText = fmt(finalPrincipal);
-  document.getElementById('res-profit').innerText = '+' + fmt(finalProfit);
-  document.getElementById('res-real').innerText = fmt(finalReal);
+  const resTotalEl = document.getElementById('res-total');
+  const resPrinEl = document.getElementById('res-principal');
+  const resProfEl = document.getElementById('res-profit');
+  const resRealEl = document.getElementById('res-real');
+  if (resTotalEl) resTotalEl.innerText = fmt(finalTotal);
+  if (resPrinEl) resPrinEl.innerText = fmt(finalPrincipal);
+  if (resProfEl) resProfEl.innerText = '+' + fmt(finalProfit);
+  if (resRealEl) resRealEl.innerText = fmt(finalReal);
 
   const multEl = document.getElementById('res-multiple');
   if (multEl) {
@@ -10778,7 +10775,8 @@ function renderGoalChart(labels, principalSeries, profitSeries, targetLineSeries
 function calcGoal() {
   const baseTarget = Math.max(0, parseFloat(document.getElementById('goal-target')?.value) || 0);
   const P = Math.max(0, parseFloat(document.getElementById('goal-initial')?.value) || 0);
-  const years = Math.min(Math.max(parseInt(document.getElementById('goal-years')?.value, 10) || 1, 1), 40);
+  const rawYears = parseInt(document.getElementById('goal-years')?.value, 10);
+  const years = Math.min(Math.max(Number.isFinite(rawYears) ? rawYears : 1, 0), 40);
   const annualPct = parseFloat(document.getElementById('goal-rate')?.value) || 0;
   const annualRate = annualPct / 100;
   const adjustInf = Boolean(document.getElementById('goal-adjust-inf')?.checked);
@@ -10793,7 +10791,7 @@ function calcGoal() {
   const fvInitial = P * Math.pow(1 + r, m);
 
   let requiredMonthly = 0;
-  if (effectiveTarget > fvInitial) {
+  if (m > 0 && effectiveTarget > fvInitial) {
     if (r > 0) {
       requiredMonthly = (effectiveTarget - fvInitial) / ((Math.pow(1 + r, m) - 1) / r);
     } else {
@@ -10802,12 +10800,16 @@ function calcGoal() {
   }
 
   const totalPrincipal = P + requiredMonthly * m;
-  const profitHelp = Math.max(0, effectiveTarget - totalPrincipal);
-  const profitSharePct = effectiveTarget > 0 ? ((profitHelp / effectiveTarget) * 100).toFixed(1).replace('.', ',') : '0';
+  const finalProjected = (m > 0 && requiredMonthly === 0) ? fvInitial : (m === 0 ? P : effectiveTarget);
+  const profitHelp = Math.max(0, finalProjected - totalPrincipal);
+  const profitSharePct = finalProjected > 0 ? ((profitHelp / finalProjected) * 100).toFixed(1).replace('.', ',') : '0';
 
-  document.getElementById('goal-res-monthly').innerText = fmt(requiredMonthly) + ' / tháng';
-  document.getElementById('goal-res-principal').innerText = fmt(totalPrincipal);
-  document.getElementById('goal-res-profit').innerText = '+' + fmt(profitHelp);
+  const goalMonthlyEl = document.getElementById('goal-res-monthly');
+  const goalPrinEl = document.getElementById('goal-res-principal');
+  const goalProfEl = document.getElementById('goal-res-profit');
+  if (goalMonthlyEl) goalMonthlyEl.innerText = fmt(requiredMonthly) + ' / tháng';
+  if (goalPrinEl) goalPrinEl.innerText = fmt(totalPrincipal);
+  if (goalProfEl) goalProfEl.innerText = '+' + fmt(profitHelp);
 
   const nomWrap = document.getElementById('goal-res-nominal-wrap');
   if (nomWrap) {
@@ -10819,31 +10821,46 @@ function calcGoal() {
     }
   }
 
-  document.getElementById('goal-res-note').innerHTML =
-    requiredMonthly === 0
-      ? `Vốn ban đầu <strong>${fmt(P)}</strong> tự sinh lời kép đã đủ chạm mục tiêu <strong>${fmt(effectiveTarget)}</strong> sau ${years} năm!`
-      : `Lãi kép đóng góp tới <strong>${profitSharePct}%</strong> tổng tài sản mục tiêu, giúp bạn chỉ cần tự bỏ ra <strong>${fmt(totalPrincipal)}</strong>.`;
+  const goalNoteEl = document.getElementById('goal-res-note');
+  if (goalNoteEl) {
+    if (years === 0) {
+      goalNoteEl.innerHTML = P >= effectiveTarget
+        ? `Với <strong>0 năm</strong> tích lũy, vốn ban đầu <strong>${fmt(P)}</strong> đã đạt mục tiêu <strong>${fmt(effectiveTarget)}</strong>.`
+        : `Thời gian đang đặt <strong>0 năm</strong> (lợi nhuận = 0 đ). Hãy nhập số năm ≥ 1 để tính mức góp hàng tháng.`;
+    } else if (requiredMonthly === 0) {
+      goalNoteEl.innerHTML = `Vốn ban đầu <strong>${fmt(P)}</strong> tự sinh lời kép đạt <strong>${fmt(fvInitial)}</strong> (vượt mục tiêu <strong>${fmt(effectiveTarget)}</strong>) sau ${years} năm, với phần lãi sinh ra <strong>+${fmt(profitHelp)}</strong>!`;
+    } else {
+      goalNoteEl.innerHTML = `Lãi kép đóng góp tới <strong>${profitSharePct}%</strong> tổng tài sản mục tiêu, giúp bạn chỉ cần tự bỏ ra <strong>${fmt(totalPrincipal)}</strong>.`;
+    }
+  }
 
   const labels = [];
   const principalSeries = [];
   const profitSeries = [];
   const targetLineSeries = [];
 
-  for (let y = 1; y <= years; y++) {
-    const monthsElapsed = y * 12;
-    let totalAtY = P * Math.pow(1 + r, monthsElapsed);
-    if (r > 0) {
-      totalAtY += requiredMonthly * ((Math.pow(1 + r, monthsElapsed) - 1) / r);
-    } else {
-      totalAtY += requiredMonthly * monthsElapsed;
-    }
-    const prinAtY = P + requiredMonthly * monthsElapsed;
-    const profAtY = Math.max(0, totalAtY - prinAtY);
-
-    labels.push('Năm ' + y);
-    principalSeries.push(Math.round(prinAtY));
-    profitSeries.push(Math.round(profAtY));
+  if (years === 0) {
+    labels.push('Bắt đầu');
+    principalSeries.push(Math.round(P));
+    profitSeries.push(0);
     targetLineSeries.push(Math.round(effectiveTarget));
+  } else {
+    for (let y = 1; y <= years; y++) {
+      const monthsElapsed = y * 12;
+      let totalAtY = P * Math.pow(1 + r, monthsElapsed);
+      if (r > 0) {
+        totalAtY += requiredMonthly * ((Math.pow(1 + r, monthsElapsed) - 1) / r);
+      } else {
+        totalAtY += requiredMonthly * monthsElapsed;
+      }
+      const prinAtY = P + requiredMonthly * monthsElapsed;
+      const profAtY = Math.max(0, totalAtY - prinAtY);
+
+      labels.push('Năm ' + y);
+      principalSeries.push(Math.round(prinAtY));
+      profitSeries.push(Math.round(profAtY));
+      targetLineSeries.push(Math.round(effectiveTarget));
+    }
   }
 
   toolSnapshots.goal = {
@@ -10853,7 +10870,7 @@ function calcGoal() {
     fileName: `fsip365-muc-tieu-${years}nam.png`,
     kpis: [
       { color: '#d97706', text: `Số tiền cần tích sản đều mỗi tháng: ${fmt(requiredMonthly)} / tháng trong ${years} năm` },
-      { color: '#64748b', text: `Tổng vốn gốc tự bỏ: ${fmt(totalPrincipal)}  |  Lãi kép gánh hộ: +${fmt(profitHelp)} (${profitSharePct}% mục tiêu)` }
+      { color: '#64748b', text: `Tài sản cuối kỳ: ${fmt(finalProjected)}  |  Vốn gốc tự bỏ: ${fmt(totalPrincipal)}  |  Lãi kép sinh ra: +${fmt(profitHelp)} (${profitSharePct}%)` }
     ]
   };
 
@@ -10960,7 +10977,8 @@ function renderCompareChart(labels, fundSeries, bankSeries, principalSeries) {
 function calcCompareChannels() {
   const P = Math.max(0, parseFloat(document.getElementById('cmp-initial')?.value) || 0);
   const PMT = Math.max(0, parseFloat(document.getElementById('cmp-monthly')?.value) || 0);
-  const years = Math.min(Math.max(parseInt(document.getElementById('cmp-years')?.value, 10) || 1, 1), 35);
+  const rawYears = parseInt(document.getElementById('cmp-years')?.value, 10);
+  const years = Math.min(Math.max(Number.isFinite(rawYears) ? rawYears : 1, 0), 35);
   const bankPct = Math.max(0, parseFloat(document.getElementById('cmp-bank-rate')?.value) || 0);
   const fundPct = Math.max(0, parseFloat(document.getElementById('cmp-fund-rate')?.value) || 0);
 
@@ -10998,15 +11016,21 @@ function calcCompareChannels() {
   const finalBank = bankSeries[bankSeries.length - 1];
   const diff = finalFund - finalBank;
 
-  document.getElementById('cmp-res-fund').innerText = fmt(finalFund);
-  document.getElementById('cmp-res-bank').innerText = fmt(finalBank);
-  document.getElementById('cmp-res-diff').innerText = (diff >= 0 ? '+' : '') + fmt(diff);
+  const cmpFundEl = document.getElementById('cmp-res-fund');
+  const cmpBankEl = document.getElementById('cmp-res-bank');
+  const cmpDiffEl = document.getElementById('cmp-res-diff');
+  const cmpNoteEl = document.getElementById('cmp-res-note');
+  if (cmpFundEl) cmpFundEl.innerText = fmt(finalFund);
+  if (cmpBankEl) cmpBankEl.innerText = fmt(finalBank);
+  if (cmpDiffEl) cmpDiffEl.innerText = (diff >= 0 ? '+' : '') + fmt(diff);
 
   const breakoutTxt = breakoutYear
     ? ` Từ <strong>năm thứ ${breakoutYear}</strong>, tiền lãi của Quỹ mở đã gấp đôi tiền lãi Tiết kiệm và bứt tốc mạnh mẽ.`
     : '';
-  document.getElementById('cmp-res-note').innerHTML =
-    `Sau <strong>${years} năm</strong> cùng mức góp <strong>${fmt(PMT)}/tháng</strong>, danh mục Quỹ mở tạo ra phần chênh lệch <strong>${fmt(Math.abs(diff))}</strong> so với Sổ tiết kiệm.${breakoutTxt}`;
+  if (cmpNoteEl) {
+    cmpNoteEl.innerHTML =
+      `Sau <strong>${years} năm</strong> cùng mức góp <strong>${fmt(PMT)}/tháng</strong>, danh mục Quỹ mở tạo ra phần chênh lệch <strong>${fmt(Math.abs(diff))}</strong> so với Sổ tiết kiệm.${breakoutTxt}`;
+  }
 
   toolSnapshots.compare = {
     title: 'BIỂU ĐỒ ĐỐI CHIẾU QUỸ MỞ VS. TIẾT KIỆM NGÂN HÀNG',
@@ -11148,11 +11172,17 @@ function calcDip() {
   const valAtOldPeak = totalCurrentVal * reboundMultiplier;
   const profitAtOldPeak = valAtOldPeak - totalInvested;
 
-  document.getElementById('dip-res-newloss').innerText = `-${newLossPct.toFixed(2).replace('.', ',')}%`;
-  document.getElementById('dip-res-breakeven').innerText = `+${recoveryWithDip.toFixed(2).replace('.', ',')}%`;
-  document.getElementById('dip-res-profit').innerText = `+${fmt(profitAtOldPeak)}`;
-  document.getElementById('dip-res-note').innerHTML =
-    `Nếu đứng im không mua thêm, quỹ cần hồi <strong>+${recoveryWithoutDip.toFixed(2).replace('.', ',')}%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc thị trường chiết khấu, điểm hòa vốn rút xuống chỉ còn <strong>+${recoveryWithDip.toFixed(2).replace('.', ',')}%</strong>!`;
+  const dipLossEl = document.getElementById('dip-res-newloss');
+  const dipBreakEl = document.getElementById('dip-res-breakeven');
+  const dipProfEl = document.getElementById('dip-res-profit');
+  const dipNoteEl = document.getElementById('dip-res-note');
+  if (dipLossEl) dipLossEl.innerText = `-${newLossPct.toFixed(2).replace('.', ',')}%`;
+  if (dipBreakEl) dipBreakEl.innerText = `+${recoveryWithDip.toFixed(2).replace('.', ',')}%`;
+  if (dipProfEl) dipProfEl.innerText = `+${fmt(profitAtOldPeak)}`;
+  if (dipNoteEl) {
+    dipNoteEl.innerHTML =
+      `Nếu đứng im không mua thêm, quỹ cần hồi <strong>+${recoveryWithoutDip.toFixed(2).replace('.', ',')}%</strong> mới hòa vốn. Nhờ nạp thêm tiền lúc thị trường chiết khấu, điểm hòa vốn rút xuống chỉ còn <strong>+${recoveryWithDip.toFixed(2).replace('.', ',')}%</strong>!`;
+  }
 
   toolSnapshots.dip = {
     title: 'BIỂU ĐỒ TRUNG BÌNH GIÁ & KHẢ NĂNG VỀ BỜ KHI GIẢM ĐIỂM',
