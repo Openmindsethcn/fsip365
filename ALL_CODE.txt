@@ -970,7 +970,7 @@ FILE: index.html
  <!-- Open Graph / Zalo & Facebook Link Preview -->
  <meta property="og:type" content="website" />
  <meta property="og:locale" content="vi_VN" />
- <meta property="og:site_name" content="FSIP365.com — Open Mindset" />
+ <meta property="og:site_name" content="FSIP365" />
  <meta property="og:url" content="https://fsip365.com/" />
  <meta property="og:title" content="FSIP365.com — Dữ liệu Quỹ mở & Công cụ Tích sản Minh bạch" />
  <meta property="og:description" content="Tra cứu dữ liệu NAV quỹ mở, so sánh hiệu suất trực tiếp, giả lập DCA dữ liệu lịch sử thực tế và theo dõi giá vàng, VN-Index minh bạch." />
@@ -990,6 +990,15 @@ FILE: index.html
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
  <link rel="stylesheet" href="css/style.css" />
+ <script type="application/ld+json">
+ {
+   "@context": "https://schema.org",
+   "@type": "WebSite",
+   "name": "FSIP365",
+   "alternateName": ["FSIP 365", "fsip365.com"],
+   "url": "https://fsip365.com/"
+ }
+ </script>
  <script type="application/ld+json">
  {
    "@context": "https://schema.org",
@@ -1251,12 +1260,12 @@ FILE: index.html
       <div class="card">
         <!-- Thanh 6 Tab -->
         <div class="tool-tabs tool-tabs-6" role="tablist">
-          <button type="button" class="tool-tab-btn tab-compass active" data-tab="compass" onclick="switchToolTab('compass', this)">🧭 La bàn Khẩu vị & Tỷ trọng</button>
-          <button type="button" class="tool-tab-btn" data-tab="sip" onclick="switchToolTab('sip', this)">📈 Sức mạnh Lãi kép Đường dài</button>
-          <button type="button" class="tool-tab-btn" data-tab="goal" onclick="switchToolTab('goal', this)">🎯 Bài toán Chạm đích Tài sản</button>
-          <button type="button" class="tool-tab-btn" data-tab="compare" onclick="switchToolTab('compare', this)">⚖️ Đối chiếu Quỹ mở & Tiết kiệm</button>
-          <button type="button" class="tool-tab-btn" data-tab="dip" onclick="switchToolTab('dip', this)">🛡️ Chiến thuật Vượt vùng Trũng</button>
-          <button type="button" class="tool-tab-btn" data-tab="retire" onclick="switchToolTab('retire', this)">🏖️ Lộ trình Nghỉ hưu 4%</button>
+          <button type="button" class="tool-tab-btn tab-compass active" data-tab="compass" onclick="switchToolTab('compass', this)">🧭 Cấu trúc Vốn</button>
+          <button type="button" class="tool-tab-btn" data-tab="sip" onclick="switchToolTab('sip', this)">📈 Tích sản Lãi kép</button>
+          <button type="button" class="tool-tab-btn" data-tab="goal" onclick="switchToolTab('goal', this)">🎯 Mục tiêu Gia sản</button>
+          <button type="button" class="tool-tab-btn" data-tab="compare" onclick="switchToolTab('compare', this)">⚖️ Chi phí Cơ hội</button>
+          <button type="button" class="tool-tab-btn" data-tab="dip" onclick="switchToolTab('dip', this)">🛡️ Tái phân bổ</button>
+          <button type="button" class="tool-tab-btn" data-tab="retire" onclick="switchToolTab('retire', this)">🏖️ Tự do Tài chính</button>
         </div>
 
         <!-- TAB 1: LA BÀN PHÂN BỔ DANH MỤC (MỞ MẶC ĐỊNH) -->
@@ -2103,6 +2112,24 @@ FILE: index.html
     <button type="button" class="dca-ms-btn" onclick="document.getElementById('dca-summary-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Xem kết quả ↓</button>
   </div>
 
+  <!-- CỤM 2 NÚT HÀNH ĐỘNG NỔI XUYÊN SUỐT TRANG (ZALO & FMARKET) -->
+  <div id="floating-action-dock" class="floating-dock" aria-label="Liên kết nhanh Zalo và Fmarket">
+    <div class="floating-dock-panel" id="floating-dock-panel">
+      <button type="button" class="floating-dock-close" onclick="toggleFloatingDock(true)" aria-label="Thu gọn cụm nút" title="Thu gọn tạm thời">×</button>
+      <a href="https://zalo.me/g/tppkqp666" target="_blank" rel="noopener" class="floating-dock-btn dock-zalo">
+        <span class="dock-label-desktop">💬 Nhóm Zalo Cộng đồng</span>
+        <span class="dock-label-mobile">💬 Zalo Nhóm</span>
+      </a>
+      <a href="https://fmarket.vn/ref-partner/KHANGNQ" target="_blank" rel="noopener" class="floating-dock-btn dock-fmarket">
+        <span class="dock-label-desktop">🚀 Mở TK Fmarket</span>
+        <span class="dock-label-mobile">🚀 Mở Fmarket</span>
+      </a>
+    </div>
+    <button type="button" class="floating-dock-reopen" id="floating-dock-reopen" onclick="toggleFloatingDock(false)" aria-label="Mở lại nút Zalo và Fmarket" title="Hiện lại Zalo & Fmarket">
+      💬 Kết nối
+    </button>
+  </div>
+
   <div id="fsip-toast" class="fsip-toast" role="status" aria-live="polite"></div>
 
   <!-- MODAL HỒ SƠ CHI TIẾT QUỸ MỞ -->
@@ -2142,6 +2169,12 @@ FILE: index.html
 <script src="js/funds-board.js"></script>
 <script src="js/market-board.js"></script>
 <script>
+  function toggleFloatingDock(collapse) {
+    var dock = document.getElementById('floating-action-dock');
+    if (!dock) return;
+    dock.classList.toggle('is-collapsed', Boolean(collapse));
+  }
+
       renderCompassQuiz();
       calcSIP();
       calcGoal();
@@ -4126,8 +4159,14 @@ FILE: css/style.css
     gap: 6px;
   }
   .tool-tabs.tool-tabs-6 .tool-tab-btn {
-    font-size: 0.83rem;
+    font-size: 0.85rem;
     padding: 10px 8px;
+    line-height: 1.35;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    min-width: 0;
+    height: auto;
   }
   .compass-money-grid {
     grid-template-columns: 1fr;
@@ -5058,6 +5097,143 @@ FILE: css/style.css
   .retire-actions-row .btn-export-png {
     width: 100%;
     justify-content: center;
+  }
+}
+
+/* ================= CỤM 2 NÚT HÀNH ĐỘNG NỔI (ZALO & FMARKET) ================= */
+.floating-dock {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.floating-dock-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+}
+.floating-dock.is-collapsed .floating-dock-panel {
+  display: none;
+}
+.floating-dock-close {
+  align-self: flex-end;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--slate);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.floating-dock-close:hover {
+  background: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy);
+}
+.floating-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.floating-dock-btn.dock-zalo {
+  background: #047857;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.floating-dock-btn.dock-zalo:hover {
+  background: #065f46;
+  box-shadow: 0 8px 22px rgba(4, 120, 87, 0.24);
+}
+.floating-dock-btn.dock-fmarket {
+  background: var(--navy);
+  color: #fef3c7;
+  border: 1px solid rgba(217, 119, 6, 0.6);
+}
+.floating-dock-btn.dock-fmarket:hover {
+  background: #1e293b;
+  color: #ffffff;
+  border-color: #f59e0b;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24);
+}
+.dock-label-mobile {
+  display: none;
+}
+.floating-dock-reopen {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.floating-dock-reopen:hover {
+  background: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy);
+}
+.floating-dock.is-collapsed .floating-dock-reopen {
+  display: inline-flex;
+}
+@media (max-width: 768px) {
+  .floating-dock {
+    bottom: 84px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+  }
+  .floating-dock-panel {
+    gap: 6px;
+  }
+  .floating-dock-btn {
+    padding: 7px 12px;
+    font-size: 0.78rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+  }
+  .dock-label-desktop {
+    display: none;
+  }
+  .dock-label-mobile {
+    display: inline;
+  }
+  .floating-dock-close {
+    width: 22px;
+    height: 22px;
+    font-size: 0.88rem;
+  }
+  .floating-dock-reopen {
+    padding: 6px 10px;
+    font-size: 0.75rem;
   }
 }
 
@@ -11371,7 +11547,7 @@ initSiteViewCounter();
 ============================================================
 FILE DU LIEU MAU (15 DONG DAU): funds-data.js
 ============================================================
-window.FMARKET_DATA = {"updated_at": "21:27 28/12/2026", "total": 73, "funds": [{"id": 21, "code": "VFF", "name": "QUỸ ĐẦU TƯ TRÁI PHIẾU NÂNG CAO VINACAPITAL", "company": "VINACAPITAL", "companyFull": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ VINACAPITAL", "depository": "Trung tâm lưu ký VSD", "type": "Trái phiế... [DA CAT BOT DONG DAI]
+window.FMARKET_DATA = {"updated_at": "21:23 30/12/2026", "total": 73, "funds": [{"id": 21, "code": "VFF", "name": "QUỸ ĐẦU TƯ TRÁI PHIẾU NÂNG CAO VINACAPITAL", "company": "VINACAPITAL", "companyFull": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ VINACAPITAL", "depository": "Trung tâm lưu ký VSD", "type": "Trái phiế... [DA CAT BOT DONG DAI]
 
 ... [DA CAT BOT DU LIEU LICH SU] ...
 
@@ -11379,7 +11555,7 @@ window.FMARKET_DATA = {"updated_at": "21:27 28/12/2026", "total": 73, "funds": [
 FILE DU LIEU MAU (15 DONG DAU): funds.json
 ============================================================
 {
-  "updated_at": "21:27 28/12/2026",
+  "updated_at": "21:23 30/12/2026",
   "total": 73,
   "funds": [
     {
@@ -11390,16 +11566,16 @@ FILE DU LIEU MAU (15 DONG DAU): funds.json
       "companyFull": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ VINACAPITAL",
       "depository": "Trung tâm lưu ký VSD",
       "type": "Trái phiếu",
-      "nav": 27552.08,
-      "navDate": "24/12/2026",
-      "m1": 0.92,
+      "nav": 27579.85,
+      "navDate": "29/12/2026",
+      "m1": 0.86,
 
 ... [DA CAT BOT DU LIEU LICH SU] ...
 
 ============================================================
 FILE DU LIEU MAU (15 DONG DAU): history-data.js
 ============================================================
-window.HISTORY_DATA = {"updated_at":"21:47 28/12/2026","total_assets":82,"assets":{"E1VFVN30":{"code":"E1VFVN30","name":"Quỹ ETF DCVFMVN30","group":"ETF & Chỉ số","subType":"ETF & Chỉ số","currency":"VND","series":[["2016-12-28",10080.0],["2016-12-29",10120.0],["2016-12-30",10170.0],["2017-01-03",10... [DA CAT BOT DONG DAI]
+window.HISTORY_DATA = {"updated_at":"21:44 30/12/2026","total_assets":82,"assets":{"E1VFVN30":{"code":"E1VFVN30","name":"Quỹ ETF DCVFMVN30","group":"ETF & Chỉ số","subType":"ETF & Chỉ số","currency":"VND","series":[["2016-12-30",10170.0],["2017-01-03",10190.0],["2017-01-04",10250.0],["2017-01-05",10... [DA CAT BOT DONG DAI]
 
 ... [DA CAT BOT DU LIEU LICH SU] ...
 
@@ -11429,13 +11605,13 @@ FILE DU LIEU MAU (15 DONG DAU): market-data.js
 ============================================================
 // Tự động cập nhật bởi GitHub Actions
 window.MARKET_DATA = {
-  "updated_at": "18:15 ngày 29/12/2026",
-  "sbvRate": 25700,
-  "brentUsd": 88.46,
-  "brentChangePct": -1.87,
-  "wtiUsd": 80.29,
-  "vnIndex": 1571.66,
-  "vnChange": 14.72,
+  "updated_at": "18:08 ngày 30/12/2026",
+  "sbvRate": 25702,
+  "brentUsd": 85.35,
+  "brentChangePct": -4.5,
+  "wtiUsd": 77.12,
+  "vnIndex": 1574.46,
+  "vnChange": 2.8,
   "vnChangePct": -0.32,
   "domesticGold": [
     {
