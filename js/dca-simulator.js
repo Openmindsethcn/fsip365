@@ -246,7 +246,7 @@
  }
  }
 
- function setDcaMode(mode) {
+ function setDcaMode(mode, shouldRun = true) {
  dcaMode = mode;
  document.getElementById('btn-mode-compare')?.classList.toggle('active', mode === 'compare');
  document.getElementById('btn-mode-portfolio')?.classList.toggle('active', mode === 'portfolio');
@@ -256,7 +256,7 @@
  }
  saveUserPrefs(false);
  renderPortfolioWeightBox();
- runDcaSimulation();
+ if (shouldRun) runDcaSimulation();
  }
 
  function setPortfolioPresetWeights(arr) {
@@ -453,7 +453,7 @@
       if (!hasUserPicks) {
         const picks = ['VESAF', 'DCDS', 'VNINDEX'].filter(c => histData.assets[c]);
         dcaSelectedCodes = picks.length ? picks : allKeys.slice(0, 2);
-        setDcaMode('compare');
+        setDcaMode('compare', false);
       }
       document.getElementById('dca-start').value = '2022-04-01';
       document.getElementById('dca-strategy').value = 'standard';
@@ -461,7 +461,7 @@
       if (!hasUserPicks) {
         const picks = ['VESAF', 'DCDS', 'VNINDEX'].filter(c => histData.assets[c]);
         dcaSelectedCodes = picks.length ? picks : allKeys.slice(0, 2);
-        setDcaMode('compare');
+        setDcaMode('compare', false);
       }
       document.getElementById('dca-start').value = '2020-03-24';
       document.getElementById('dca-strategy').value = 'standard';
@@ -492,12 +492,12 @@
       dcaRebalanceFreq = '12m';
       document.getElementById('dca-strategy').value = 'standard';
       setDcaTimeRange('3y', false);
-      setDcaMode('portfolio');
+      setDcaMode('portfolio', false);
     } else if (type === 'smartdip') {
       if (!hasUserPicks) {
         const picks = ['VESAF', 'DCDS'].filter(c => histData.assets[c]);
         dcaSelectedCodes = picks.length ? picks : allKeys.slice(0, 2);
-        setDcaMode('compare');
+        setDcaMode('compare', false);
       }
       document.getElementById('dca-start').value = '2022-01-04';
       document.getElementById('dca-strategy').value = 'smart_dip';
@@ -2414,22 +2414,13 @@
  return;
  }
 
- const extraKpiLines = Math.max(0, results.length - 1);
- const kpiLineHeight = 24;
- const footerBoxH = 76 + extraKpiLines * kpiLineHeight;
  const W = 1360;
- const H = 654 + footerBoxH + 30;
+ const kpiLineHeight = 22;
+ const subLineHeight = 22;
  const exportCanvas = document.createElement('canvas');
  exportCanvas.width = W;
- exportCanvas.height = H;
- const ctx = exportCanvas.getContext('2d');
-
- ctx.fillStyle = '#ffffff';
- ctx.fillRect(0, 0, W, H);
- ctx.fillStyle = '#0f172a';
- ctx.fillRect(0, 0, W, 10);
- ctx.fillStyle = '#d97706';
- ctx.fillRect(0, 10, W, 4);
+ const measureCtx = exportCanvas.getContext('2d');
+ const wrapFn = typeof wrapCanvasLines === 'function' ? wrapCanvasLines : ((c, t) => [String(t || '')]);
 
  const stratMap = {
  standard: 'DCA Đều đặn',
@@ -2442,13 +2433,60 @@
  const codesText = results.map(r => r.asset.code).join(', ');
  const subTitle = `Giai đoạn: ${formatVnDate(meta.appliedStartStr)} → ${formatVnDate(results[0].effectiveEnd)}   •   Kỷ luật: ${stratMap[meta.stratOpts?.strategy || 'standard']}   •   Danh mục: ${codesText}`;
 
+ measureCtx.font = "700 26px 'Be Vietnam Pro', sans-serif";
+ const titleLines = wrapFn(measureCtx, mainTitle, W - 300);
+ const titleBlockH = titleLines.length * 32;
+
+ measureCtx.font = "500 16px 'Be Vietnam Pro', sans-serif";
+ const subLines = wrapFn(measureCtx, subTitle, W - 300);
+ const subBlockH = subLines.length * subLineHeight;
+
+ const headerBottomY = Math.max(88, 56 + titleBlockH - 26 + 8 + subBlockH);
+ const chartTopY = headerBottomY + 14;
+ const chartW = 1272;
+ const chartH = 530;
+
+ measureCtx.font = "600 13.5px 'Be Vietnam Pro', sans-serif";
+ const wrappedKpis = results.map(item => {
+ const sign = item.netProfit >= 0 ? '+' : '';
+ const maxSign = item.maxProfit >= 0 ? '+' : '';
+ const xirrTxt = item.xirrPct !== null ? `${sign}${item.xirrPct.toFixed(1).replace('.', ',')}%/năm` : 'N/A';
+ const ddKpiTxt = Number(item.maxDrawdown.toFixed(2)) === 0
+ ? '0,0% (chưa từng âm vốn)'
+ : `${item.maxDrawdown.toFixed(1).replace('.', ',')}%`;
+ const kpiLine = `${item.asset.code}: Vốn góp ${fmt(item.totalInvested)}  |  Tài sản cuối ${fmt(item.finalValue)} (${sign}${item.roiPct.toFixed(1).replace('.', ',')}%, XIRR ${xirrTxt})  |  Lợi nhuận cao nhất: ${maxSign}${fmt(item.maxProfit)} (${maxSign}${item.maxProfitPct.toFixed(1).replace('.', ',')}%)  |  Âm vốn sâu nhất: ${ddKpiTxt}`;
+ return {
+ color: item.colorInfo ? item.colorInfo.hex : '#0f172a',
+ lines: wrapFn(measureCtx, kpiLine, W - 140)
+ };
+ });
+
+ const totalKpiLines = wrappedKpis.reduce((sum, item) => sum + item.lines.length, 0);
+ const footerTopY = chartTopY + chartH + 16;
+ const footerBoxH = 50 + totalKpiLines * kpiLineHeight + Math.max(0, wrappedKpis.length - 1) * 4;
+ const H = footerTopY + footerBoxH + 30;
+ exportCanvas.height = H;
+ const ctx = exportCanvas.getContext('2d');
+
+ ctx.fillStyle = '#ffffff';
+ ctx.fillRect(0, 0, W, H);
+ ctx.fillStyle = '#0f172a';
+ ctx.fillRect(0, 0, W, 10);
+ ctx.fillStyle = '#d97706';
+ ctx.fillRect(0, 10, W, 4);
+
  ctx.fillStyle = '#0f172a';
  ctx.font = "700 26px 'Be Vietnam Pro', sans-serif";
- ctx.fillText(mainTitle, 44, 56);
+ titleLines.forEach((line, idx) => {
+ ctx.fillText(line, 44, 56 + idx * 32);
+ });
 
  ctx.fillStyle = '#475569';
  ctx.font = "500 16px 'Be Vietnam Pro', sans-serif";
- ctx.fillText(subTitle, 44, 86);
+ const subStartY = 56 + (titleLines.length - 1) * 32 + 30;
+ subLines.forEach((line, idx) => {
+ ctx.fillText(line, 44, subStartY + idx * subLineHeight);
+ });
 
  ctx.fillStyle = '#fef3c7';
  ctx.beginPath();
@@ -2467,8 +2505,6 @@
  ctx.fillText('FSIP365.com', W - 139, 58);
  ctx.textAlign = 'left';
 
- const chartW = 1272;
- const chartH = 530;
  const tmpCanvas = document.createElement('canvas');
  tmpCanvas.width = chartW;
  tmpCanvas.height = chartH;
@@ -2570,35 +2606,32 @@
  plugins: [centerWatermarkPlugin]
  });
 
- ctx.drawImage(tmpCanvas, 44, 108);
+ ctx.drawImage(tmpCanvas, 44, chartTopY);
  tmpChart.destroy();
 
  ctx.fillStyle = '#f8fafc';
- ctx.fillRect(44, 654, W - 88, footerBoxH);
+ ctx.fillRect(44, footerTopY, W - 88, footerBoxH);
  ctx.strokeStyle = '#e2e8f0';
  ctx.lineWidth = 1;
- ctx.strokeRect(44, 654, W - 88, footerBoxH);
+ ctx.strokeRect(44, footerTopY, W - 88, footerBoxH);
 
- results.forEach((item, idx) => {
- const sign = item.netProfit >= 0 ? '+' : '';
- const maxSign = item.maxProfit >= 0 ? '+' : '';
- const xirrTxt = item.xirrPct !== null ? `${sign}${item.xirrPct.toFixed(1).replace('.', ',')}%/năm` : 'N/A';
- const ddKpiTxt = Number(item.maxDrawdown.toFixed(2)) === 0
- ? '0,0% (chưa từng âm vốn)'
- : `${item.maxDrawdown.toFixed(1).replace('.', ',')}%`;
- const kpiLine = `${item.asset.code}: Vốn góp ${fmt(item.totalInvested)}  |  Tài sản cuối ${fmt(item.finalValue)} (${sign}${item.roiPct.toFixed(1).replace('.', ',')}%, XIRR ${xirrTxt})  |  Lợi nhuận cao nhất: ${maxSign}${fmt(item.maxProfit)} (${maxSign}${item.maxProfitPct.toFixed(1).replace('.', ',')}%)  |  Âm vốn sâu nhất: ${ddKpiTxt}`;
-
- ctx.fillStyle = item.colorInfo ? item.colorInfo.hex : '#0f172a';
+ let curY = footerTopY + 28;
+ wrappedKpis.forEach(item => {
+ ctx.fillStyle = item.color;
  ctx.beginPath();
- ctx.arc(64, 679 + idx * kpiLineHeight, 4.5, 0, Math.PI * 2);
+ ctx.arc(64, curY - 5, 4.5, 0, Math.PI * 2);
  ctx.fill();
 
  ctx.fillStyle = '#0f172a';
  ctx.font = "600 13.5px 'Be Vietnam Pro', sans-serif";
- ctx.fillText(kpiLine, 76, 684 + idx * kpiLineHeight);
+ item.lines.forEach(line => {
+ ctx.fillText(line, 76, curY);
+ curY += kpiLineHeight;
+ });
+ curY += 4;
  });
 
- const sourceY = 684 + results.length * kpiLineHeight + 4;
+ const sourceY = curY + 4;
  ctx.fillStyle = '#64748b';
  ctx.font = "500 13px 'Be Vietnam Pro', sans-serif";
  ctx.fillText('Nguồn công cụ & dữ liệu lịch sử: https://fsip365.com — Dự án Giáo dục Tài chính Cá nhân Open Mindset', 60, sourceY);

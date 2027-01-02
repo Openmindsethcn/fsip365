@@ -153,6 +153,7 @@ const retirePhaseMarkerPlugin = {
 
 function renderRetireChart(labels, accSeries, retSeries, realSeries, principalSeries, retireIndex, retireAge) {
   if (typeof Chart === 'undefined') return;
+  if (!document.getElementById('pane-retire')?.classList.contains('active')) return;
   const canvas = document.getElementById('retireChart');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');

@@ -160,6 +160,7 @@ function bridgeDipToSmartDca() {
 /* ================= TOOL 1: TÍCH SẢN ĐỊNH KỲ & LÃI KÉP ================= */
 function renderSipChart(labels, totalSeries, principalSeries, realSeries) {
   if (typeof Chart === 'undefined') return;
+  if (!document.getElementById('pane-sip')?.classList.contains('active')) return;
   const canvas = document.getElementById('sipChart');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -336,6 +337,7 @@ function toggleGoalInflation() {
 
 function renderGoalChart(labels, principalSeries, profitSeries, targetLineSeries) {
   if (typeof Chart === 'undefined') return;
+  if (!document.getElementById('pane-goal')?.classList.contains('active')) return;
   const canvas = document.getElementById('goalChart');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -447,11 +449,9 @@ function calcGoal() {
 
   let requiredMonthly = 0;
   if (m > 0 && effectiveTarget > fvInitial) {
-    if (r > 0) {
-      requiredMonthly = (effectiveTarget - fvInitial) / ((Math.pow(1 + r, m) - 1) / r);
-    } else {
-      requiredMonthly = (effectiveTarget - fvInitial) / m;
-    }
+    // Quy ước góp đầu tháng (đồng nhất với calcSIP & calcRetirement)
+    const factorM = r > 0 ? ((Math.pow(1 + r, m) - 1) / r) * (1 + r) : m;
+    requiredMonthly = (effectiveTarget - fvInitial) / factorM;
   }
 
   const totalPrincipal = P + requiredMonthly * m;
@@ -502,12 +502,8 @@ function calcGoal() {
   } else {
     for (let y = 1; y <= years; y++) {
       const monthsElapsed = y * 12;
-      let totalAtY = P * Math.pow(1 + r, monthsElapsed);
-      if (r > 0) {
-        totalAtY += requiredMonthly * ((Math.pow(1 + r, monthsElapsed) - 1) / r);
-      } else {
-        totalAtY += requiredMonthly * monthsElapsed;
-      }
+      const factorY = r > 0 ? ((Math.pow(1 + r, monthsElapsed) - 1) / r) * (1 + r) : monthsElapsed;
+      const totalAtY = P * Math.pow(1 + r, monthsElapsed) + requiredMonthly * factorY;
       const prinAtY = P + requiredMonthly * monthsElapsed;
       const profAtY = Math.max(0, totalAtY - prinAtY);
 
@@ -535,6 +531,7 @@ function calcGoal() {
 /* ================= TOOL 3: SO SÁNH QUỸ MỞ VS TIẾT KIỆM NGÂN HÀNG ================= */
 function renderCompareChart(labels, fundSeries, bankSeries, principalSeries) {
   if (typeof Chart === 'undefined') return;
+  if (!document.getElementById('pane-compare')?.classList.contains('active')) return;
   const canvas = document.getElementById('compareChart');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -651,8 +648,10 @@ function calcCompareChannels() {
 
   for (let y = 1; y <= years; y++) {
     const m = y * 12;
-    const vFund = P * Math.pow(1 + rFund, m) + (rFund > 0 ? PMT * ((Math.pow(1 + rFund, m) - 1) / rFund) : PMT * m);
-    const vBank = P * Math.pow(1 + rBank, m) + (rBank > 0 ? PMT * ((Math.pow(1 + rBank, m) - 1) / rBank) : PMT * m);
+    const factorFund = rFund > 0 ? ((Math.pow(1 + rFund, m) - 1) / rFund) * (1 + rFund) : m;
+    const factorBank = rBank > 0 ? ((Math.pow(1 + rBank, m) - 1) / rBank) * (1 + rBank) : m;
+    const vFund = P * Math.pow(1 + rFund, m) + PMT * factorFund;
+    const vBank = P * Math.pow(1 + rBank, m) + PMT * factorBank;
     const prin = P + PMT * m;
 
     const profitFund = vFund - prin;
@@ -727,6 +726,7 @@ function calcReverseDipAmount() {
 
 function renderDipChart(invested, currentVal, totalInvested, totalCurrentVal, valAtOldPeak) {
   if (typeof Chart === 'undefined') return;
+  if (!document.getElementById('pane-dip')?.classList.contains('active')) return;
   const canvas = document.getElementById('dipChart');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -874,14 +874,39 @@ function exportToolChartPng(toolKind) {
     return;
   }
 
-  const kpiList = snap.kpis || [];
-  const kpiLineHeight = 25;
-  const footerBoxH = 54 + kpiList.length * kpiLineHeight;
   const W = 1360;
-  const H = 654 + footerBoxH + 30;
+  const kpiList = snap.kpis || [];
+  const kpiLineHeight = 22;
+  const subLineHeight = 22;
 
   const exportCanvas = document.createElement('canvas');
   exportCanvas.width = W;
+  const measureCtx = exportCanvas.getContext('2d');
+  const wrapFn = typeof wrapCanvasLines === 'function' ? wrapCanvasLines : ((c, t) => [String(t || '')]);
+
+  measureCtx.font = "700 26px 'Be Vietnam Pro', sans-serif";
+  const titleLines = wrapFn(measureCtx, snap.title, W - 300);
+  const titleBlockH = titleLines.length * 32;
+
+  measureCtx.font = "500 15.5px 'Be Vietnam Pro', sans-serif";
+  const subLines = wrapFn(measureCtx, snap.subTitle, W - 300);
+  const subBlockH = subLines.length * subLineHeight;
+
+  const headerBottomY = Math.max(88, 56 + titleBlockH - 26 + 8 + subBlockH);
+  const chartTopY = headerBottomY + 14;
+  const chartW = 1272;
+  const chartH = 530;
+
+  measureCtx.font = "600 14px 'Be Vietnam Pro', sans-serif";
+  const wrappedKpis = kpiList.map(item => ({
+    color: item.color || '#059669',
+    lines: wrapFn(measureCtx, item.text, W - 140)
+  }));
+  const totalKpiLines = wrappedKpis.reduce((sum, item) => sum + item.lines.length, 0);
+  const footerTopY = chartTopY + chartH + 16;
+  const footerBoxH = 50 + totalKpiLines * kpiLineHeight + Math.max(0, wrappedKpis.length - 1) * 4;
+  const H = footerTopY + footerBoxH + 30;
+
   exportCanvas.height = H;
   const ctx = exportCanvas.getContext('2d');
 
@@ -893,14 +918,19 @@ function exportToolChartPng(toolKind) {
   ctx.fillStyle = '#d97706';
   ctx.fillRect(0, 10, W, 4);
 
-  // Tiêu đề & phụ đề kịch bản
+  // Tiêu đề & phụ đề kịch bản (tự xuống dòng tránh đè badge)
   ctx.fillStyle = '#0f172a';
   ctx.font = "700 26px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText(snap.title, 44, 56);
+  titleLines.forEach((line, idx) => {
+    ctx.fillText(line, 44, 56 + idx * 32);
+  });
 
   ctx.fillStyle = '#475569';
   ctx.font = "500 15.5px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText(snap.subTitle, 44, 86);
+  const subStartY = 56 + (titleLines.length - 1) * 32 + 30;
+  subLines.forEach((line, idx) => {
+    ctx.fillText(line, 44, subStartY + idx * subLineHeight);
+  });
 
   // Huy hiệu góc phải FSIP365.com
   ctx.fillStyle = '#fef3c7';
@@ -921,8 +951,6 @@ function exportToolChartPng(toolKind) {
   ctx.textAlign = 'left';
 
   // Render lại biểu đồ ở độ phân giải chuẩn PC + Watermark giữa biểu đồ
-  const chartW = 1272;
-  const chartH = 530;
   const tmpCanvas = document.createElement('canvas');
   tmpCanvas.width = chartW;
   tmpCanvas.height = chartH;
@@ -1020,28 +1048,33 @@ function exportToolChartPng(toolKind) {
     plugins: [centerWatermarkPlugin]
   });
 
-  ctx.drawImage(tmpCanvas, 44, 108);
+  ctx.drawImage(tmpCanvas, 44, chartTopY);
   tmpChart.destroy();
 
   // Khung tóm tắt KPI & Nguồn phía dưới
   ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(44, 654, W - 88, footerBoxH);
+  ctx.fillRect(44, footerTopY, W - 88, footerBoxH);
   ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 1;
-  ctx.strokeRect(44, 654, W - 88, footerBoxH);
+  ctx.strokeRect(44, footerTopY, W - 88, footerBoxH);
 
-  kpiList.forEach((item, idx) => {
-    ctx.fillStyle = item.color || '#059669';
+  let curY = footerTopY + 28;
+  wrappedKpis.forEach(item => {
+    ctx.fillStyle = item.color;
     ctx.beginPath();
-    ctx.arc(64, 679 + idx * kpiLineHeight, 4.5, 0, Math.PI * 2);
+    ctx.arc(64, curY - 5, 4.5, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#0f172a';
     ctx.font = "600 14px 'Be Vietnam Pro', sans-serif";
-    ctx.fillText(item.text, 76, 684 + idx * kpiLineHeight);
+    item.lines.forEach(line => {
+      ctx.fillText(line, 76, curY);
+      curY += kpiLineHeight;
+    });
+    curY += 4;
   });
 
-  const sourceY = 684 + kpiList.length * kpiLineHeight + 4;
+  const sourceY = curY + 4;
   ctx.fillStyle = '#64748b';
   ctx.font = "500 13px 'Be Vietnam Pro', sans-serif";
   ctx.fillText('Nguồn công cụ: https://fsip365.com — Dự án Giáo dục Tài chính Cá nhân Open Mindset', 60, sourceY);

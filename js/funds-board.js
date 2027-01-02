@@ -42,14 +42,6 @@ function populateExtraFilters() {
   }
 }
 
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 function updateFilterCounts() {
   const btns = document.querySelectorAll('.filter-btn');
   btns.forEach(btn => {
@@ -378,12 +370,15 @@ function renderComparison() {
 
   panel.classList.add('visible');
 
-  const chipsHtml = selectedFunds.map(f => `
+  const chipsHtml = selectedFunds.map(f => {
+    const safeCode = escapeHtml(f.code);
+    return `
     <span class="chip">
-      ${f.code}
-      <button title="Bỏ chọn ${f.code}" onclick="toggleCompare('${f.code}')">×</button>
+      ${safeCode}
+      <button title="Bỏ chọn ${safeCode}" onclick="toggleCompare('${safeCode}')">×</button>
     </span>
-  `).join('');
+  `;
+  }).join('');
 
   if (selectedFunds.length === 1) {
     panel.innerHTML = `
@@ -408,14 +403,17 @@ function renderComparison() {
   const bestMgmt = getBestCode(selectedFunds, 'managementFee', true);
   const bestAum = getBestCode(selectedFunds, 'aum');
 
-  const colHeaders = selectedFunds.map(f => `
+  const colHeaders = selectedFunds.map(f => {
+    const safeCode = escapeHtml(f.code);
+    return `
     <th>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <button type="button" class="fund-code-link" onclick="openFundDetailModal('${f.code}')">${f.code}</button>
-        <button class="btn-clear" style="padding:2px 8px;" onclick="toggleCompare('${f.code}')">Bỏ</button>
+        <button type="button" class="fund-code-link" onclick="openFundDetailModal('${safeCode}')">${safeCode}</button>
+        <button class="btn-clear" style="padding:2px 8px;" onclick="toggleCompare('${safeCode}')">Bỏ</button>
       </div>
     </th>
-  `).join('');
+  `;
+  }).join('');
 
   const optionalRows = [];
   if (selectedFunds.some(f => f.aum || f.aumStr)) {
@@ -424,7 +422,7 @@ function renderComparison() {
         <td class="metric-label">Quy mô quỹ (AUM)</td>
         ${selectedFunds.map(f => {
           const badge = f.code === bestAum ? '<span class="best-badge">Lớn nhất</span>' : '';
-          return `<td><span class="m-col-head">${f.code}</span><div class="m-col-val"><strong>${fmtAumShort(f) || '—'}</strong>${badge}</div></td>`;
+          return `<td><span class="m-col-head">${escapeHtml(f.code)}</span><div class="m-col-val"><strong>${escapeHtml(fmtAumShort(f)) || '—'}</strong>${badge}</div></td>`;
         }).join('')}
       </tr>
     `);
@@ -433,7 +431,7 @@ function renderComparison() {
     optionalRows.push(`
       <tr>
         <td class="metric-label">Ngày thành lập</td>
-        ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${f.inceptionDate || '—'}</div></td>`).join('')}
+        ${selectedFunds.map(f => `<td><span class="m-col-head">${escapeHtml(f.code)}</span><div class="m-col-val">${escapeHtml(f.inceptionDate) || '—'}</div></td>`).join('')}
       </tr>
     `);
   }
@@ -441,7 +439,7 @@ function renderComparison() {
     optionalRows.push(`
       <tr>
         <td class="metric-label">Mức độ rủi ro</td>
-        ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val">${f.riskLevel || '—'}</div></td>`).join('')}
+        ${selectedFunds.map(f => `<td><span class="m-col-head">${escapeHtml(f.code)}</span><div class="m-col-val">${escapeHtml(f.riskLevel) || '—'}</div></td>`).join('')}
       </tr>
     `);
   }
@@ -496,14 +494,14 @@ function renderComparison() {
   const allocRow = selectedFunds.some(f => Boolean(getAllocSummary(f)))
     ? `<tr>
         <td class="metric-label">Tỷ trọng tài sản</td>
-        ${selectedFunds.map(f => `<td style="font-size:0.83rem; color:#334155;"><span class="m-col-head">${f.code}</span><div class="m-col-val">${getAllocSummary(f) || '—'}</div></td>`).join('')}
+        ${selectedFunds.map(f => `<td style="font-size:0.83rem; color:#334155;"><span class="m-col-head">${escapeHtml(f.code)}</span><div class="m-col-val">${escapeHtml(getAllocSummary(f)) || '—'}</div></td>`).join('')}
       </tr>`
     : '';
 
   const holdingsRow = selectedFunds.some(f => Boolean(getHoldingsSummary(f)))
     ? `<tr>
         <td class="metric-label">Top 5 danh mục nắm giữ</td>
-        ${selectedFunds.map(f => `<td style="font-size:0.83rem; color:#334155;"><span class="m-col-head">${f.code}</span><div class="m-col-val">${getHoldingsSummary(f) || '—'}</div></td>`).join('')}
+        ${selectedFunds.map(f => `<td style="font-size:0.83rem; color:#334155;"><span class="m-col-head">${escapeHtml(f.code)}</span><div class="m-col-val">${escapeHtml(getHoldingsSummary(f)) || '—'}</div></td>`).join('')}
       </tr>`
     : '';
 
@@ -545,19 +543,19 @@ function renderComparison() {
         <tbody>
           <tr>
             <td class="metric-label">Tên đầy đủ quỹ</td>
-            ${selectedFunds.map(f => `<td style="font-size:0.84rem; color:#475569;"><span class="m-col-head">${f.code}</span><div class="m-col-val">${f.name || '—'}</div></td>`).join('')}
+            ${selectedFunds.map(f => `<td style="font-size:0.84rem; color:#475569;"><span class="m-col-head">${escapeHtml(f.code)}</span><div class="m-col-val">${escapeHtml(f.name) || '—'}</div></td>`).join('')}
           </tr>
           <tr>
             <td class="metric-label">Công ty Quản lý Quỹ</td>
-            ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val"><strong>${f.company || '—'}</strong></div></td>`).join('')}
+            ${selectedFunds.map(f => `<td><span class="m-col-head">${escapeHtml(f.code)}</span><div class="m-col-val"><strong>${escapeHtml(f.company) || '—'}</strong></div></td>`).join('')}
           </tr>
           <tr>
             <td class="metric-label">Phân loại quỹ</td>
-            ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val"><span class="${getTagClass(f.type)}">${f.type}</span></div></td>`).join('')}
+            ${selectedFunds.map(f => `<td><span class="m-col-head">${escapeHtml(f.code)}</span><div class="m-col-val"><span class="${getTagClass(f.type)}">${escapeHtml(f.type)}</span></div></td>`).join('')}
           </tr>
           <tr>
             <td class="metric-label">Giá NAV hiện tại</td>
-            ${selectedFunds.map(f => `<td><span class="m-col-head">${f.code}</span><div class="m-col-val"><strong>${fmtNav(f.nav)}</strong><span class="fund-name">${f.navDate || ''}</span></div></td>`).join('')}
+            ${selectedFunds.map(f => `<td><span class="m-col-head">${escapeHtml(f.code)}</span><div class="m-col-val"><strong>${fmtNav(f.nav)}</strong><span class="fund-name">${escapeHtml(f.navDate || '')}</span></div></td>`).join('')}
           </tr>
           ${optionalRows.join('')}
           ${ytdRow}
@@ -684,27 +682,36 @@ function openFundDetailModal(code) {
       </div>`
     : '';
 
-  const docsHtml = Array.isArray(f.documents) && f.documents.length > 0
+  const validDocs = Array.isArray(f.documents)
+    ? f.documents
+        .map(doc => ({ ...doc, safeUrl: safeHttpUrl(doc && doc.url) }))
+        .filter(doc => Boolean(doc.safeUrl))
+    : [];
+
+  const docsHtml = validDocs.length > 0
     ? `<div class="fm-section">
         <h4>📄 Tài liệu pháp lý quỹ</h4>
         <div class="fm-docs-row">
-          ${f.documents.map(doc => `<a href="${escapeHtml(doc.url)}" target="_blank" rel="noopener" class="fm-doc-link">📎 ${escapeHtml(doc.name)}${doc.applyAt ? ` (${escapeHtml(doc.applyAt)})` : ''}</a>`).join('')}
+          ${validDocs.map(doc => `<a href="${escapeHtml(doc.safeUrl)}" target="_blank" rel="noopener noreferrer" class="fm-doc-link">📎 ${escapeHtml(doc.name)}${doc.applyAt ? ` (${escapeHtml(doc.applyAt)})` : ''}</a>`).join('')}
         </div>
       </div>`
     : '';
 
+  const safeWebsite = safeHttpUrl(f.website);
+  const safeCode = escapeHtml(f.code);
+
   bodyEl.innerHTML = `
     <div class="fm-actions-top">
-      ${hasHist ? `<button type="button" class="btn-share-action primary-share" onclick="closeFundDetailModal(); backtestSingleFund('${f.code}')">🧪 Backtest lịch sử ${f.code}</button>` : ''}
-      <button type="button" class="btn-share-action" onclick="toggleCompare('${f.code}'); openFundDetailModal('${f.code}')">${isCompared ? '✓ Đang trong bảng so sánh (Bỏ chọn)' : '⚖️ Thêm vào bảng so sánh'}</button>
-      ${f.website ? `<a href="${escapeHtml(f.website)}" target="_blank" rel="noopener" class="btn-share-action">🌐 Trang chủ quỹ ↗</a>` : ''}
+      ${hasHist ? `<button type="button" class="btn-share-action primary-share" onclick="closeFundDetailModal(); backtestSingleFund('${safeCode}')">🧪 Backtest lịch sử ${safeCode}</button>` : ''}
+      <button type="button" class="btn-share-action" onclick="toggleCompare('${safeCode}'); openFundDetailModal('${safeCode}')">${isCompared ? '✓ Đang trong bảng so sánh (Bỏ chọn)' : '⚖️ Thêm vào bảng so sánh'}</button>
+      ${safeWebsite ? `<a href="${escapeHtml(safeWebsite)}" target="_blank" rel="noopener noreferrer" class="btn-share-action">🌐 Trang chủ quỹ ↗</a>` : ''}
     </div>
 
     <div class="fm-kpi-grid">
-      <div class="fm-kpi"><span class="fm-kpi-lbl">Giá NAV (${f.navDate || 'mới nhất'})</span><strong>${fmtNav(f.nav)}</strong></div>
-      <div class="fm-kpi"><span class="fm-kpi-lbl">Quy mô quỹ (AUM)</span><strong>${aumTxt}</strong></div>
+      <div class="fm-kpi"><span class="fm-kpi-lbl">Giá NAV (${escapeHtml(f.navDate || 'mới nhất')})</span><strong>${fmtNav(f.nav)}</strong></div>
+      <div class="fm-kpi"><span class="fm-kpi-lbl">Quy mô quỹ (AUM)</span><strong>${escapeHtml(aumTxt)}</strong></div>
       <div class="fm-kpi"><span class="fm-kpi-lbl">Phí quản lý / năm</span><strong>${fmtMgmtFee(f.managementFee)}</strong></div>
-      <div class="fm-kpi"><span class="fm-kpi-lbl">Ngày thành lập</span><strong>${f.inceptionDate || '—'}</strong></div>
+      <div class="fm-kpi"><span class="fm-kpi-lbl">Ngày thành lập</span><strong>${escapeHtml(f.inceptionDate || '—')}</strong></div>
     </div>
 
     <div class="fm-section">
@@ -818,14 +825,15 @@ function renderFunds() {
   tbody.innerHTML = visibleList.map(f => {
     const isChecked = selectedCodes.includes(f.code);
     const disabledAttr = (!isChecked && maxReached) ? 'disabled' : '';
+    const safeCode = escapeHtml(f.code);
     const hasHist = Boolean(window.HISTORY_DATA && window.HISTORY_DATA.assets && window.HISTORY_DATA.assets[f.code]);
     const btBtnHtml = hasHist
-      ? `<button type="button" class="btn-mini-bt" onclick="backtestSingleFund('${f.code}')" title="Chạy giả lập DCA lịch sử cho quỹ ${f.code}">🧪 Backtest</button>`
+      ? `<button type="button" class="btn-mini-bt" onclick="backtestSingleFund('${safeCode}')" title="Chạy giả lập DCA lịch sử cho quỹ ${safeCode}">🧪 Backtest</button>`
       : '';
-    const detailBtnHtml = `<button type="button" class="btn-mini-detail" onclick="openFundDetailModal('${f.code}')" title="Xem hồ sơ AUM, biểu phí & Top 10 danh mục ${f.code}">🔍 Hồ sơ</button>`;
+    const detailBtnHtml = `<button type="button" class="btn-mini-detail" onclick="openFundDetailModal('${safeCode}')" title="Xem hồ sơ AUM, biểu phí & Top 10 danh mục ${safeCode}">🔍 Hồ sơ</button>`;
     const sparkHtml = renderSparklineSvg(f.code);
     const aumTxt = fmtAumShort(f);
-    const aumBadge = aumTxt ? `<span class="fund-aum-note">AUM: ${aumTxt}</span>` : '';
+    const aumBadge = aumTxt ? `<span class="fund-aum-note">AUM: ${escapeHtml(aumTxt)}</span>` : '';
     const riskNote = f.riskLevel ? `<span class="fund-name">${escapeHtml(f.riskLevel)}</span>` : '';
 
     return `
@@ -836,13 +844,13 @@ function renderFunds() {
             class="fund-chk"
             ${isChecked ? 'checked' : ''}
             ${disabledAttr}
-            onchange="toggleCompare('${f.code}')"
-            title="Chọn để so sánh quỹ ${f.code}"
+            onchange="toggleCompare('${safeCode}')"
+            title="Chọn để so sánh quỹ ${safeCode}"
           />
         </td>
         <td>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="fund-code-link" onclick="openFundDetailModal('${f.code}')">${f.code}</button>
+            <button type="button" class="fund-code-link" onclick="openFundDetailModal('${safeCode}')">${safeCode}</button>
             ${sparkHtml}
           </div>
           <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:4px;">
@@ -856,10 +864,10 @@ function renderFunds() {
           ${aumBadge}
         </td>
         <td>
-          <span class="${getTagClass(f.type)}">${f.type}</span>
+          <span class="${getTagClass(f.type)}">${escapeHtml(f.type)}</span>
           ${riskNote}
         </td>
-        <td><strong>${fmtNav(f.nav)}</strong><span class="fund-name">${f.navDate || ''}</span></td>
+        <td><strong>${fmtNav(f.nav)}</strong><span class="fund-name">${escapeHtml(f.navDate || '')}</span></td>
         <td data-label="Phí QL">${fmtMgmtFee(f.managementFee)}</td>
         <td data-label="6 tháng">${fmtPct(f.m6)}</td>
         <td data-label="1 năm">${fmtPct(f.y1)}</td>

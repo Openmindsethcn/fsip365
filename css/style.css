@@ -195,6 +195,15 @@
  .section-frame.theme-indigo .sec-pill { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
  .section-frame.theme-indigo .section-title { color: #312e81; }
 
+ /* Phần 4: Amber Gold */
+ .section-frame.theme-amber {
+ background: linear-gradient(180deg, #fffbeb 0%, #fefdf5 100%);
+ border-color: #fcd34d;
+ border-top-color: #d97706;
+ }
+ .section-frame.theme-amber .sec-pill { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+ .section-frame.theme-amber .section-title { color: #78350f; }
+
  /* Share & Action Bar for Backtest */
  .dca-share-bar {
  display: flex;
@@ -365,8 +374,8 @@
  /* Floating Toast Notification */
  .fsip-toast {
  position: fixed;
- bottom: 22px;
- right: 22px;
+ top: 76px;
+ right: 20px;
  background: #0f172a;
  color: #ffffff;
  padding: 12px 18px;
@@ -377,7 +386,7 @@
  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
  z-index: 999;
  opacity: 0;
- transform: translateY(12px);
+ transform: translateY(-12px);
  pointer-events: none;
  transition: opacity 0.22s ease, transform 0.22s ease;
  max-width: calc(100vw - 32px);
@@ -1792,9 +1801,6 @@
     white-space: nowrap;
     cursor: pointer;
   }
-  body.has-dca-sticky .fsip-toast {
-    bottom: 68px;
-  }
 }
 
 /* ================= BỔ SUNG LA BÀN TRONG LÃI KÉP & NÂNG CẤP 4 CÔNG CỤ ================= */
@@ -2833,7 +2839,7 @@
   }
 }
 
-/* ================= CỤM 2 NÚT HÀNH ĐỘNG NỔI (ZALO & FMARKET) ================= */
+/* ================= CỤM 3 NÚT HÀNH ĐỘNG NỔI (FMARKET, MEMBER & ZALO) ================= */
 .floating-dock {
   position: fixed;
   bottom: 24px;
@@ -2842,6 +2848,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  transition: bottom 0.2s ease;
 }
 .floating-dock-panel {
   display: flex;
@@ -2881,6 +2888,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-width: 116px;
   padding: 10px 16px;
   border-radius: 999px;
   font-family: inherit;
@@ -2889,7 +2897,29 @@
   letter-spacing: 0.1px;
   white-space: nowrap;
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.floating-dock-btn:hover {
+  transform: translateY(-2px);
+}
+.floating-dock-btn.dock-fmarket {
+  background: #1d4ed8;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.floating-dock-btn.dock-fmarket:hover {
+  background: #1e40af;
+  box-shadow: 0 8px 22px rgba(29, 78, 216, 0.28);
+}
+.floating-dock-btn.dock-member {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  color: #ffffff;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+}
+.floating-dock-btn.dock-member:hover {
+  background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+  border-color: #fde68a;
+  box-shadow: 0 8px 22px rgba(180, 83, 9, 0.28);
 }
 .floating-dock-btn.dock-zalo {
   background: #047857;
@@ -2899,20 +2929,6 @@
 .floating-dock-btn.dock-zalo:hover {
   background: #065f46;
   box-shadow: 0 8px 22px rgba(4, 120, 87, 0.24);
-}
-.floating-dock-btn.dock-fmarket {
-  background: var(--navy);
-  color: #fef3c7;
-  border: 1px solid rgba(217, 119, 6, 0.6);
-}
-.floating-dock-btn.dock-fmarket:hover {
-  background: #1e293b;
-  color: #ffffff;
-  border-color: #f59e0b;
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24);
-}
-.dock-label-mobile {
-  display: none;
 }
 .floating-dock-reopen {
   display: none;
@@ -2940,24 +2956,27 @@
   display: inline-flex;
 }
 @media (max-width: 768px) {
+  .fsip-toast {
+    top: 76px;
+    right: 12px;
+  }
   .floating-dock {
+    bottom: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+  }
+  body.has-dca-sticky .floating-dock {
     bottom: 84px;
     bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-    right: 12px;
   }
   .floating-dock-panel {
     gap: 6px;
   }
   .floating-dock-btn {
+    min-width: 96px;
     padding: 7px 12px;
     font-size: 0.78rem;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
-  }
-  .dock-label-desktop {
-    display: none;
-  }
-  .dock-label-mobile {
-    display: inline;
   }
   .floating-dock-close {
     width: 22px;

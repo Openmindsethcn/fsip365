@@ -74,6 +74,62 @@
  }
  }
 
+ function escapeHtml(str) {
+ return String(str || '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+ }
+
+ function safeHttpUrl(url) {
+ const raw = String(url || '').trim();
+ if (!raw) return '';
+ try {
+  const parsed = new URL(raw, window.location.origin);
+  if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+   return parsed.href;
+  }
+ } catch (e) {}
+ return '';
+ }
+
+ function wrapCanvasLines(ctx, text, maxWidth) {
+ const str = String(text || '');
+ if (!str) return [''];
+ const words = str.split(/\s+/);
+ const lines = [];
+ let current = '';
+
+ for (let i = 0; i < words.length; i++) {
+  const word = words[i];
+  const candidate = current ? `${current} ${word}` : word;
+  if (ctx.measureText(candidate).width <= maxWidth) {
+   current = candidate;
+  } else {
+   if (current) lines.push(current);
+   if (ctx.measureText(word).width <= maxWidth) {
+    current = word;
+   } else {
+    let chunk = '';
+    for (let c = 0; c < word.length; c++) {
+     const nextChunk = chunk + word[c];
+     if (ctx.measureText(nextChunk).width > maxWidth && chunk) {
+      lines.push(chunk);
+      chunk = word[c];
+     } else {
+      chunk = nextChunk;
+     }
+    }
+    current = chunk;
+   }
+  }
+ }
+ if (current) lines.push(current);
+ return lines.length ? lines : [''];
+ }
+
 /* ================= 5. TOAST, SHARE URL, FUND->BACKTEST BRIDGE & PORTFOLIO COMPASS ================= */
  let toastTimer = null;
  function showFsipToast(msg) {

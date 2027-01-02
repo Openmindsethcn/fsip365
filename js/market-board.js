@@ -68,10 +68,11 @@
  }
 
  function renderGoldTable() {
+ const esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s || ''));
  const domesticSyncEl = document.getElementById('gold-domestic-sync');
  if (domesticSyncEl) {
  if (marketState.updated_at) {
- domesticSyncEl.innerHTML = `🕒 Cập nhật giá vàng SJC, DOJI, PNJ, Ngọc Thẩm lúc: <strong>${marketState.updated_at}</strong>`;
+ domesticSyncEl.innerHTML = `🕒 Cập nhật giá vàng SJC, DOJI, PNJ, Ngọc Thẩm lúc: <strong>${esc(marketState.updated_at)}</strong>`;
  } else {
  domesticSyncEl.innerHTML = `🕒 Giá vàng SJC, DOJI, PNJ, Ngọc Thẩm: <strong>Dữ liệu tham chiếu mặc định</strong>`;
  }
@@ -110,8 +111,8 @@
  const breakEvenPct = item.buyLuong > 0 ? ((item.sellLuong - item.buyLuong) / item.buyLuong) * 100 : 0;
  return `
  <tr>
- <td><strong>${item.brand}</strong></td>
- <td><span class="brand-badge ${item.badgeClass}">${item.tag}</span></td>
+ <td><strong>${esc(item.brand)}</strong></td>
+ <td><span class="brand-badge ${esc(item.badgeClass)}">${esc(item.tag)}</span></td>
  <td data-label="Mua vào"><span class="price-strong">${fmtVi(buy, 2)}</span> <span style="font-size:0.82rem; color:#64748b;">${unitLabel}</span></td>
  <td data-label="Bán ra"><span class="price-strong" style="color:#d97706;">${fmtVi(sell, 2)}</span> <span style="font-size:0.82rem; color:#64748b;">${unitLabel}</span></td>
  <td data-label="Chênh lệch"><span class="spread-tag">${fmtVi(spread, 2)} ${unitLabel}</span><span class="sub-note">Hòa vốn: +${fmtVi(breakEvenPct, 2)}%</span></td>
