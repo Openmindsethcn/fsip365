@@ -1,6 +1,6 @@
 // Tự động cập nhật bởi GitHub Actions
 window.MARKET_DATA = {
-  "updated_at": "18:09 ngày 01/01/2027",
+  "updated_at": "12:12 ngày 02/01/2027",
   "sbvRate": 25706,
   "brentUsd": 90.26,
   "brentChangePct": 3.71,
@@ -27,15 +27,15 @@ window.MARKET_DATA = {
       "brand": "Vàng nhẫn trơn PNJ 999.9",
       "tag": "Nhẫn ép vỉ 24K",
       "badgeClass": "b-pnj",
-      "buyLuong": 126.0,
-      "sellLuong": 130.5
+      "buyLuong": 128.0,
+      "sellLuong": 132.5
     },
     {
       "brand": "Vàng nhẫn Ngọc Thẩm 24K",
       "tag": "Nhẫn trơn Miền Tây",
       "badgeClass": "b-nt",
-      "buyLuong": 118.5,
-      "sellLuong": 122.0
+      "buyLuong": 119.0,
+      "sellLuong": 122.5
     }
   ]
 };
